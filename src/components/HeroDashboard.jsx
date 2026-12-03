@@ -1,9 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { MoreHorizontal, Download, ShieldCheck, MessageSquarePlus, Sparkles } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
 import { FinancialCopilot } from './FinancialCopilot.jsx';
 
-export function HeroDashboard({ data, scenarioMode, savingsTargetMonthly, onSavingsChange: _onSavingsChange, expenses: propExpenses = [] }) {
+export function HeroDashboard({
+  data,
+  scenarioMode,
+  savingsTargetMonthly,
+  onSavingsChange: _onSavingsChange,
+  expenses: propExpenses = [],
+  onOpenExport,
+  onOpenAssumptions,
+  onOpenFeedback,
+  onOpenPaywall,
+  trialDaysLeft = 14
+}) {
   const [isMonthClosed, setIsMonthClosed] = useState(false);
+  const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const toolsMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isToolsOpen) return;
+    const handleOutsideClick = (e) => {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target)) {
+        setIsToolsOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsToolsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isToolsOpen]);
+
   const { baseline, scenario } = data;
 
   const current = scenarioMode && scenario ? scenario : baseline;
@@ -55,9 +90,76 @@ export function HeroDashboard({ data, scenarioMode, savingsTargetMonthly, onSavi
       {/* Month & Partner Avatar Pill Header */}
       <div className="hero-top-row">
         <div className="month-pill-label">August</div>
-        <div className="avatar-cluster">
-          <div className="avatar-circle avatar-primary" title={p1Name}>{p1Initials}</div>
-          <div className="avatar-circle avatar-secondary" title={p2Name}>{p2Initials}</div>
+        <div className="hero-top-actions">
+          <div className="avatar-cluster">
+            <div className="avatar-circle avatar-primary" title={p1Name}>{p1Initials}</div>
+            <div className="avatar-circle avatar-secondary" title={p2Name}>{p2Initials}</div>
+          </div>
+
+          <div className="mobile-tools-wrap" ref={toolsMenuRef}>
+            <button
+              type="button"
+              className="mobile-tools-btn"
+              aria-label="Tools & settings"
+              aria-expanded={isToolsOpen}
+              onClick={() => setIsToolsOpen((prev) => !prev)}
+            >
+              <MoreHorizontal size={18} />
+            </button>
+
+            {isToolsOpen && (
+              <div className="mobile-tools-menu" role="menu">
+                <button
+                  type="button"
+                  className="mobile-tools-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsToolsOpen(false);
+                    onOpenExport?.();
+                  }}
+                >
+                  <Download size={15} />
+                  <span>Backup &amp; Export</span>
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tools-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsToolsOpen(false);
+                    onOpenAssumptions?.();
+                  }}
+                >
+                  <ShieldCheck size={15} />
+                  <span>ATO Rates &amp; Math</span>
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tools-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsToolsOpen(false);
+                    onOpenFeedback?.();
+                  }}
+                >
+                  <MessageSquarePlus size={15} />
+                  <span>Feedback &amp; Ideas</span>
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tools-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsToolsOpen(false);
+                    onOpenPaywall?.();
+                  }}
+                >
+                  <Sparkles size={15} />
+                  <span>{trialDaysLeft > 0 ? `Trial · ${trialDaysLeft}d left` : 'Trial Expired'}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

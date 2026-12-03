@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { formatMoney } from '../utils/formatters.js';
 
 export function ScenarioEngine({
@@ -6,12 +6,16 @@ export function ScenarioEngine({
   onToggleScenario,
   scenarioData,
   onUpdateScenario,
-  _onAddScenario,
-  _onDeleteScenario,
-  _onSelectScenario,
+  onAddScenario,
+  onDeleteScenario,
+  onSelectScenario,
   partners,
   baselineExpenses
 }) {
+  const [isNamingSave, setIsNamingSave] = useState(false);
+  const [saveNameInput, setSaveNameInput] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
+
   const p1Name = partners?.[0]?.name || 'Alex';
   const p2Name = partners?.[1]?.name || 'Sam';
 
@@ -104,6 +108,27 @@ export function ScenarioEngine({
   const scenarioUsable = scenResult?.combinedUsableMonthly || 13083;
   const scenarioExpenses = scenResult?.totalExpensesMonthly || 6867;
 
+  const openSaveForm = () => {
+    const defaultName = activeRaw?.name || `${p2Name} −${p2Cut}% Income`;
+    setSaveNameInput(defaultName);
+    setIsNamingSave(true);
+  };
+
+  const handleConfirmSave = (e) => {
+    e.preventDefault();
+    const trimmed = saveNameInput.trim();
+    if (!trimmed) return;
+    onAddScenario?.(trimmed, {
+      presetKey: activeRaw?.presetKey || 'custom',
+      incomeOverrides: currentOverrides,
+      expensesOverride: activeRaw?.expensesOverride || null,
+      savingsTargetMonthly: activeRaw?.savingsTargetMonthly
+    });
+    setIsNamingSave(false);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000);
+  };
+
   return (
     <section className="section-panel" aria-label="What-If Scenario Stress Test">
       <div className="expenses-title-row">
@@ -112,6 +137,42 @@ export function ScenarioEngine({
           <span className="expenses-count-tag">Nothing here affects your real data. Drag to stress-test.</span>
         </div>
       </div>
+
+      {/* Saved Scenarios Switcher Strip */}
+      {multiScenarios.length > 0 && (
+        <div className="saved-scenarios-strip" aria-label="Saved Scenarios">
+          {multiScenarios.map((scen) => {
+            const isActive = scen.id === activeCalc?.id;
+            return (
+              <div
+                key={scen.id}
+                className={`saved-scenario-pill ${isActive ? 'active' : ''}`}
+              >
+                <button
+                  type="button"
+                  className="saved-scenario-select"
+                  onClick={() => onSelectScenario?.(scen.id)}
+                >
+                  {scen.name}
+                </button>
+                {multiScenarios.length > 1 && (
+                  <button
+                    type="button"
+                    className="saved-scenario-delete"
+                    aria-label={`Delete ${scen.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteScenario?.(scen.id);
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Preset Scenario Pills */}
       <div className="category-filter-row">
@@ -205,12 +266,38 @@ export function ScenarioEngine({
         <button
           type="button"
           className="btn btn-secondary"
-          onClick={() => {}}
+          onClick={openSaveForm}
           style={{ flex: 1.4, height: '48px', borderRadius: 'var(--radius-pill)', background: 'var(--primary)', color: '#eafaf6', border: 'none' }}
         >
-          Save scenario
+          {justSaved ? 'Saved ✓' : 'Save scenario'}
         </button>
       </div>
+
+      {isNamingSave && (
+        <form onSubmit={handleConfirmSave} className="scenario-save-form">
+          <input
+            type="text"
+            className="input-field scenario-save-input"
+            aria-label="Scenario name"
+            value={saveNameInput}
+            onChange={(e) => setSaveNameInput(e.target.value)}
+            placeholder="Name this scenario..."
+            autoFocus
+          />
+          <div className="scenario-save-actions">
+            <button type="submit" className="btn btn-primary btn-sm">
+              Confirm
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setIsNamingSave(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

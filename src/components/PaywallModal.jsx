@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Sparkles, Check, ShieldCheck, Mail, ArrowRight, RotateCcw, X } from 'lucide-react';
 
 export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false }) {
@@ -6,7 +6,21 @@ export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen || !allowDismiss) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, allowDismiss, onClose]);
+
   if (!isOpen) return null;
+
+  const isExpired = Boolean(trialState?.isExpired);
+  const daysRemaining = trialState?.daysRemaining ?? 14;
 
   const handleJoinWaitlist = (e) => {
     e.preventDefault();
@@ -59,7 +73,15 @@ export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false
           <span className="paywall-tag">PREMIUM EARLY ACCESS</span>
           <h2 className="paywall-title">Full App Launching Soon</h2>
           <p className="paywall-subtitle">
-            Your <strong>14-day free trial</strong> has concluded. We are putting the final touches on our full cloud-synchronized version!
+            {isExpired ? (
+              <>
+                Your <strong>14-day free trial</strong> has concluded. We are putting the final touches on our full cloud-synchronized version!
+              </>
+            ) : (
+              <>
+                You have <strong>{daysRemaining} {daysRemaining === 1 ? 'day' : 'days'} left</strong> in your 14-day free trial. We are putting the final touches on our full cloud-synchronized version!
+              </>
+            )}
           </p>
         </div>
 

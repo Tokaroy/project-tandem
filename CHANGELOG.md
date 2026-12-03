@@ -5,6 +5,19 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-03
+
+### Fixed
+- **Mobile 4-Tab Navigation & Utility Modal Access (`NavTabs.jsx`, `HeroDashboard.jsx`, `DesktopSidebar.jsx`, `App.jsx`)**: Expanded the floating mobile bottom pill bar to 4 tabs (`Month`, `Income`, `Spending`, `What-if`), added a mobile `Tools & settings` (`⋯`) menu in `HeroDashboard` for `Backup & Export`, `ATO Rates & Math`, `Feedback & Ideas`, and trial status, wired matching `ATO Rates & Math` and `Feedback & Ideas` links into `DesktopSidebar`, and passed `calculatedData` to `ExportModal` for CSV exports.
+- **Paywall Modal Dismissal Trap (`PaywallModal.jsx`, `App.jsx`)**: Cleared `isPaywallExplicitlyOpen` on close, enabled `X` / backdrop / `Escape` dismissal with accurate remaining-days copy during an active trial, and preserved strict hard-gating when the 14-day trial expires.
+- **What-If Scenario Saving & Switching (`ScenarioEngine.jsx`, `App.jsx`)**: Wired `Save scenario` to snapshot overrides into `appState.scenarios` via an inline naming form with `"Saved ✓"` confirmation, and added a horizontal saved-scenarios switcher strip with per-scenario selection and deletion.
+- **Nordic Obsidian Modal Styles (`src/index.css`)**: Restored missing fixed-overlay modal, button, input, export, feedback, and paywall stylesheet rules aligned to the Nordic Obsidian palette.
+
+### Added
+- **v1.3.1 UX Hardening E2E Suite (`e2e/v131-ux-hardening.spec.js`)**: Automated Playwright coverage for mobile 4-tab navigation + tools menu, desktop utility modals + paywall dismissal semantics (active vs expired), and scenario save/switch/delete flows.
+
+---
+
 ## [1.3.0] - 2026-09-08
 
 ### Added

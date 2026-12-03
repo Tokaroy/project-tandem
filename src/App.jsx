@@ -82,19 +82,35 @@ export default function App() {
     });
   };
 
-  const handleAddScenario = (name = "Custom Scenario") => {
+  const handleClosePaywall = () => {
+    setIsPaywallExplicitlyOpen(false);
+    if (trialState.isExpired) {
+      setDismissedExpiredSession(true);
+    }
+  };
+
+  const handleAddScenario = (name = "Custom Scenario", snapshot = null) => {
     setAppState((prev) => {
       const newId = `scen-${Date.now()}`;
+      const baseOverrides = snapshot?.incomeOverrides;
       const newScen = {
         id: newId,
-        name,
-        presetKey: 'custom',
+        name: name.trim() || "Custom Scenario",
+        presetKey: snapshot?.presetKey || 'custom',
         incomeOverrides: {
-          p1: { salary: null, salaryPercent: 100 },
-          p2: { salary: null, salaryPercent: 100 }
+          p1: {
+            salary: baseOverrides?.p1?.salary ?? null,
+            salaryPercent: baseOverrides?.p1?.salaryPercent ?? 100
+          },
+          p2: {
+            salary: baseOverrides?.p2?.salary ?? null,
+            salaryPercent: baseOverrides?.p2?.salaryPercent ?? 100
+          }
         },
-        expensesOverride: null,
-        savingsTargetMonthly: prev.savingsTargetMonthly || 1500
+        expensesOverride: Array.isArray(snapshot?.expensesOverride)
+          ? snapshot.expensesOverride.map((exp) => ({ ...exp }))
+          : null,
+        savingsTargetMonthly: snapshot?.savingsTargetMonthly ?? prev.savingsTargetMonthly ?? 1500
       };
       const existing = prev.scenarios || [];
       return {
@@ -145,6 +161,8 @@ export default function App() {
         partners={appState.partners}
         trialDaysLeft={trialState.daysRemaining}
         onOpenExport={() => setIsExportModalOpen(true)}
+        onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
+        onOpenFeedback={() => setIsFeedbackModalOpen(true)}
         onOpenPaywall={() => setIsPaywallExplicitlyOpen(true)}
       />
 
@@ -158,6 +176,11 @@ export default function App() {
             savingsTargetMonthly={appState.savingsTargetMonthly}
             onSavingsChange={handleSavingsChange}
             expenses={appState.expenses}
+            onOpenExport={() => setIsExportModalOpen(true)}
+            onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
+            onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+            onOpenPaywall={() => setIsPaywallExplicitlyOpen(true)}
+            trialDaysLeft={trialState.daysRemaining}
           />
         )}
 
@@ -214,6 +237,7 @@ export default function App() {
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         appState={appState}
+        calculatedData={calculatedData}
         onImportState={(newState) => setAppState(newState)}
       />
 
@@ -230,8 +254,9 @@ export default function App() {
       {isPaywallVisible && (
         <PaywallModal
           isOpen={true}
-          onClose={() => setDismissedExpiredSession(true)}
+          onClose={handleClosePaywall}
           trialState={trialState}
+          allowDismiss={!trialState.isExpired}
         />
       )}
     </div>

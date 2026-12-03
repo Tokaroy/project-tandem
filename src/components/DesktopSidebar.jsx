@@ -1,4 +1,5 @@
 import React from 'react';
+import { APP_VERSION } from '../config/version.js';
 
 export function DesktopSidebar({
   activeTab,
@@ -6,6 +7,8 @@ export function DesktopSidebar({
   partners,
   trialDaysLeft = 14,
   onOpenExport,
+  onOpenAssumptions,
+  onOpenFeedback,
   onOpenPaywall
 }) {
   const p1Name = partners?.[0]?.name || 'Alex';
@@ -67,8 +70,24 @@ export function DesktopSidebar({
           className="sidebar-meta-btn"
           onClick={onOpenExport}
         >
-          v1.2.0 · Export &amp; backup
+          v{APP_VERSION} · Export &amp; backup
         </button>
+        <div className="sidebar-meta-links">
+          <button
+            type="button"
+            className="sidebar-meta-btn"
+            onClick={onOpenAssumptions}
+          >
+            ATO Rates &amp; Math
+          </button>
+          <button
+            type="button"
+            className="sidebar-meta-btn"
+            onClick={onOpenFeedback}
+          >
+            Feedback &amp; Ideas
+          </button>
+        </div>
       </div>
     </aside>
   );

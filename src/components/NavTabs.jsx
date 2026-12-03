@@ -3,6 +3,7 @@ import React from 'react';
 export function NavTabs({ activeTab, onTabChange }) {
   const tabs = [
     { id: 'overview', label: 'Month' },
+    { id: 'income', label: 'Income' },
     { id: 'expenses', label: 'Spending' },
     { id: 'scenario', label: 'What-if' }
   ];
@@ -16,7 +17,7 @@ export function NavTabs({ activeTab, onTabChange }) {
         <div
           className="mobile-nav-sliding-pill"
           style={{
-            width: 'calc((100% - 12px) / 3)',
+            width: 'calc((100% - 12px) / 4)',
             transform: `translateX(${safeIndex * 100}%)`
           }}
         />
@@ -27,6 +28,7 @@ export function NavTabs({ activeTab, onTabChange }) {
               key={tab.id}
               type="button"
               className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onTabChange(tab.id)}
             >
               <span>{tab.label}</span>

@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #023] - 2026-12-03 (v1.3.1 Release: Critical UX Hardening Pass)
+
+* **Trigger**: Resolved 3 critical UX bugs: mobile 4-tab navigation & cross-viewport utility modal access (`NavTabs.jsx`, `HeroDashboard.jsx`, `DesktopSidebar.jsx`, `App.jsx`), active-trial `PaywallModal` dismissal trap (`PaywallModal.jsx`, `App.jsx`), and live `Save scenario` + saved-scenarios switcher strip (`ScenarioEngine.jsx`, `App.jsx`), plus Nordic Obsidian modal CSS restoration (`src/index.css`) and `e2e/v131-ux-hardening.spec.js`.
+* **Linter Status (`oxlint`)**: **PASSED** — `0 warnings, 0 errors` across 46 files
+* **Unit Tests (`vitest`)**: **PASSED** — `30/30 tests`
+* **E2E Tests (`playwright`)**: **PASSED** — `19/19 tests` (including `V131-01`, `V131-02`, and `V131-03`)
+* **Total Quality Gate**: **49/49 TESTS PASSED**
+* **Vite Production Build**: **PASSED**
+* **Verification Status**: ✅ 3-Agent Quality Gate & Full Governance Pipeline Verified
+
+---
+
 ## [Build Run #022] - 2026-09-13 (UX & Visual Polish: Interactive Donut Charts & Frosted Tooltips)
 
 * **Trigger**: Integration of interactive `CashflowDonutChart` into `ExpenseSection.jsx`, Nordic Obsidian palette alignment across all Recharts visualizations, bespoke frosted glass dark-mode tooltips (`.custom-chart-tooltip`), dynamic fixed commitments calculation in `HeroDashboard.jsx`, and iPhone 16 responsive visual verification.
