@@ -21,14 +21,12 @@
     "build:twa": "npx -y @bubblewrap/cli build --manifest=twa-manifest.json"
   },
   "dependencies": {
-    "framer-motion": "^12.42.2",
     "lucide-react": "^1.27.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "recharts": "^3.10.1"
   },
   "devDependencies": {
-    "@bubblewrap/core": "^1.25.0",
     "@playwright/test": "^1.62.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

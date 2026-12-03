@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
 import { annualiseAmount, deannualiseToMonthly } from '../logic/calculator.js';
-import { CashflowDonutChart } from './CashflowDonutChart.jsx';
+
+const CashflowDonutChart = lazy(() =>
+  import('./CashflowDonutChart.jsx').then((m) => ({ default: m.CashflowDonutChart }))
+);
 
 export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }) {
   const [newLabel, setNewLabel] = useState('');
@@ -66,11 +69,13 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }) {
       </div>
 
       {/* Visual Category Breakdown Donut Chart */}
-      <CashflowDonutChart
-        expenses={expenses}
-        activeCategory={activeFilter}
-        onSelectCategory={(cat) => setActiveFilter((prev) => prev.toLowerCase() === cat.toLowerCase() ? 'all' : cat)}
-      />
+      <Suspense fallback={<div className="donut-chart-placeholder">Loading chart...</div>}>
+        <CashflowDonutChart
+          expenses={expenses}
+          activeCategory={activeFilter}
+          onSelectCategory={(cat) => setActiveFilter((prev) => prev.toLowerCase() === cat.toLowerCase() ? 'all' : cat)}
+        />
+      </Suspense>
 
       {/* Category Filter Pills */}
       <div className="category-filter-row">

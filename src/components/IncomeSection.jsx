@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { User, Plus, Trash2, Lock } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
 import { ATO_TAX_CONFIG } from '../config/atoTaxConfig';
 import { Tooltip } from './Tooltip.jsx';
-import { PartnerTaxBarChart } from './PartnerTaxBarChart.jsx';
+
+const PartnerTaxBarChart = lazy(() =>
+  import('./PartnerTaxBarChart.jsx').then((m) => ({ default: m.PartnerTaxBarChart }))
+);
 
 export function IncomeSection({ partners, onUpdatePartner, calculatedData }) {
   const p1Calc = calculatedData?.baseline?.p1;
@@ -394,7 +397,9 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }) {
 
 
       {/* Interactive Partner Comparison Stacked Bar Chart */}
-      <PartnerTaxBarChart calculatedData={calculatedData} />
+      <Suspense fallback={<div className="donut-chart-placeholder">Loading tax chart...</div>}>
+        <PartnerTaxBarChart calculatedData={calculatedData} />
+      </Suspense>
     </section>
   );
 }

@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #024] - 2026-12-03 (DevOps, Security & CI/CD Hygiene Hardening)
+
+* **Trigger**: Untracked `android-release-key.keystore`, `user_redesign.html`, and `user_template.html` (`git rm --cached`); uninstalled unused `framer-motion` and `@bubblewrap/core`; resolved all `npm audit` advisories (`0 vulnerabilities`); removed 8 unused legacy/starter/hosting files (`src/App.css`, `src/assets/*`, `Header.jsx`, `TandemLogo.jsx`, `netlify.toml`, `vercel.json`); lazy-loaded Recharts chart components (`ExpenseSection.jsx`, `IncomeSection.jsx`) dropping main entry chunk from `660.41 kB` to `277.10 kB` (`83.36 kB` gzipped) with zero `> 500 kB` warnings; hardened `.github/workflows/ci-cd-pipeline.yml` (Playwright E2E gate, Node 24-compatible actions, fail-loud Cloudflare deploy check, and Bubblewrap Android build step).
+* **Security Audit (`npm audit`)**: **PASSED** — `0 vulnerabilities`
+* **Linter Status (`oxlint`)**: **PASSED** — `0 warnings, 0 errors` across 44 files
+* **Unit Tests (`vitest`)**: **PASSED** — `30/30 tests`
+* **E2E Tests (`playwright`)**: **PASSED** — `19/19 tests`
+* **Total Quality Gate**: **49/49 TESTS PASSED**
+* **Vite Production Build**: **PASSED** (`dist/assets/index-DVl0qLW3.js`: `277.10 kB` / gzip `83.36 kB`)
+* **Verification Status**: ✅ Full DevOps & 3-Agent Governance Pipeline Verified
+
+---
+
 ## [Build Run #023] - 2026-12-03 (v1.3.1 Release: Critical UX Hardening Pass)
 
 * **Trigger**: Resolved 3 critical UX bugs: mobile 4-tab navigation & cross-viewport utility modal access (`NavTabs.jsx`, `HeroDashboard.jsx`, `DesktopSidebar.jsx`, `App.jsx`), active-trial `PaywallModal` dismissal trap (`PaywallModal.jsx`, `App.jsx`), and live `Save scenario` + saved-scenarios switcher strip (`ScenarioEngine.jsx`, `App.jsx`), plus Nordic Obsidian modal CSS restoration (`src/index.css`) and `e2e/v131-ux-hardening.spec.js`.
