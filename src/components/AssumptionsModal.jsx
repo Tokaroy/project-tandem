@@ -1,19 +1,36 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, ExternalLink, ShieldCheck, Info } from 'lucide-react';
 import { ATO_TAX_CONFIG } from '../config/atoTaxConfig';
 
 export function AssumptionsModal({ isOpen, onClose }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="assumptions-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <div className="modal-title-group">
             <ShieldCheck className="icon-md text-success inline-icon" />
-            <h2 className="modal-title">ATO Tax Rates & Financial Assumptions</h2>
+            <h2 id="assumptions-modal-title" className="modal-title">ATO Tax Rates & Financial Assumptions</h2>
           </div>
-          <button className="btn-icon-close" onClick={onClose}>
+          <button type="button" className="btn-icon-close" onClick={onClose} aria-label="Close modal">
             <X className="icon-sm" />
           </button>
         </div>
@@ -128,10 +145,10 @@ export function AssumptionsModal({ isOpen, onClose }) {
           </ul>
 
 
-          <h3 className="modal-section-title">3. Frequency Normalisation Formulae</h3>
+          <h3 className="modal-section-title">4. Frequency Normalisation Formulae</h3>
           <ul className="modal-list">
-            <li><strong>Weekly:</strong> Amount $\times$ 52 weeks / 12 months</li>
-            <li><strong>Fortnightly:</strong> Amount $\times$ 26 fortnights / 12 months</li>
+            <li><strong>Weekly:</strong> Amount × 52 weeks / 12 months</li>
+            <li><strong>Fortnightly:</strong> Amount × 26 fortnights / 12 months</li>
             <li><strong>Monthly:</strong> Direct monthly amount</li>
             <li><strong>Annual:</strong> Amount / 12 months</li>
           </ul>
@@ -154,7 +171,7 @@ export function AssumptionsModal({ isOpen, onClose }) {
         </div>
 
         <div className="modal-footer">
-          <button className="btn btn-primary" onClick={onClose}>
+          <button type="button" className="btn btn-primary" onClick={onClose}>
             Got it, Back to App
           </button>
         </div>

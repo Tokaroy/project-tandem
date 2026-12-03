@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MoreHorizontal, Download, ShieldCheck, MessageSquarePlus, Sparkles } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
+import { annualiseAmount, deannualiseToMonthly } from '../logic/calculator.js';
 import { FinancialCopilot } from './FinancialCopilot.jsx';
 
 export function HeroDashboard({
@@ -18,6 +19,7 @@ export function HeroDashboard({
   const [isMonthClosed, setIsMonthClosed] = useState(false);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
   const toolsMenuRef = useRef(null);
+  const toolsBtnRef = useRef(null);
 
   useEffect(() => {
     if (!isToolsOpen) return;
@@ -29,15 +31,27 @@ export function HeroDashboard({
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setIsToolsOpen(false);
+        toolsBtnRef.current?.focus();
       }
     };
-    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('pointerdown', handleOutsideClick);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('pointerdown', handleOutsideClick);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isToolsOpen]);
+
+  useEffect(() => {
+    if (!isMonthClosed) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMonthClosed(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isMonthClosed]);
 
   const { baseline, scenario } = data;
 
@@ -48,33 +62,26 @@ export function HeroDashboard({
   const expenses = current.totalExpensesMonthly || 0;
   const superMonthly = current.totalSuperMonthly || 0;
   const buffer = current.netCashflowMonthly || 0;
-  const target = savingsTargetMonthly || 1500;
+  const target = Number(savingsTargetMonthly ?? 1500);
   const freeAfterSavings = Math.max(0, buffer - target);
 
   // Dynamic calculation for fixed vs flexible commitments
-  const expenseList = propExpenses && propExpenses.length > 0 ? propExpenses : (current.expenses || []);
+  const expenseList = Array.isArray(propExpenses) ? propExpenses : (current.expenses || []);
   const fixedCategories = ['Housing', 'Debt', 'Insurance', 'Childcare'];
   const fixedExpensesVal = expenseList.length > 0
     ? expenseList
         .filter(e => fixedCategories.includes(e.category || 'General'))
-        .reduce((sum, e) => {
-          const amt = Number(e.amount) || 0;
-          let m = amt;
-          if (e.frequency === 'annual') m = amt / 12;
-          if (e.frequency === 'weekly') m = (amt * 52) / 12;
-          if (e.frequency === 'fortnightly') m = (amt * 26) / 12;
-          return sum + m;
-        }, 0)
-    : 4450;
+        .reduce((sum, e) => sum + deannualiseToMonthly(annualiseAmount(e.amount, e.frequency)), 0)
+    : 0;
   const flexibleExpensesVal = Math.max(0, expenses - fixedExpensesVal);
-  
-  const fixedPct = usable > 0 ? Math.min(100, Math.round((fixedExpensesVal / usable) * 100)) : 34;
-  const flexPct = usable > 0 ? Math.min(100, Math.round((flexibleExpensesVal / usable) * 100)) : 18.5;
-  const savingsPct = usable > 0 ? Math.min(100, Math.round((target / usable) * 100)) : 11.5;
-  const freePct = Math.max(0, 100 - (fixedPct + flexPct + savingsPct));
+
+  const fixedPct = usable > 0 ? Math.min(100, Math.round((fixedExpensesVal / usable) * 100)) : 0;
+  const flexPct = usable > 0 ? Math.min(100, Math.round((flexibleExpensesVal / usable) * 100)) : 0;
+  const savingsPct = usable > 0 ? Math.min(100, Math.round((target / usable) * 100)) : 0;
+  const freePct = usable > 0 ? Math.max(0, 100 - (fixedPct + flexPct + savingsPct)) : 0;
 
   // Progress ring
-  const targetPct = target > 0 ? Math.min(100, Math.round((buffer / target) * 100)) : 100;
+  const targetPct = target > 0 ? Math.max(0, Math.min(100, Math.round((buffer / target) * 100))) : 100;
   const ringOffset = 339 - (339 * (targetPct / 100));
 
   const p1Initials = current.p1?.initials || 'AL';
@@ -98,9 +105,11 @@ export function HeroDashboard({
 
           <div className="mobile-tools-wrap" ref={toolsMenuRef}>
             <button
+              ref={toolsBtnRef}
               type="button"
               className="mobile-tools-btn"
               aria-label="Tools & settings"
+              aria-haspopup="menu"
               aria-expanded={isToolsOpen}
               onClick={() => setIsToolsOpen((prev) => !prev)}
             >
@@ -199,7 +208,11 @@ export function HeroDashboard({
           <div className="flow-segment segment-fixed" style={{ width: `${fixedPct}%` }} title={`Fixed Commitments: ${fixedPct}%`} />
           <div className="flow-segment segment-flexible" style={{ width: `${flexPct}%` }} title={`Flexible Outgoings: ${flexPct}%`} />
           <div className="flow-segment segment-savings" style={{ width: `${savingsPct}%` }} title={`Savings Target: ${savingsPct}%`} />
-          <div className="flow-segment segment-unspoken" style={{ width: `${freePct}%` }} title={`Unspoken For: ${freePct}%`} />
+          <div
+            className="flow-segment segment-unspoken"
+            style={{ width: `${freePct}%`, flex: usable > 0 && freePct > 0 ? 1 : 'none' }}
+            title={`Unspoken For: ${freePct}%`}
+          />
         </div>
         <div className="segmented-bar-labels">
           <span>Fixed {formatMoney(fixedExpensesVal)}</span>
@@ -221,7 +234,9 @@ export function HeroDashboard({
         <div className="flow-row">
           <div className="flow-row-info">
             <div className="flow-row-title">Going out</div>
-            <div className="flow-row-sub">{current.expenses?.length || 6} regular outgoings</div>
+            <div className="flow-row-sub">
+              {expenseList.length} regular {expenseList.length === 1 ? 'outgoing' : 'outgoings'}
+            </div>
           </div>
           <div className="flow-row-amount text-slate">{formatMoney(expenses)}</div>
         </div>
@@ -265,7 +280,13 @@ export function HeroDashboard({
 
       {/* Rewarding Month Closed Modal Overlay */}
       {isMonthClosed && (
-        <div className="month-closed-overlay" onClick={() => setIsMonthClosed(false)}>
+        <div
+          className="month-closed-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="month-closed-title"
+          onClick={() => setIsMonthClosed(false)}
+        >
           <div className="month-closed-card" onClick={e => e.stopPropagation()}>
             <div className="celebrate-ring-wrapper">
               <svg width="132" height="132" viewBox="0 0 132 132" className="celebrate-svg">
@@ -276,7 +297,7 @@ export function HeroDashboard({
             </div>
 
             <div className="celebrate-text-group">
-              <div className="celebrate-title">August closed out</div>
+              <div id="month-closed-title" className="celebrate-title">August closed out</div>
               <div className="celebrate-desc">
                 You put away {formatMoney(target)} and still finished {formatMoney(freeAfterSavings)} ahead.
               </div>

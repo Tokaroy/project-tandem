@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { formatMoney } from '../utils/formatters.js';
 
 export function ScenarioEngine({
@@ -15,6 +15,15 @@ export function ScenarioEngine({
   const [isNamingSave, setIsNamingSave] = useState(false);
   const [saveNameInput, setSaveNameInput] = useState('');
   const [justSaved, setJustSaved] = useState(false);
+  const saveTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
 
   const p1Name = partners?.[0]?.name || 'Alex';
   const p2Name = partners?.[1]?.name || 'Sam';
@@ -91,9 +100,11 @@ export function ScenarioEngine({
   };
 
   const resetScenario = () => {
+    setIsNamingSave(false);
     onUpdateScenario({
       ...activeRaw,
       name: 'Baseline Position',
+      presetKey: 'custom',
       incomeOverrides: {
         p1: { salary: null, salaryPercent: 100 },
         p2: { salary: null, salaryPercent: 100 }
@@ -104,9 +115,10 @@ export function ScenarioEngine({
 
   const scenResult = activeCalc?.result || scenarioData?.baseline;
   const deltas = activeCalc?.deltas || { netCashflowMonthly: 0 };
-  const scenarioBuffer = scenResult?.netCashflowMonthly || 6216;
-  const scenarioUsable = scenResult?.combinedUsableMonthly || 13083;
-  const scenarioExpenses = scenResult?.totalExpensesMonthly || 6867;
+  const scenarioBuffer = scenResult?.netCashflowMonthly ?? 0;
+  const scenarioUsable = scenResult?.combinedUsableMonthly ?? 0;
+  const scenarioExpenses = scenResult?.totalExpensesMonthly ?? 0;
+  const savingsTarget = scenResult?.savingsTargetMonthly ?? activeRaw?.savingsTargetMonthly ?? 1500;
 
   const openSaveForm = () => {
     const defaultName = activeRaw?.name || `${p2Name} −${p2Cut}% Income`;
@@ -126,7 +138,13 @@ export function ScenarioEngine({
     });
     setIsNamingSave(false);
     setJustSaved(true);
-    setTimeout(() => setJustSaved(false), 2000);
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = setTimeout(() => {
+      setJustSaved(false);
+      saveTimerRef.current = null;
+    }, 2000);
   };
 
   return (
@@ -151,6 +169,7 @@ export function ScenarioEngine({
                 <button
                   type="button"
                   className="saved-scenario-select"
+                  aria-pressed={isActive}
                   onClick={() => onSelectScenario?.(scen.id)}
                 >
                   {scen.name}
@@ -226,6 +245,7 @@ export function ScenarioEngine({
           step="5"
           value={p2Cut}
           onChange={handleCutChange}
+          aria-label={`${p2Name}'s income reduction percentage`}
           style={{ width: '100%', accentColor: 'var(--primary)', height: '32px', cursor: 'pointer' }}
         />
 
@@ -247,8 +267,8 @@ export function ScenarioEngine({
         </div>
         <div className="flow-row">
           <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Savings buffer</span>
-          <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--mint)', fontSize: '0.95rem' }}>
-            {scenarioBuffer >= 1500 ? 'Target met ($1,500)' : `Shortfall (${formatMoney(scenarioBuffer)})`}
+          <span style={{ fontFamily: 'var(--font-mono)', color: scenarioBuffer >= savingsTarget ? 'var(--mint)' : 'var(--amber-light)', fontSize: '0.95rem' }}>
+            {scenarioBuffer >= savingsTarget ? `Target met (${formatMoney(savingsTarget)})` : `Shortfall (${formatMoney(scenarioBuffer)})`}
           </span>
         </div>
       </div>
@@ -281,11 +301,16 @@ export function ScenarioEngine({
             aria-label="Scenario name"
             value={saveNameInput}
             onChange={(e) => setSaveNameInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setIsNamingSave(false);
+              }
+            }}
             placeholder="Name this scenario..."
             autoFocus
           />
           <div className="scenario-save-actions">
-            <button type="submit" className="btn btn-primary btn-sm">
+            <button type="submit" className="btn btn-primary btn-sm" disabled={!saveNameInput.trim()}>
               Confirm
             </button>
             <button

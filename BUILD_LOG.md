@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #025] - 2026-12-04 (Orchestrated 3-Agent Architecture & Independent Audit)
+
+* **Trigger**: Upgraded `.agents/` to an orchestrated 3-Agent framework where Agent 1 (CTO & Orchestrator) routes isolated fresh-context `agent-2-reviewer` and `agent-3-tester` subagents dynamically across model/effort tiers (`pro` | `inherit` | `flash` | `flash_lite`). Executed full `pro`-tier independent Agent 2 code review + surgical fixes (React state/timer hygiene, `$0` scenario fallback fixes, RFC-4180 CSV quoting, keyboard/ARIA accessibility, CI workflow fixes) and `pro`-tier independent Agent 3 test expansion (`exporter.test.js`, `calculator.test.js`, `e2e/v131-ux-hardening.spec.js`).
+* **Linter Status (`oxlint`)**: **PASSED** — `0 warnings, 0 errors` across 44 files
+* **Unit Tests (`vitest`)**: **PASSED** — `42/42 tests` (`calculator.test.js`: 21, `exporter.test.js`: 10, `formatters.test.js`: 8, `defaults.test.js`: 3)
+* **E2E Tests (`playwright`)**: **PASSED** — `26/26 tests` (including `V131-01` through `V131-10`)
+* **Total Quality Gate**: **68/68 TESTS PASSED**
+* **Vite Production Build**: **PASSED**
+* **Verification Status**: ✅ Agent 2 (`pro`) + Agent 3 (`pro`) Sign-Off & Full Governance Pipeline Verified
+
+---
+
 ## [Build Run #024] - 2026-12-03 (DevOps, Security & CI/CD Hygiene Hardening)
 
 * **Trigger**: Untracked `android-release-key.keystore`, `user_redesign.html`, and `user_template.html` (`git rm --cached`); uninstalled unused `framer-motion` and `@bubblewrap/core`; resolved all `npm audit` advisories (`0 vulnerabilities`); removed 8 unused legacy/starter/hosting files (`src/App.css`, `src/assets/*`, `Header.jsx`, `TandemLogo.jsx`, `netlify.toml`, `vercel.json`); lazy-loaded Recharts chart components (`ExpenseSection.jsx`, `IncomeSection.jsx`) dropping main entry chunk from `660.41 kB` to `277.10 kB` (`83.36 kB` gzipped) with zero `> 500 kB` warnings; hardened `.github/workflows/ci-cd-pipeline.yml` (Playwright E2E gate, Node 24-compatible actions, fail-loud Cloudflare deploy check, and Bubblewrap Android build step).

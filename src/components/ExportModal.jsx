@@ -1,10 +1,26 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { X, Download, Upload, FileText, FileCode, CheckCircle, AlertCircle } from 'lucide-react';
 import { exportStateToJson, exportStateToCsv, parseStateFromJson } from '../storage/exporter.js';
 
 export function ExportModal({ isOpen, onClose, appState, calculatedData, onImportState }) {
   const [importStatus, setImportStatus] = useState(null); // { success: boolean, message: string }
   const fileInputRef = useRef(null);
+
+  const handleClose = useCallback(() => {
+    setImportStatus(null);
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
 
@@ -38,22 +54,34 @@ export function ExportModal({ isOpen, onClose, appState, calculatedData, onImpor
         });
       }
     };
+    reader.onerror = () => {
+      setImportStatus({
+        success: false,
+        message: 'Unable to read the selected backup file.'
+      });
+    };
     reader.readAsText(file);
     e.target.value = ''; // Reset input
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content export-modal-content" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" onClick={handleClose}>
+      <div
+        className="modal-content export-modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="export-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <div className="modal-title-group">
             <Download className="icon-md text-primary" />
             <div>
-              <h3 className="modal-title">Backup, Export & Restore</h3>
+              <h3 id="export-modal-title" className="modal-title">Backup, Export & Restore</h3>
               <p className="modal-subtitle">Download your household snapshot or restore from a backup</p>
             </div>
           </div>
-          <button className="btn-close" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="btn-close" onClick={handleClose} aria-label="Close modal">
             <X className="icon-sm" />
           </button>
         </div>
@@ -127,7 +155,7 @@ export function ExportModal({ isOpen, onClose, appState, calculatedData, onImpor
         </div>
 
         <div className="modal-footer">
-          <button className="btn btn-ghost" onClick={onClose}>
+          <button type="button" className="btn btn-ghost" onClick={handleClose}>
             Close
           </button>
         </div>

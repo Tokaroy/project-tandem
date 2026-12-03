@@ -20,21 +20,24 @@ Use this skill when assuming the role of **Agent 2 (Code Reviewer & Hygiene Engi
 
 ---
 
-## Step-by-Step Review Workflow
+## Step-by-Step Isolated Subagent Review Protocol
 
-1. **Inspect Diffs**:
-   - Check all changes in `src/` and configuration files.
+When invoked by Agent 1 (Orchestrator) in a fresh subagent context:
+
+1. **Inspect Diffs Critically**:
+   - Run `git diff` (and `git show <commit>` for recently committed changes under audit) and inspect modified files in `src/`, `e2e/`, and `.github/`.
    - Verify that ATO constants are isolated in `src/config/atoTaxConfig.js` and not hardcoded into calculation or UI functions.
-   - Verify proper component decomposition and clean React prop types/hooks usage.
+   - Audit React hooks/timers (cleanup on unmount), accessibility (`aria-*`, keyboard `Escape`/focus), error boundaries, CSS responsiveness, and CI/CD safety.
 
-2. **Run Linter Audit**:
+2. **Improve & Clean Up**:
+   - Apply clear, local code quality and hygiene improvements directly when safe, or record numbered blocking/non-blocking architectural findings for Agent 1.
+   - Clean up any unused imports, dead code, undeclared variables, or formatting issues.
+
+3. **Run Linter & Pre-Commit Governance**:
    - Execute:
      `npx oxlint`
-   - Clean up any unused imports, undeclared variables, or formatting issues.
-
-3. **Run Quality Governance**:
    - Execute:
-     `npm run check:governance`
+     `node scripts/verify-governance.js --stage pre-commit`
 
-4. **Handoff**:
-   - Once hygiene and linting pass with zero errors, notify **Agent 3 (Test Engineer)** to author and execute tests.
+4. **Report Sign-Off to Agent 1**:
+   - Return a structured summary listing: files audited, improvements applied directly, any remaining findings for Agent 1, `oxlint` + build results, and explicit **APPROVED / CHANGES REQUESTED** status.

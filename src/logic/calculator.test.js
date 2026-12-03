@@ -149,5 +149,206 @@ describe('Calculator — Mathematical & Financial Unit Tests', () => {
       expect(partnerWithSacrifice.taxableIncomeAnnual).toBe(94000);
       expect(partnerWithSacrifice.totalTaxAnnual).toBeLessThan(partnerNoSacrifice.totalTaxAnnual);
     });
+
+    it('clamps negative salary, salary sacrifice, and tax deductions safely to $0', () => {
+      const res = calculatePartnerPosition({
+        id: 'p1',
+        salary: -50000,
+        salarySacrificeAmount: -200,
+        taxDeductionsAnnual: -1000
+      });
+
+      expect(res.primarySalaryAnnual).toBe(0);
+      expect(res.salarySacrificeAnnual).toBe(0);
+      expect(res.taxDeductionsAnnual).toBe(0);
+      expect(res.spendableIncomeMonthly).toBe(0);
+    });
+
+    it('gives numeric $0 salaryOverride precedence over salaryPercentOverride', () => {
+      const res = calculatePartnerPosition(
+        { id: 'p1', salary: 120000, salaryFrequency: 'annual', extraIncomes: [] },
+        0,
+        50
+      );
+
+      expect(res.primarySalaryAnnual).toBe(0);
+      expect(res.spendableIncomeMonthly).toBe(0);
+      expect(res.totalTaxAnnual).toBe(0);
+      expect(res.superMonthly).toBe(0);
+    });
+  });
+
+  describe('Zero-Income, Zero-Expense & Multi-Scenario Isolation Edge Cases', () => {
+    it('computes exact $0 cashflow across baseline and scenario when income and expenses are $0', () => {
+      const state = {
+        partners: [
+          { id: 'p1', name: 'Alex', salary: 0, salaryFrequency: 'annual', extraIncomes: [] },
+          { id: 'p2', name: 'Sam', salary: 0, salaryFrequency: 'annual', extraIncomes: [] }
+        ],
+        expenses: [],
+        savingsTargetMonthly: 0,
+        scenarioMode: true,
+        activeScenarioId: 'scen-zero',
+        scenarios: [
+          {
+            id: 'scen-zero',
+            name: 'Zero Everything',
+            incomeOverrides: {
+              p1: { salary: null, salaryPercent: 0 },
+              p2: { salary: null, salaryPercent: 0 }
+            },
+            expensesOverride: [],
+            savingsTargetMonthly: 0
+          }
+        ]
+      };
+
+      const res = calculateHousehold(state);
+      expect(res.baseline.combinedUsableMonthly).toBe(0);
+      expect(res.baseline.totalExpensesMonthly).toBe(0);
+      expect(res.baseline.netCashflowMonthly).toBe(0);
+      expect(res.baseline.totalSuperMonthly).toBe(0);
+
+      expect(res.scenario.combinedUsableMonthly).toBe(0);
+      expect(res.scenario.totalExpensesMonthly).toBe(0);
+      expect(res.scenario.netCashflowMonthly).toBe(0);
+      expect(res.scenario.netAfterSavingsMonthly).toBe(0);
+      expect(res.scenario.totalSuperMonthly).toBe(0);
+      expect(res.deltas.netCashflowMonthly).toBe(0);
+    });
+
+    it('handles $0 scenario net cashflow when usable monthly income matches expenses exactly', () => {
+      // With $18,000/yr gross and 0 super/HECS, only 2% Medicare levy ($360/yr) applies:
+      // spendable = $17,640/yr = $1,470/mo. Matching $1,470/mo expense yields exact $0 cashflow.
+      const state = {
+        partners: [
+          { id: 'p1', name: 'Alex', salary: 18000, salaryFrequency: 'annual', extraIncomes: [] },
+          { id: 'p2', name: 'Sam', salary: 0, salaryFrequency: 'annual', extraIncomes: [] }
+        ],
+        expenses: [
+          { id: 'x1', label: 'Living', amount: 1470, frequency: 'monthly', assignedTo: 'shared' }
+        ],
+        savingsTargetMonthly: 500,
+        scenarioMode: true,
+        activeScenarioId: 'scen-breakeven',
+        scenarios: [
+          {
+            id: 'scen-breakeven',
+            name: 'Exact Breakeven',
+            incomeOverrides: {
+              p1: { salary: null, salaryPercent: 100 },
+              p2: { salary: null, salaryPercent: 0 }
+            },
+            expensesOverride: [
+              { id: 'x1', label: 'Living', amount: 1470, frequency: 'monthly', assignedTo: 'shared' }
+            ],
+            savingsTargetMonthly: 0
+          }
+        ]
+      };
+
+      const res = calculateHousehold(state);
+      expect(res.scenario.combinedUsableMonthly).toBe(1470);
+      expect(res.scenario.totalExpensesMonthly).toBe(1470);
+      expect(res.scenario.netCashflowMonthly).toBe(0);
+      expect(res.scenario.netAfterSavingsMonthly).toBe(0);
+    });
+
+    it('treats empty expensesOverride array as 0 expenses without falling back to baseline expenses', () => {
+      const state = {
+        partners: [
+          { id: 'p1', name: 'Alex', salary: 100000, salaryFrequency: 'annual' },
+          { id: 'p2', name: 'Sam', salary: 0, salaryFrequency: 'annual' }
+        ],
+        expenses: [
+          { id: 'x1', label: 'Rent', amount: 3000, frequency: 'monthly', assignedTo: 'shared' }
+        ],
+        savingsTargetMonthly: 1000,
+        scenarioMode: true,
+        activeScenarioId: 'scen-no-exp',
+        scenarios: [
+          {
+            id: 'scen-no-exp',
+            name: 'No Expenses',
+            incomeOverrides: { p1: { salary: null, salaryPercent: 100 }, p2: { salary: null, salaryPercent: 100 } },
+            expensesOverride: [],
+            savingsTargetMonthly: 1000
+          }
+        ]
+      };
+
+      const res = calculateHousehold(state);
+      expect(res.baseline.totalExpensesMonthly).toBe(3000);
+      expect(res.scenario.totalExpensesMonthly).toBe(0);
+      expect(res.deltas.totalExpensesMonthly).toBe(-3000);
+      expect(res.deltas.netCashflowMonthly).toBe(3000);
+    });
+
+    it('isolates multiple saved scenario snapshots and switching activeScenarioId preserves baseline and peers', () => {
+      const baseExpenses = [
+        { id: 'x1', label: 'Rent', amount: 3000, frequency: 'monthly', assignedTo: 'shared' }
+      ];
+      const baseState = {
+        partners: [
+          { id: 'p1', name: 'Alex', salary: 120000, salaryFrequency: 'annual', extraIncomes: [] },
+          { id: 'p2', name: 'Sam', salary: 85000, salaryFrequency: 'annual', extraIncomes: [] }
+        ],
+        expenses: baseExpenses,
+        savingsTargetMonthly: 1500,
+        scenarioMode: true,
+        activeScenarioId: 'scen-1',
+        scenarios: [
+          {
+            id: 'scen-1',
+            name: 'Parental Leave',
+            incomeOverrides: { p1: { salary: null, salaryPercent: 100 }, p2: { salary: null, salaryPercent: 50 } },
+            expensesOverride: null,
+            savingsTargetMonthly: 1500
+          },
+          {
+            id: 'scen-2',
+            name: 'Mortgage Hike',
+            incomeOverrides: { p1: { salary: null, salaryPercent: 100 }, p2: { salary: null, salaryPercent: 100 } },
+            expensesOverride: [
+              { id: 'x1', label: 'Rent Hike', amount: 4200, frequency: 'monthly', assignedTo: 'shared' }
+            ],
+            savingsTargetMonthly: 2000
+          },
+          {
+            id: 'scen-3',
+            name: 'Zero Income',
+            incomeOverrides: { p1: { salary: 0, salaryPercent: 100 }, p2: { salary: 0, salaryPercent: 100 } },
+            expensesOverride: null,
+            savingsTargetMonthly: 500
+          }
+        ]
+      };
+
+      const res1 = calculateHousehold(baseState);
+      const res2 = calculateHousehold({ ...baseState, activeScenarioId: 'scen-2' });
+      const res3 = calculateHousehold({ ...baseState, activeScenarioId: 'scen-3' });
+
+      expect(res1.baseline).toEqual(res2.baseline);
+      expect(res1.baseline).toEqual(res3.baseline);
+
+      expect(res1.multiScenarios).toHaveLength(3);
+      expect(res1.scenario.id).toBe('scen-1');
+      expect(res1.scenario.totalExpensesMonthly).toBe(3000);
+      expect(res1.scenario.p2.primarySalaryAnnual).toBe(42500);
+
+      expect(res2.scenario.id).toBe('scen-2');
+      expect(res2.scenario.totalExpensesMonthly).toBe(4200);
+      expect(res2.scenario.savingsTargetMonthly).toBe(2000);
+      expect(res2.deltas.totalExpensesMonthly).toBe(1200);
+
+      expect(res3.scenario.id).toBe('scen-3');
+      expect(res3.scenario.combinedUsableMonthly).toBe(0);
+      expect(res3.scenario.netCashflowMonthly).toBe(-3000);
+
+      // Verify multiScenarios snapshot entries stayed completely isolated across runs
+      expect(res3.multiScenarios[0].result).toEqual(res1.scenario);
+      expect(res3.multiScenarios[1].result).toEqual(res2.scenario);
+      expect(baseExpenses[0].amount).toBe(3000);
+    });
   });
 });

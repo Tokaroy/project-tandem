@@ -1,10 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sparkles, Check, ShieldCheck, Mail, ArrowRight, RotateCcw, X } from 'lucide-react';
 
 export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false }) {
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen || !allowDismiss) return;
@@ -24,12 +33,13 @@ export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false
 
   const handleJoinWaitlist = (e) => {
     e.preventDefault();
-    if (!email || !email.includes('@')) return;
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) return;
 
     try {
       const existing = JSON.parse(localStorage.getItem('tandem_waitlist_leads') || '[]');
       existing.push({
-        email,
+        email: trimmedEmail,
         submittedAt: new Date().toISOString(),
         source: 'paywall_modal'
       });
@@ -42,9 +52,15 @@ export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false
   };
 
   const handleCopyShare = () => {
-    navigator.clipboard.writeText('https://project-tandem.pages.dev');
+    navigator.clipboard?.writeText('https://project-tandem.pages.dev')?.catch(() => {});
     setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2500);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setIsCopied(false);
+      copyTimerRef.current = null;
+    }, 2500);
   };
 
   const upcomingFeatures = [
@@ -58,10 +74,13 @@ export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false
     <div className="modal-backdrop paywall-backdrop" onClick={allowDismiss ? onClose : undefined}>
       <div
         className="modal-content glass-card paywall-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="paywall-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
         {allowDismiss && (
-          <button className="btn-icon paywall-close-btn" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="btn-icon paywall-close-btn" onClick={onClose} aria-label="Close modal">
             <X size={20} />
           </button>
         )}
@@ -71,7 +90,7 @@ export function PaywallModal({ isOpen, onClose, trialState, allowDismiss = false
             <Sparkles className="paywall-sparkle-icon" size={28} />
           </div>
           <span className="paywall-tag">PREMIUM EARLY ACCESS</span>
-          <h2 className="paywall-title">Full App Launching Soon</h2>
+          <h2 id="paywall-modal-title" className="paywall-title">Full App Launching Soon</h2>
           <p className="paywall-subtitle">
             {isExpired ? (
               <>

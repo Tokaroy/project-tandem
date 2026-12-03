@@ -1,5 +1,6 @@
 import React from 'react';
 import { APP_VERSION } from '../config/version.js';
+import { TRIAL_DURATION_DAYS } from '../storage/useTrialState.js';
 
 export function DesktopSidebar({
   activeTab,
@@ -13,6 +14,10 @@ export function DesktopSidebar({
 }) {
   const p1Name = partners?.[0]?.name || 'Alex';
   const p2Name = partners?.[1]?.name || 'Sam';
+  const trialProgressPct = Math.min(100, Math.max(0, Math.round((trialDaysLeft / TRIAL_DURATION_DAYS) * 100)));
+  const trialStatusLabel = trialDaysLeft > 0
+    ? `Trial · ${trialDaysLeft} ${trialDaysLeft === 1 ? 'day' : 'days'} left`
+    : 'Trial Expired';
 
   const navItems = [
     { id: 'overview', label: 'Overview' },
@@ -43,6 +48,7 @@ export function DesktopSidebar({
               key={item.id}
               type="button"
               className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onTabChange(item.id)}
             >
               <span className="sidebar-nav-dot" />
@@ -54,17 +60,17 @@ export function DesktopSidebar({
 
       {/* Footer Meta & Trial */}
       <div className="sidebar-footer">
-        <div 
-          className="sidebar-trial-label"
+        <button
+          type="button"
+          className="sidebar-trial-btn"
           onClick={onOpenPaywall}
-          style={{ cursor: 'pointer' }}
           title="Click to view 14-day access pass details"
         >
-          Trial · {trialDaysLeft} days left
-        </div>
-        <div className="sidebar-trial-track" onClick={onOpenPaywall} style={{ cursor: 'pointer' }}>
-          <div className="sidebar-trial-progress" style={{ width: '53%' }} />
-        </div>
+          <span className="sidebar-trial-label">{trialStatusLabel}</span>
+          <span className="sidebar-trial-track">
+            <span className="sidebar-trial-progress" style={{ width: `${trialProgressPct}%` }} />
+          </span>
+        </button>
         <button
           type="button"
           className="sidebar-meta-btn"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageSquarePlus, X, Check, Copy, Star, Send } from 'lucide-react';
 
 export default function FeedbackModal({ isOpen, onClose }) {
@@ -7,6 +7,36 @@ export default function FeedbackModal({ isOpen, onClose }) {
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
+
+  const handleClose = useCallback(() => {
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setCopied(false);
+    setSubmitted(false);
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
 
@@ -47,15 +77,24 @@ export default function FeedbackModal({ isOpen, onClose }) {
 
   const handleCopyFeedback = () => {
     const text = `Tandem App Feedback:\n- Rating: ${usefulness}/5\n- Desired Features: ${selectedFeatures.join(', ')}\n- Comments: ${comment}`;
-    navigator.clipboard.writeText(text);
+    navigator.clipboard?.writeText(text)?.catch(() => {});
     setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setCopied(false);
+      copyTimerRef.current = null;
+    }, 2500);
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={handleClose}>
       <div
         className="modal-content glass-card feedback-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="feedback-modal-title"
         onClick={(e) => e.stopPropagation()}
         style={{ maxWidth: '600px' }}
       >
@@ -63,11 +102,11 @@ export default function FeedbackModal({ isOpen, onClose }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <MessageSquarePlus className="text-emerald" size={24} />
             <div>
-              <h2 className="modal-title">Shape Project Tandem</h2>
+              <h2 id="feedback-modal-title" className="modal-title">Shape Project Tandem</h2>
               <p className="modal-subtitle">What features should we build next?</p>
             </div>
           </div>
-          <button className="btn-icon" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="btn-icon" onClick={handleClose} aria-label="Close modal">
             <X size={20} />
           </button>
         </div>
@@ -80,8 +119,8 @@ export default function FeedbackModal({ isOpen, onClose }) {
                   width: '56px',
                   height: '56px',
                   borderRadius: '50%',
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  color: '#10b981',
+                  background: 'var(--primary-light)',
+                  color: 'var(--teal-bright)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -90,18 +129,18 @@ export default function FeedbackModal({ isOpen, onClose }) {
               >
                 <Check size={32} />
               </div>
-              <h3 style={{ color: '#fff', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+              <h3 style={{ color: 'var(--text-main)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
                 Thank you for your feedback!
               </h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-                Your input directly shapes our v1.1 engineering roadmap.
+                Your input directly shapes our Project Tandem engineering roadmap.
               </p>
-              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-                <button className="btn btn-secondary" onClick={handleCopyFeedback}>
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn-secondary" onClick={handleCopyFeedback}>
                   {copied ? <Check size={16} /> : <Copy size={16} />}
                   {copied ? 'Copied to Clipboard' : 'Copy Feedback Summary'}
                 </button>
-                <button className="btn btn-primary" onClick={onClose}>
+                <button type="button" className="btn btn-primary" onClick={handleClose}>
                   Done
                 </button>
               </div>
@@ -119,6 +158,7 @@ export default function FeedbackModal({ isOpen, onClose }) {
                       <button
                         type="button"
                         key={feat.id}
+                        aria-pressed={isSelected}
                         onClick={() => toggleFeature(feat.id)}
                         className={`chip-button ${isSelected ? 'active' : ''}`}
                         style={{
@@ -127,12 +167,12 @@ export default function FeedbackModal({ isOpen, onClose }) {
                           padding: '0.65rem 0.9rem',
                           borderRadius: '8px',
                           border: isSelected
-                            ? '1px solid var(--accent-emerald)'
+                            ? '1px solid var(--teal-bright)'
                             : '1px solid rgba(255,255,255,0.1)',
                           background: isSelected
-                            ? 'rgba(16, 185, 129, 0.15)'
+                            ? 'var(--primary-light)'
                             : 'rgba(255,255,255,0.03)',
-                          color: isSelected ? '#fff' : 'var(--text-secondary)',
+                          color: isSelected ? 'var(--text-main)' : 'var(--text-secondary)',
                           cursor: 'pointer',
                           transition: 'all 0.2s ease',
                           fontSize: '0.875rem'
@@ -155,16 +195,17 @@ export default function FeedbackModal({ isOpen, onClose }) {
                     <button
                       type="button"
                       key={star}
+                      aria-label={`Rate ${star} out of 5 stars`}
                       onClick={() => setUsefulness(star)}
                       style={{
                         background: 'none',
                         border: 'none',
                         cursor: 'pointer',
-                        color: star <= usefulness ? '#f59e0b' : 'rgba(255,255,255,0.2)',
+                        color: star <= usefulness ? 'var(--amber)' : 'rgba(255,255,255,0.2)',
                         transition: 'transform 0.15s ease'
                       }}
                     >
-                      <Star size={24} fill={star <= usefulness ? '#f59e0b' : 'transparent'} />
+                      <Star size={24} fill={star <= usefulness ? 'var(--amber)' : 'transparent'} />
                     </button>
                   ))}
                 </div>
@@ -186,7 +227,7 @@ export default function FeedbackModal({ isOpen, onClose }) {
               </div>
 
               <div className="modal-footer" style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-                <button type="button" className="btn btn-secondary" onClick={onClose}>
+                <button type="button" className="btn btn-secondary" onClick={handleClose}>
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary">

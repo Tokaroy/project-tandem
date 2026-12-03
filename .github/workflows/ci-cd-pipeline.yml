@@ -24,9 +24,12 @@ on:
           - beta
           - production
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality-gate:
@@ -169,6 +172,9 @@ jobs:
 
       - name: Build Android App Bundle (.aab)
         if: steps.check_keystore.outputs.has_keystore == 'true'
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: npm run build:twa
 
       - name: Upload Android Artifacts
@@ -208,10 +214,10 @@ jobs:
 
       - name: Publish to Google Play
         if: steps.check_key.outputs.has_key == 'true'
-        uses: rigney/google-play-action@v1
+        uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_KEY_JSON }}
           packageName: app.pages.project_tandem.twa
-          releaseFiles: Tandem.aab
+          releaseFiles: '*.aab'
           track: ${{ inputs.track || 'internal' }}
           status: completed

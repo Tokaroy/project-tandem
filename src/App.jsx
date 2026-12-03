@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useLocalStorage } from './storage/useLocalStorage';
 import { DEFAULT_APP_STATE } from './storage/defaults';
 import { calculateHousehold } from './logic/calculator';
@@ -57,41 +57,43 @@ export default function App() {
   };
 
   const handleToggleScenario = () => {
-    setAppState((prev) => {
-      const nextScenarioMode = !prev.scenarioMode;
-      if (nextScenarioMode) {
-        setActiveTab('scenario');
-      }
-      return {
-        ...prev,
-        scenarioMode: nextScenarioMode
-      };
-    });
+    const willEnable = !appState.scenarioMode;
+    setAppState((prev) => ({
+      ...prev,
+      scenarioMode: !prev.scenarioMode
+    }));
+    if (willEnable) {
+      setActiveTab('scenario');
+    }
   };
 
   const handleUpdateScenario = (updatedScenario) => {
     setAppState((prev) => {
       const scenarios = prev.scenarios && prev.scenarios.length > 0 ? prev.scenarios : [DEFAULT_APP_STATE.scenarios[0]];
-      const activeId = prev.activeScenarioId || scenarios[0]?.id;
+      const activeId = scenarios.some((s) => s.id === prev.activeScenarioId)
+        ? prev.activeScenarioId
+        : scenarios[0]?.id;
       const updatedList = scenarios.map((s) => (s.id === activeId ? { ...s, ...updatedScenario } : s));
+      const nextActiveScenario = updatedList.find((s) => s.id === activeId) || updatedScenario;
       return {
         ...prev,
         scenarios: updatedList,
-        scenario: updatedScenario
+        activeScenarioId: activeId,
+        scenario: nextActiveScenario
       };
     });
   };
 
-  const handleClosePaywall = () => {
+  const handleClosePaywall = useCallback(() => {
     setIsPaywallExplicitlyOpen(false);
     if (trialState.isExpired) {
       setDismissedExpiredSession(true);
     }
-  };
+  }, [trialState.isExpired]);
 
   const handleAddScenario = (name = "Custom Scenario", snapshot = null) => {
     setAppState((prev) => {
-      const newId = `scen-${Date.now()}`;
+      const newId = `scen-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const baseOverrides = snapshot?.incomeOverrides;
       const newScen = {
         id: newId,
@@ -128,10 +130,12 @@ export default function App() {
     setAppState((prev) => {
       const existing = prev.scenarios || [];
       const filtered = existing.filter((s) => s.id !== id);
-      const nextActive = filtered[0] || DEFAULT_APP_STATE.scenarios[0];
+      const remaining = filtered.length > 0 ? filtered : [DEFAULT_APP_STATE.scenarios[0]];
+      const stillActive = remaining.find((s) => s.id === prev.activeScenarioId);
+      const nextActive = stillActive || remaining[0];
       return {
         ...prev,
-        scenarios: filtered.length > 0 ? filtered : [DEFAULT_APP_STATE.scenarios[0]],
+        scenarios: remaining,
         activeScenarioId: nextActive.id,
         scenario: nextActive
       };
@@ -151,6 +155,18 @@ export default function App() {
       };
     });
   };
+
+  const activeScenarioRaw = useMemo(() => {
+    const list = appState.scenarios || [];
+    return list.find((s) => s.id === appState.activeScenarioId) || appState.scenario || list[0] || null;
+  }, [appState.scenarios, appState.activeScenarioId, appState.scenario]);
+
+  const dashboardExpenses = appState.scenarioMode && Array.isArray(activeScenarioRaw?.expensesOverride)
+    ? activeScenarioRaw.expensesOverride
+    : appState.expenses;
+  const dashboardSavingsTarget = appState.scenarioMode && activeScenarioRaw?.savingsTargetMonthly !== undefined
+    ? activeScenarioRaw.savingsTargetMonthly
+    : appState.savingsTargetMonthly;
 
   return (
     <div className="app-shell">
@@ -173,9 +189,9 @@ export default function App() {
           <HeroDashboard
             data={calculatedData}
             scenarioMode={appState.scenarioMode}
-            savingsTargetMonthly={appState.savingsTargetMonthly}
+            savingsTargetMonthly={dashboardSavingsTarget}
             onSavingsChange={handleSavingsChange}
-            expenses={appState.expenses}
+            expenses={dashboardExpenses}
             onOpenExport={() => setIsExportModalOpen(true)}
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
             onOpenFeedback={() => setIsFeedbackModalOpen(true)}
@@ -229,7 +245,6 @@ export default function App() {
       <NavTabs
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        scenarioMode={appState.scenarioMode}
       />
 
       {/* Modals & Tools */}
@@ -238,7 +253,7 @@ export default function App() {
         onClose={() => setIsExportModalOpen(false)}
         appState={appState}
         calculatedData={calculatedData}
-        onImportState={(newState) => setAppState(newState)}
+        onImportState={(newState) => setAppState({ ...DEFAULT_APP_STATE, ...newState })}
       />
 
       <AssumptionsModal

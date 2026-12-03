@@ -195,12 +195,32 @@ button, input, select, textarea {
     padding-top: 16px;
   }
 
+  .sidebar-trial-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sidebar-trial-btn:hover .sidebar-trial-label {
+    color: var(--text-main);
+  }
+
   .sidebar-trial-label {
+    display: block;
     font-size: 11px;
     color: var(--text-muted);
+    transition: color 0.15s ease;
   }
 
   .sidebar-trial-track {
+    display: block;
+    width: 100%;
     height: 3px;
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.09);
@@ -208,9 +228,11 @@ button, input, select, textarea {
   }
 
   .sidebar-trial-progress {
+    display: block;
     height: 100%;
     border-radius: 2px;
     background: var(--primary);
+    transition: width 0.3s ease;
   }
 
   .sidebar-meta-btn {
@@ -876,10 +898,27 @@ button, input, select, textarea {
 
 /* Helper Utilities */
 .text-mint { color: var(--mint) !important; }
+.text-emerald { color: var(--teal-bright) !important; }
+.text-primary { color: var(--teal-bright) !important; }
+.text-success { color: var(--teal-bright) !important; }
+.text-info { color: var(--mint) !important; }
+.text-warning { color: var(--amber-light) !important; }
+.text-deficit { color: #fda4af !important; }
 .text-slate { color: var(--text-slate) !important; }
 .text-amber { color: var(--amber) !important; }
 .text-surplus { color: var(--text-main) !important; }
 .text-muted { color: var(--text-muted) !important; }
+.text-xs { font-size: 12px; }
+
+.inline-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-xs { width: 14px; height: 14px; flex-shrink: 0; }
+.icon-sm { width: 16px; height: 16px; flex-shrink: 0; }
+.icon-md { width: 20px; height: 20px; flex-shrink: 0; }
 
 /* ==========================================================================
    Financial Visualizations & Recharts Bespoke Styling
@@ -1333,14 +1372,16 @@ button, input, select, textarea {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overscroll-behavior: contain;
 }
 
 .modal-content {
   position: relative;
   width: 100%;
   max-width: 580px;
-  max-height: 88vh;
+  max-height: min(88vh, 88dvh);
   overflow-y: auto;
+  overflow-x: hidden;
   background: var(--bg-card);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-lg);
@@ -1363,6 +1404,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .modal-title {
@@ -1384,9 +1426,14 @@ button, input, select, textarea {
   gap: 16px;
 }
 
+.modal-body > * {
+  min-width: 0;
+}
+
 .modal-footer {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
   padding-top: 16px;
@@ -1412,12 +1459,25 @@ button, input, select, textarea {
   color: var(--text-slate);
 }
 
+.modal-alert-info {
+  border-color: rgba(61, 191, 168, 0.35);
+}
+
 .modal-alert-warning {
   border-color: rgba(201, 135, 63, 0.35);
 }
 
+.modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .table-responsive {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-table {
@@ -1463,7 +1523,7 @@ button, input, select, textarea {
 /* Export Modal */
 .export-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -1689,6 +1749,53 @@ button, input, select, textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.waitlist-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.waitlist-success h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.waitlist-success p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.success-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--teal-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .modal-overlay,
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-content {
+    padding: 18px;
+    border-radius: var(--radius-md);
+  }
+
+  .paywall-title {
+    padding-inline: 28px;
+  }
 }
 
 

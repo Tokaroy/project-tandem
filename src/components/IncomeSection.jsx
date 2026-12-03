@@ -29,25 +29,34 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }) {
       amount: 500,
       frequency: 'monthly'
     };
-    updated[partnerIndex].extraIncomes = [...(updated[partnerIndex].extraIncomes || []), newExtra];
+    updated[partnerIndex] = {
+      ...updated[partnerIndex],
+      extraIncomes: [...(updated[partnerIndex].extraIncomes || []), newExtra]
+    };
     onUpdatePartner(updated);
   };
 
   const handleUpdateExtraIncome = (partnerIndex, extraId, field, value) => {
     const updated = [...partners];
-    const extras = updated[partnerIndex].extraIncomes.map(item => {
+    const extras = (updated[partnerIndex].extraIncomes || []).map(item => {
       if (item.id === extraId) {
         return { ...item, [field]: value };
       }
       return item;
     });
-    updated[partnerIndex].extraIncomes = extras;
+    updated[partnerIndex] = {
+      ...updated[partnerIndex],
+      extraIncomes: extras
+    };
     onUpdatePartner(updated);
   };
 
   const handleRemoveExtraIncome = (partnerIndex, extraId) => {
     const updated = [...partners];
-    updated[partnerIndex].extraIncomes = updated[partnerIndex].extraIncomes.filter(item => item.id !== extraId);
+    updated[partnerIndex] = {
+      ...updated[partnerIndex],
+      extraIncomes: (updated[partnerIndex].extraIncomes || []).filter(item => item.id !== extraId)
+    };
     onUpdatePartner(updated);
   };
 

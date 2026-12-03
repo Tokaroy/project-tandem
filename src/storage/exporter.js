@@ -1,5 +1,14 @@
 import { formatMoney } from '../utils/formatters.js';
 import { APP_VERSION, APP_NAME } from '../config/version.js';
+import { annualiseAmount, deannualiseToMonthly } from '../logic/calculator.js';
+
+function escapeCsvCell(value) {
+  const str = String(value ?? '');
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
 
 /**
  * Downloads a string content as a client-side file.
@@ -39,16 +48,20 @@ export function exportStateToCsv(state, calculatedData) {
   const dateStr = new Date().toISOString().split('T')[0];
   const fileName = `project-tandem-summary-${dateStr}.csv`;
   const { partners = [], expenses = [] } = state;
-  const current = calculatedData?.scenarioMode && calculatedData?.scenario 
-    ? calculatedData.scenario 
+  const isScenarioMode = Boolean(state.scenarioMode ?? calculatedData?.scenarioMode);
+  const current = isScenarioMode && calculatedData?.scenario
+    ? calculatedData.scenario
     : calculatedData?.baseline;
+  const exportedExpenses = isScenarioMode && Array.isArray(state.scenario?.expensesOverride)
+    ? state.scenario.expensesOverride
+    : expenses;
 
   const csvRows = [];
 
   // Title & Metadata
   csvRows.push(['PROJECT TANDEM - HOUSEHOLD FINANCIAL CLARITY REPORT']);
   csvRows.push([`Export Date`, new Date().toLocaleDateString('en-AU')]);
-  csvRows.push([`Mode`, calculatedData?.scenarioMode ? 'What-If Scenario' : 'Baseline']);
+  csvRows.push([`Mode`, isScenarioMode ? 'What-If Scenario' : 'Baseline']);
   csvRows.push([]);
 
   // Executive Summary Section
@@ -84,14 +97,14 @@ export function exportStateToCsv(state, calculatedData) {
   csvRows.push(['--- HOUSEHOLD EXPENSE LINE ITEMS ---']);
   csvRows.push(['Expense Description', 'Amount', 'Frequency', 'Assigned To', 'Monthly Normalised Amount']);
 
-  expenses.forEach(exp => {
-    const monthlyAmt = (exp.amount || 0) * (exp.frequency === 'weekly' ? 52 : exp.frequency === 'fortnightly' ? 26 : exp.frequency === 'annual' ? 1 : 12) / 12;
+  exportedExpenses.forEach(exp => {
+    const monthlyAmt = deannualiseToMonthly(annualiseAmount(exp.amount, exp.frequency));
     let assignedLabel = 'Shared (50/50)';
     if (exp.assignedTo === 'p1') assignedLabel = partners[0]?.name || 'Partner 1';
     if (exp.assignedTo === 'p2') assignedLabel = partners[1]?.name || 'Partner 2';
 
     csvRows.push([
-      `"${(exp.label || 'Expense').replace(/"/g, '""')}"`,
+      exp.label || 'Expense',
       exp.amount || 0,
       exp.frequency || 'monthly',
       assignedLabel,
@@ -99,7 +112,7 @@ export function exportStateToCsv(state, calculatedData) {
     ]);
   });
 
-  const csvString = csvRows.map(row => row.join(',')).join('\n');
+  const csvString = csvRows.map(row => row.map(escapeCsvCell).join(',')).join('\n');
   downloadFile(csvString, fileName, 'text/csv;charset=utf-8;');
 }
 

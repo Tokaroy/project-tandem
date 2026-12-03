@@ -20,25 +20,30 @@ Use this skill when assuming the role of **Agent 3 (QA & Test Automation Enginee
 
 ---
 
-## Step-by-Step Testing Workflow
+## Step-by-Step Isolated Subagent QA Protocol
 
-1. **Identify Tested Scenarios**:
-   - Determine what pure logic functions or UI components were added/modified.
+When invoked by Agent 1 (Orchestrator) in a fresh subagent context:
 
-2. **Author Unit Tests**:
-   - Add/update tests in `src/logic/calculator.test.js` or dedicated test files.
+1. **Independent Audit of Scope & Diffs**:
+   - Inspect `git diff` / recent commits and Agent 2's review summary without trusting builder assumptions.
+   - Identify untested edge cases, error paths, boundary conditions, and UI/accessibility interactions.
+
+2. **Author Unit Tests (Vitest)**:
+   - Add/update tests in `src/logic/calculator.test.js` or dedicated `src/**/*.test.js` files.
    - Run unit tests:
      `npm run test:unit`
 
-3. **Author E2E Tests**:
-   - Add/update Playwright specs in `e2e/`.
+3. **Author E2E & Edge-Case Tests (Playwright)**:
+   - Add/update Playwright specs in `e2e/*.spec.js`.
    - Run Playwright tests:
      `npm run test:e2e`
 
 4. **Execute Full Verification**:
    - Run complete suite:
      `npm test`
+   - Run full governance gate if test files were edited:
+     `npm run check:governance`
    - Confirm 100% green pass rate across all unit and E2E specs.
 
-5. **Sign-off & Commit**:
-   - Hand off fully tested build for autonomous git commit/push.
+5. **Report QA Sign-Off to Agent 1**:
+   - Return a structured QA report listing: gaps investigated, new tests added, exact `vitest` and `playwright` counts, any bugs uncovered for Agent 1, and explicit **QA APPROVED / BLOCKED** status.
