@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Income Section & Partner Tax Bar Styles
+   ========================================================================== */
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.app-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.partners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.partner-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.metric-card-primary {
+  border-top: 2px solid var(--teal-bright);
+}
+
+.metric-card-warning {
+  border-top: 2px solid var(--amber);
+}
+
+.partner-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.partner-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.avatar-p1 {
+  background: rgba(61, 191, 168, 0.2);
+  color: var(--mint);
+}
+
+.avatar-p2 {
+  background: rgba(201, 135, 63, 0.22);
+  color: var(--amber-light);
+}
+
+.partner-title-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.partner-title-input:focus {
+  background: var(--bg-input);
+  border-color: var(--teal-bright);
+}
+
+.super-config-box {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.super-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.super-pill-toggle {
+  display: inline-flex;
+  background: var(--bg-main);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.pill-option {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-option.active {
+  background: var(--primary);
+  color: #eafaf6;
+}
+
+.super-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.super-calc-badge {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--mint);
+  white-space: nowrap;
+}
+
+.extra-incomes-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.extra-incomes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.extra-incomes-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.extra-income-item-card {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.extra-income-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.extra-label-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.extra-income-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.no-extra-incomes {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-color);
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.partner-calc-summary {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.summary-label {
+  color: var(--text-secondary);
+}
+
+.summary-value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.partner-tax-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.tax-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.summary-usable-row {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.summary-label-highlight {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.summary-value-highlight {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.summary-annual-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: right;
+}

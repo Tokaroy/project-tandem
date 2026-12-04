@@ -1,94 +1,99 @@
-# Technical Architecture & System Design
+# Architecture — Project Tandem (`household-clarity`)
 
-**Project**: Project Tandem  
-**Author**: CTO & Engineering Team  
-**Last Updated**: 2026-12-04
+**Project Tandem** is a zero-backend, local-first household financial modeling Progressive Web App tailored to Australian couples (ATO Stage 3 tax brackets, 2% Medicare Levy, HECS/HELP compulsory repayments, Superannuation Guarantee, and what-if scenario planning).
 
 ---
 
-## 1. Architectural Overview & Design Principles
+## Core Architectural Principles
 
-Project Tandem is engineered as a **client-side, local-first React 19 + Vite 8 web/PWA application** with zero backend infrastructure requirements.
+1. **Strict TypeScript Throughout (`strict: true`)**:
+   - Enforced via `tsconfig.json` (`noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`) and `npm run typecheck` (`tsc --noEmit`).
+   - All domain models, state schemas, action unions, and UI props are defined in `src/domain/types.ts` and feature modules.
+   - `npm run typecheck` runs in both local governance (`scripts/verify-governance.js`) and CI (`.github/workflows/ci-cd-pipeline.yml`).
 
-### Core Principles
-1. **Pure Domain & Calculation Layer (`src/domain/`, `src/logic/`)**: Financial calculations, expense classification, marginal bracket insights, and scenario state transforms are 100% pure functions with zero React or DOM imports.
-2. **Immutable ATO Config (`src/config/atoTaxConfig.js`)**: Stage 3 income tax brackets, 2% Medicare levy, 12.0% Superannuation Guarantee, 15% super concessional tax, and HECS/HELP repayment brackets are isolated in configuration rather than embedded in UI or calculation code.
-3. **Versioned Local-First State (`src/state/`)**: State is stored in `localStorage` (`project_tandem_app_v1`, migrating legacy `household_clarity_app_v1`) under `schemaVersion: 2`, managed by a pure `householdReducer` (`useHouseholdStore.js`) with cross-tab storage synchronization and strict backup payload validation.
-4. **Runtime Resilience & PWA Caching**: Top-level and widget-level `ErrorBoundary` components prevent white-screen failures and offer one-click JSON safety recovery, while `public/sw.js` uses build-stamped cache versioning with Network-First HTML navigation and Cache-First hashed Vite assets.
-5. **Reactive Live Recalculation & Code Splitting**: Memoized calculations (`useMemo`) run in $O(N)$ time ($<16\text{ms}$), and heavy Recharts visualizations are code-split via `React.lazy` + `Suspense`.
+2. **Pure Domain & State Isolation**:
+   - `src/domain/`, `src/config/`, `src/utils/`, and `src/state/` (`defaults.ts`, `schema.ts`, `householdReducer.ts`) have **zero** React, DOM, `window`, or `localStorage` dependencies.
+   - Browser storage (`localStorage` + `matchMedia`) is encapsulated cleanly inside custom hooks (`src/state/useHouseholdStore.ts`, `src/state/useTrialState.ts`) and DOM downloads (`src/services/exporter.ts`).
+
+3. **Versioned State Schema & Deterministic Reducer**:
+   - Canonical state schema v2 (`CURRENT_SCHEMA_VERSION = 2`) with automatic migration from legacy v1 payloads via `migrateAndNormalizeAppState`.
+   - Centralized transitions in `householdReducer.ts` across `HOUSEHOLD_ACTIONS`.
+   - Single canonical scenario resolver `resolveActiveScenario` shared by calculation, UI, and export layers.
+
+4. **Feature-Sliced UI & Code-Split Visualizations**:
+   - UI components are grouped by feature domain rather than flat lists:
+     - `src/ui/`: Shared primitives (`DesktopSidebar.tsx`, `NavTabs.tsx`, `Tooltip.tsx`, `ErrorBoundary.tsx`)
+     - `src/features/overview/`: `HeroDashboard.tsx`, `FinancialCopilot.tsx`
+     - `src/features/income/`: `IncomeSection.tsx`, `PartnerTaxBarChart.tsx`
+     - `src/features/expenses/`: `ExpenseSection.tsx`, `CashflowDonutChart.tsx`
+     - `src/features/scenarios/`: `ScenarioEngine.tsx`
+     - `src/features/modals/`: `AssumptionsModal.tsx`, `ExportModal.tsx`, `FeedbackModal.tsx`, `PaywallModal.tsx`
+   - Heavy Recharts visualizations (`PartnerTaxBarChart.tsx`, `CashflowDonutChart.tsx`) load lazily inside widget-level `<ErrorBoundary>` boundaries.
+
+5. **Modular Nordic Obsidian Design System**:
+   - `src/index.css` imports 7 focused stylesheets from `src/styles/` in cascade order:
+     1. `tokens.css` — palette variables, reset, base typography, utilities
+     2. `layout.css` — app shell, desktop sidebar rail, mobile floating nav
+     3. `primitives.css` — cards, buttons, inputs, progress tracks, tooltips, modals, error boundaries
+     4. `overview.css` — hero dashboard, close-out overlay, Financial Copilot intelligence card
+     5. `income.css` — partner income forms, super setup, take-home tax bars
+     6. `expenses.css` — category filters, expense cards, donut chart container
+     7. `scenarios.css` — saved scenarios strip & switcher controls
 
 ---
 
-## 2. System Data Flow Diagram
+## Directory Map
 
-```mermaid
-flowchart TD
-    subgraph State & Migration Layer
-        A[localStorage Key: project_tandem_app_v1] -->|migrateAndNormalizeAppState v2| B(useHouseholdStore + householdReducer)
-        C[DEFAULT_APP_STATE Defaults] -->|Fallback| B
-        B -->|Persist & Sync| A
-    end
-
-    subgraph Pure Domain & Calculation Layer
-        B --> D[calculateHousehold Pure Function]
-        E[ATO_TAX_CONFIG Rates & Brackets] --> D
-        E --> I1[insights.js & categories.js]
-        D -->|Baseline Position| F[Baseline Financial Model]
-        D -->|resolveActiveScenario| G[Scenario Financial Model]
-        F & G --> H[Delta Engine: Scenario - Baseline]
-        F --> I1
-    end
-
-    subgraph Presentation, Resilience & UI Layer
-        EB[AppErrorBoundary] --> F & G & H
-        F & G & H --> I[HeroDashboard & FinancialCopilot]
-        F & G & H --> J[ScenarioEngine]
-        F --> K[IncomeSection + Lazy PartnerTaxBarChart]
-        F --> L[ExpenseSection + Lazy CashflowDonutChart]
-        E --> M[AssumptionsModal]
-        B --> N[ExportModal & Exporter Service]
-    end
-
-    subgraph User Interactions
-        I & J & K & L & N -->|Reducer Actions| B
-    end
+```text
+src/
+├── App.tsx                       # Root shell & modal coordinator
+├── main.tsx                      # React 19 entry point + PWA SW registration
+├── index.css                     # Ordered stylesheet aggregator
+├── vite-env.d.ts                 # Vite client & asset module types
+├── config/
+│   ├── atoTaxConfig.ts           # ATO Stage 3, Medicare Levy & HECS brackets
+│   └── version.ts                # App version & build metadata
+├── domain/
+│   ├── types.ts                  # Canonical TypeScript interfaces & unions
+│   ├── calculator.ts             # Household & partner tax/cashflow math
+│   ├── categories.ts             # Fixed vs. flexible expense classification
+│   ├── insights.ts               # Bracket runway, parity & 5-yr wealth math
+│   └── scenarios.ts              # Snapshot creation, clamping & resolver
+├── state/
+│   ├── defaults.ts               # Default household & preset state fixtures
+│   ├── schema.ts                 # Schema v2 validation, backup check & migration
+│   ├── householdReducer.ts       # Pure reducer & action constants
+│   ├── useHouseholdStore.ts      # localStorage-backed reducer store hook
+│   └── useTrialState.ts          # 14-day local trial state hook
+├── services/
+│   └── exporter.ts               # JSON/CSV backup export & validation import
+├── utils/
+│   └── formatters.ts             # Currency & percentage formatters
+├── ui/
+│   ├── DesktopSidebar.tsx        # Desktop navigation & quick actions rail
+│   ├── NavTabs.tsx               # Mobile bottom navigation pill bar
+│   ├── Tooltip.tsx               # Accessible hover/focus info bubble
+│   └── ErrorBoundary.tsx         # App & widget recovery boundaries
+├── features/
+│   ├── overview/                 # HeroDashboard.tsx, FinancialCopilot.tsx
+│   ├── income/                   # IncomeSection.tsx, PartnerTaxBarChart.tsx
+│   ├── expenses/                 # ExpenseSection.tsx, CashflowDonutChart.tsx
+│   ├── scenarios/                # ScenarioEngine.tsx
+│   └── modals/                   # Assumptions, Export, Feedback, Paywall
+└── styles/
+    ├── tokens.css
+    ├── layout.css
+    ├── primitives.css
+    ├── overview.css
+    ├── income.css
+    ├── expenses.css
+    └── scenarios.css
 ```
 
 ---
 
-## 3. Financial Calculation & Domain Specifications
+## Runtime & Edge Security Posture
 
-### 3.1 Frequency Normalisation Matrix
-All dollar amounts convert to exact annual figures first, then deannualise to monthly figures:
-
-$$\text{Annual Amount} = \begin{cases} \text{Amount} \times 52 & \text{if Weekly} \\ \text{Amount} \times 26 & \text{if Fortnightly} \\ \text{Amount} \times 12 & \text{if Monthly} \\ \text{Amount} \times 1 & \text{if Annual} \end{cases}$$
-
-$$\text{Monthly Amount} = \frac{\text{Annual Amount}}{12}$$
-
-### 3.2 ATO Resident Income Tax, Medicare Levy & HECS/HELP
-`calculateTaxAndLevy(taxableIncomeAnnual)` executes the Stage 3 piecewise tax function:
-
-$$T(x) = \text{BaseTax}_k + (x - \text{Min}_k) \cdot \text{Rate}_k + (x \cdot 0.02)$$
-
-Pre-tax salary sacrifice and tax deductions reduce `taxableIncomeAnnual`, while HECS/HELP compulsory repayments (`calculateHecsHelpRepayment`) evaluate against total repayment income (`grossIncomeAnnual`).
-
-### 3.3 Spendable Cashflow vs. Superannuation Differentiation
-Employer Superannuation Guarantee ($12.0\%$ default SG or fixed amount) plus net salary sacrifice contributions ($85\%$ after $15\%$ concessional fund tax) are tracked as long-term retirement wealth and **strictly excluded** from usable cash income:
-
-$$\text{Usable Cash Income} = \text{Gross Cash Income} - T(x) - \text{HECS} - \text{Salary Sacrifice}$$
-
----
-
-## 4. Scenario Engine & Versioned State Architecture
-
-- **Single Canonical Store (`schemaVersion: 2`)**: `state.scenarios[]` + `state.activeScenarioId` is the single source of truth; legacy `v1` payloads (`state.scenario`) are automatically migrated on hydration or backup restore via `migrateAndNormalizeAppState`.
-- **Virtual Branching (`src/domain/scenarios.js`)**: `resolveActiveScenario(state)` resolves the active scenario uniformly across `calculator.js`, `exporter.js`, `App.jsx`, and `ScenarioEngine.jsx` without mutating baseline income or expenses.
-- **Delta Calculation**: $\Delta \text{Net Cashflow} = \text{Scenario Net Cashflow} - \text{Baseline Net Cashflow}$.
-
----
-
-## 5. Performance, Resilience & Security
-
-- **Client-Side Data Privacy**: All financial data remains on-device in `localStorage`. No third-party tracking or remote financial API calls are executed.
-- **Bundle Optimization**: Lazy-loading `CashflowDonutChart` and `PartnerTaxBarChart` keeps the main entry chunk around $\approx 280\text{kB}$ ($\approx 84\text{kB}$ gzipped) while isolating Recharts into on-demand chunks.
-- **PWA Offline Safety**: Vite's `stampServiceWorkerPlugin` injects a build hash into `dist/sw.js` on every build so stale caches are purged automatically and HTML navigations always prefer the network first.
+- **Zero External Runtime APIs**: No `fetch`, `axios`, `XMLHttpRequest`, or `WebSocket` calls in `src/`. Verified automatically by Agent 4 (`scripts/finops-core.js`).
+- **Strict Content Security Policy**: Enforced via Cloudflare Pages `public/_headers` with zero inline `<script>` tags in `dist/index.html` and hashed Vite asset builds.
+- **PWA Offline Cache Integrity**: `vite.config.js` stamps a deterministic `__BUILD_HASH__` into `dist/sw.js` during `vite build`.

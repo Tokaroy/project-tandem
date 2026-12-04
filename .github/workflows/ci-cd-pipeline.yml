@@ -56,6 +56,9 @@ jobs:
       - name: Run Linter (Oxlint)
         run: npm run lint
 
+      - name: Run TypeScript Type Check
+        run: npm run typecheck
+
       - name: Run Mathematical & Financial Unit Tests (Vitest)
         run: npm run test:unit
 

@@ -31,6 +31,7 @@ function runStep(name, command) {
 // Stage 1: Pre-Commit (Fast Static & Build Checks)
 if (stage === 'pre-commit' || stage === 'all') {
   runStep('Linter Verification (oxlint)', 'npx oxlint');
+  runStep('TypeScript Check (tsc --noEmit)', 'npx tsc --noEmit');
   runStep('Vite Production Compilation (vite build)', 'npx vite build');
 }
 
@@ -38,6 +39,7 @@ if (stage === 'pre-commit' || stage === 'all') {
 if (stage === 'pre-push' || stage === 'all') {
   if (stage === 'pre-push') {
     runStep('Linter Verification (oxlint)', 'npx oxlint');
+    runStep('TypeScript Check (tsc --noEmit)', 'npx tsc --noEmit');
     runStep('Vite Production Compilation (vite build)', 'npx vite build');
   }
   runStep('Playwright E2E Test Suite (playwright test)', 'npx playwright test');

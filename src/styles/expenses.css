@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Expenses Section (Spending View)
+   ========================================================================== */
+
+.section-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.expenses-title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expenses-main-title {
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.expenses-sub-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.expenses-total-amt {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.expenses-count-tag {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Category Filter Pills */
+.category-filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.cat-filter-btn {
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: var(--bg-card-subtle);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #9aa19a;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cat-filter-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #eafaf6;
+}
+
+/* Expense Cards */
+.expenses-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.expense-card-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.expense-card-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expense-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expense-card-name {
+  font-size: 15.5px;
+  color: var(--text-main);
+}
+
+.expense-assignee-tag {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #9aa19a;
+  text-transform: uppercase;
+}
+
+.expense-card-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.expense-card-progress {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  margin-top: 2px;
+  overflow: hidden;
+}
+
+.expense-progress-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--amber);
+}
+
+.expense-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.expense-card-amount {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.expense-card-pct {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+
+/* Donut Chart Wrapper & Legend */
+.donut-chart-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  margin-bottom: 1.25rem;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.donut-chart-wrapper:hover {
+  border-color: rgba(61, 191, 168, 0.2);
+}
+
+.donut-chart-placeholder {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.25rem;
+}
+
+.donut-center-metric {
+  position: absolute;
+  top: 110px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-center-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.donut-center-value {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.donut-legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.legend-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.legend-item.active {
+  background: rgba(61, 191, 168, 0.15);
+  border-color: var(--teal-bright);
+}
+
+.legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-name {
+  color: var(--text-slate);
+  font-weight: 450;
+}
+
+.legend-val {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+
+.add-expense-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+}

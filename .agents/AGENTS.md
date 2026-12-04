@@ -38,10 +38,11 @@ flowchart LR
 ### Agent 1: CTO, Builder & Orchestrator
 - **Primary Objective**: Technical leadership, system architecture & infrastructure, primary feature/fix implementation, and end-to-end orchestration of Agent 2, Agent 3, and Agent 4 subagents with dynamic model & effort routing.
 - **Scope**:
-  - `src/domain/*.js` & `src/logic/*.js` (Pure domain & calculation engine)
-  - `src/state/*.js` (Versioned schema, reducer store, migrations)
-  - `src/components/*.jsx` & `src/App.jsx` (React UI components & layout)
-  - `src/config/*.js` (ATO tax brackets and version metadata)
+  - `src/domain/*.ts` & `src/utils/*.ts` (Pure domain, ATO calculations, insights & formatters)
+  - `src/state/*.ts` (Versioned schema, reducer store, migrations, hooks)
+  - `src/services/*.ts` (Client-side JSON/CSV backup & restore)
+  - `src/ui/*.tsx`, `src/features/**/*.tsx`, `src/App.tsx` & `src/styles/*.css` (Feature-sliced React 19 UI & modular CSS)
+  - `src/config/*.ts` (ATO tax brackets and version metadata)
   - `ARCHITECTURE.md`, `INFRASTRUCTURE.md`, CI/CD & Cloudflare edge configs
   - Subagent orchestration (`define_subagent`, `invoke_subagent`, `send_message`) and final commit/push after Agent 2, Agent 3, and Agent 4 sign off.
 - **Workflow & Rules**:
@@ -125,6 +126,7 @@ When fulfilling any feature request, bugfix, or infrastructure change:
 | :--- | :--- | :--- |
 | Local Dev Server | `npm run dev` | Agent 1 (CTO) |
 | Production Build | `npm run build` | Agent 1 (CTO) |
+| TypeScript Check | `npm run typecheck` | Agent 1 / Agent 2 |
 | Edge Smoke Check | `npm run smoke:edge` | Agent 1 / CI |
 | Linter Audit | `npm run lint` | Agent 2 (Reviewer) |
 | Full Governance Gate | `npm run check:governance` | Agent 2 / Agent 3 |

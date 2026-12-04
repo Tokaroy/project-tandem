@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Project Tandem — Bespoke Luxury FinTech Design System
+   Pixel-Accurate Port of User Redesign Specification
+   ========================================================================== */
+
+:root {
+  --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+
+  /* Nordic Obsidian Palette */
+  --bg-main: #0e100f;
+  --bg-sidebar: #121513;
+  --bg-card: #161917;
+  --bg-card-subtle: #191c1a;
+  --bg-card-hover: #1f2321;
+  --bg-input: #1f2321;
+  --bg-keypad: #232725;
+
+  /* Brand Accents */
+  --primary: #0f6e62;
+  --primary-hover: #128575;
+  --primary-light: rgba(61, 191, 168, 0.16);
+
+  --mint: #7fe3cf;
+  --teal-bright: #3dbfa8;
+  --amber: #c9873f;
+  --amber-light: #e8c9a0;
+  --slate-dim: #4a534e;
+
+  /* High-Contrast Text Hierarchy */
+  --text-main: #edefec;
+  --text-secondary: #8e958e;
+  --text-muted: #6d746c;
+  --text-dim: #5f665e;
+  --text-mint: #7fe3cf;
+  --text-slate: #c9cfc8;
+
+  /* Borders & Radii */
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 28px;
+}
+
+/* Global Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  min-height: 100vh;
+  letter-spacing: -0.01em;
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+
+/* Helper Utilities */
+.text-mint { color: var(--mint) !important; }
+.text-emerald { color: var(--teal-bright) !important; }
+.text-primary { color: var(--teal-bright) !important; }
+.text-success { color: var(--teal-bright) !important; }
+.text-info { color: var(--mint) !important; }
+.text-warning { color: var(--amber-light) !important; }
+.text-deficit { color: #fda4af !important; }
+.text-slate { color: var(--text-slate) !important; }
+.text-amber { color: var(--amber) !important; }
+.text-surplus { color: var(--text-main) !important; }
+.text-muted { color: var(--text-muted) !important; }
+.text-xs { font-size: 12px; }
+
+.inline-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-xs { width: 14px; height: 14px; flex-shrink: 0; }
+.icon-sm { width: 16px; height: 16px; flex-shrink: 0; }
+.icon-md { width: 20px; height: 20px; flex-shrink: 0; }
+
+
+/* Extended Utility Primitives */
+.flex-1 {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.flex-2 {
+  flex: 2 1 0%;
+  min-width: 0;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.text-dim {
+  color: var(--text-dim);
+}
+
+.text-muted-row {
+  color: var(--text-muted);
+}

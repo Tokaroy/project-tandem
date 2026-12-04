@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Saved Scenarios Switcher Strip & Inline Save Form
+   ========================================================================== */
+
+.saved-scenarios-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.saved-scenario-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-subtle);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.saved-scenario-pill.active {
+  background: rgba(15, 110, 98, 0.28);
+  border-color: var(--teal-bright);
+}
+
+.saved-scenario-select {
+  background: transparent;
+  border: none;
+  color: var(--text-slate);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.saved-scenario-pill.active .saved-scenario-select {
+  color: var(--mint);
+}
+
+.saved-scenario-delete {
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.saved-scenario-delete:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.scenario-save-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.scenario-save-input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.scenario-save-actions {
+  display: flex;
+  gap: 8px;
+}
+

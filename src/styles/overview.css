@@ -1,0 +1,620 @@
+/* ==========================================================================
+   Hero Dashboard (Month View)
+   ========================================================================== */
+
+.hero-dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.month-pill-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.avatar-cluster {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.avatar-primary {
+  background: var(--primary);
+  color: #eafaf6;
+  z-index: 2;
+}
+
+.avatar-secondary {
+  background: #2a312e;
+  color: var(--text-slate);
+  margin-left: -9px;
+  z-index: 1;
+}
+
+/* Hero Progress Ring & Big Surplus Banner */
+.hero-main-banner {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.ring-container {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  flex: none;
+}
+
+.progress-ring-svg {
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 9;
+}
+
+.ring-bar {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ring-inner-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.ring-pct-number {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.ring-pct-label {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.hero-number-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hero-hero-number {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text-main);
+}
+
+@media (min-width: 768px) {
+  .hero-hero-number {
+    font-size: 56px;
+  }
+}
+
+.hero-free-subtext {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 180px;
+}
+
+/* Segmented Cashflow Proportion Bar */
+.segmented-bar-container {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.segmented-flow-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.flow-segment {
+  height: 100%;
+}
+
+.segment-fixed { background: var(--amber); }
+.segment-flexible { background: var(--slate-dim); }
+.segment-savings { background: #2f8d7c; }
+.segment-unspoken { background: var(--primary); flex: 1; }
+
+.segmented-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Hairline Cashflow Flow Breakdown */
+.cashflow-flow-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.cashflow-flow-list .flow-row:last-child {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.flow-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.flow-row-title {
+  font-size: 15px;
+  color: var(--text-main);
+}
+
+.flow-row-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.flow-row-amount {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Contextual Intelligence Banner */
+.context-intel-card {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.intel-accent-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--amber);
+  flex: none;
+}
+
+.intel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.intel-text {
+  font-size: 13.5px;
+  color: #a8afa7;
+  line-height: 1.5;
+}
+
+.intel-link {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mint);
+  cursor: pointer;
+}
+
+/* Close Out Month Button */
+.btn-close-month {
+  height: 54px;
+  border-radius: 27px;
+  background: var(--primary);
+  color: #eafaf6;
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-close-month:hover {
+  background: var(--primary-hover);
+}
+
+/* Celebratory Month Closed Overlay */
+.month-closed-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(8, 10, 9, 0.85);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.month-closed-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  max-width: 340px;
+  text-align: center;
+}
+
+.celebrate-ring-wrapper {
+  position: relative;
+  width: 132px;
+  height: 132px;
+}
+
+.celebrate-svg {
+  transform: rotate(-90deg);
+}
+
+.celebrate-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 10;
+}
+
+.celebrate-bar {
+  fill: none;
+  stroke: var(--teal-bright);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dashoffset: 0;
+}
+
+.celebrate-check {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.celebrate-text-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.celebrate-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.celebrate-desc {
+  font-size: 14.5px;
+  color: #9aa19a;
+  line-height: 1.6;
+}
+
+.celebrate-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.celebrate-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stat-number {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.stat-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.stat-divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-start-next {
+  padding: 12px 24px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: var(--text-slate);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-start-next:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+}
+
+
+/* ==========================================================================
+   Hero Top Actions & Mobile Tools Menu
+   ========================================================================== */
+
+.hero-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mobile-tools-wrap {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .mobile-tools-wrap {
+    display: none;
+  }
+}
+
+.mobile-tools-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-slate);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mobile-tools-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-main);
+}
+
+.mobile-tools-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 196px;
+  background: #161917;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 150;
+}
+
+.mobile-tools-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-slate);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mobile-tools-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+}
+
+
+/* ==========================================================================
+   Financial Copilot Intelligence Card
+   ========================================================================== */
+
+.financial-copilot-card {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.copilot-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.copilot-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copilot-glow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(61, 191, 168, 0.12);
+  border: 1px solid rgba(127, 227, 207, 0.24);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.copilot-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.copilot-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.copilot-tab-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.copilot-tab-btn.active {
+  background: var(--primary-light);
+  border-color: rgba(127, 227, 207, 0.35);
+  color: var(--mint);
+}
+
+.copilot-insight-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.insight-main-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insight-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.insight-highlight {
+  font-size: 13px;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.copilot-track {
+  height: 8px;
+}
+
+.copilot-tax-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.partner-tax-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tax-partner-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.tax-threshold-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.copilot-narrative-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+}
+
+.copilot-narrative {
+  font-size: 12.5px;
+  color: var(--text-slate);
+  line-height: 1.55;
+}

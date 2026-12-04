@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #028] - 2026-12-04 (Phase B Architecture: Strict TypeScript, Feature Slices & Modular CSS)
+- **Triggered By**: Phase B Architecture & Infrastructure Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
+- **Changes Summary**:
+  - Enabled strict TypeScript (`tsconfig.json`, `npm run typecheck`, `tsc --noEmit` in `scripts/verify-governance.js` and `.github/workflows/ci-cd-pipeline.yml`) across all runtime modules and unit tests (`src/**/*.ts`, `src/**/*.tsx`).
+  - Replaced flat legacy directories (`src/components/`, `src/logic/`, `src/storage/`) and JS/JSX files with typed domain/state/service modules (`src/domain/`, `src/state/`, `src/services/`, `src/config/`, `src/utils/`) and feature-sliced UI (`src/ui/`, `src/features/{overview,income,expenses,scenarios,modals}/`).
+  - Decomposed `src/index.css` into 7 ordered stylesheets under `src/styles/` (`tokens.css`, `layout.css`, `primitives.css`, `overview.css`, `income.css`, `expenses.css`, `scenarios.css`) and styled all previously unstyled CSS classes.
+  - Updated `ARCHITECTURE.md` and `.agents/AGENTS.md` to reflect strict TypeScript gates and Phase B layout.
+  - Appended Phase B telemetry entry to `docs/FINOPS_LEDGER.md` (`+$4.0085 USD` incremental LLM cost, `0` external runtime APIs).
+- **Agent 2 Review & Hygiene (`pro` tier)**: `APPROVED` (`typecheck` 0 errors, `oxlint` 0 errors, `verify-governance.js --stage pre-commit` exit 0, `npm audit` 0 vulnerabilities; hardened `localStorage` JSON array checks, button `type="button"`, tooltip focus alignment, and collision-safe IDs).
+- **Agent 3 QA & Tests (`inherit` tier)**: `QA APPROVED` — added `src/styles/cssIntegrity.test.ts`; `vitest run` **14 files / 121 passed**; `playwright test` **37 / 37 passed**; `npm run check:governance` **passed**.
+- **Agent 4 FinOps (`flash` tier)**: `FINOPS APPROVED` — `0` external runtime APIs in `src/`, `$0.00/mo` runtime API spend.
+
 ## [Build Run #027] - 2026-12-04 (Infrastructure Hardening & 4-Agent FinOps Rollout)
 
 * **Trigger**: Removed inline SW script from `index.html` into `src/main.jsx`, tightened `public/_headers` (`Strict-Transport-Security`, `script-src 'self'`, `form-action 'self'`, `/sw.js` `max-age=0`), added `scripts/smoke-check-edge.js` (`npm run smoke:edge`), `.github/dependabot.yml`, `.github/pull_request_template.md`, PR preview deploys & `npm audit` gates in `.github/workflows/ci-cd-pipeline.yml`, and `INFRASTRUCTURE.md`; built Agent 4 FinOps (`scripts/finops-core.js`, `scripts/finops-audit.js`, `.agents/finops/pricing.json`, `docs/FINOPS_LEDGER.md`) and upgraded `.agents/` to the 4-Agent Orchestrated Convention.

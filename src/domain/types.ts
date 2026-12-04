@@ -1,0 +1,280 @@
+export type Frequency = 'weekly' | 'fortnightly' | 'monthly' | 'annual';
+
+export type ExpenseCategory =
+  | 'Housing'
+  | 'Living'
+  | 'Transport'
+  | 'Personal'
+  | 'Insurance'
+  | 'Debt'
+  | 'Childcare'
+  | 'General';
+
+export type AssignedTo = 'shared' | 'p1' | 'p2';
+
+export type SuperMode = 'rate' | 'fixed';
+
+export type ActiveTab = 'overview' | 'income' | 'expenses' | 'scenario';
+
+export interface ExtraIncome {
+  id: string;
+  label: string;
+  amount: number;
+  frequency: Frequency | string;
+}
+
+export interface Partner {
+  id: string;
+  name: string;
+  initials: string;
+  salary: number;
+  salaryFrequency: Frequency | string;
+  superMode: SuperMode;
+  superRate: number;
+  superFixedAmount: number;
+  superFixedFrequency: Frequency | string;
+  hasHecsHelpDebt: boolean;
+  salarySacrificeAmount: number;
+  salarySacrificeFrequency: Frequency | string;
+  taxDeductionsAnnual: number;
+  extraIncomes: ExtraIncome[];
+}
+
+export interface Expense {
+  id: string;
+  label: string;
+  amount: number;
+  frequency: Frequency | string;
+  assignedTo: AssignedTo | string;
+  category: ExpenseCategory | string;
+}
+
+export interface ScenarioIncomeOverride {
+  salary: number | null;
+  salaryPercent: number;
+}
+
+export interface ScenarioIncomeOverrides {
+  p1: ScenarioIncomeOverride;
+  p2: ScenarioIncomeOverride;
+}
+
+export interface ScenarioConfig {
+  id: string;
+  name: string;
+  presetKey: string;
+  incomeOverrides: ScenarioIncomeOverrides;
+  expensesOverride: Expense[] | null;
+  savingsTargetMonthly: number;
+}
+
+export interface AppState {
+  schemaVersion: number;
+  partners: Partner[];
+  expenses: Expense[];
+  savingsTargetMonthly: number;
+  scenarioMode: boolean;
+  activeScenarioId: string | null;
+  scenarios: ScenarioConfig[];
+}
+
+export type PartnerInput = Partial<Partner>;
+export type ExpenseInput = Partial<Expense>;
+
+export type ScenarioIncomeOverridesInput = Partial<{
+  p1?: Partial<ScenarioIncomeOverride>;
+  p2?: Partial<ScenarioIncomeOverride>;
+}>;
+
+export type ScenarioConfigInput = Partial<
+  Omit<ScenarioConfig, 'incomeOverrides' | 'expensesOverride'>
+> & {
+  incomeOverrides?: ScenarioIncomeOverridesInput | null;
+  expensesOverride?: ExpenseInput[] | null;
+};
+
+export type LegacyAppStateInput = Partial<
+  Omit<AppState, 'partners' | 'expenses' | 'scenarios'>
+> & {
+  partners?: PartnerInput[];
+  expenses?: ExpenseInput[];
+  scenarios?: ScenarioConfigInput[];
+  scenario?: ScenarioConfigInput | null;
+};
+
+export interface TaxBracket {
+  min: number;
+  max: number;
+  rate: number;
+  baseTax: number;
+}
+
+export interface HecsBracket {
+  min: number;
+  max: number;
+  rate: number;
+}
+
+export interface AtoTaxConfig {
+  financialYearLabel: string;
+  sourceName: string;
+  sourceUrl: string;
+  lastVerifiedDate: string;
+  defaultSuperGuaranteeRate: number;
+  medicareLevyRate: number;
+  taxBrackets: TaxBracket[];
+  superConcessionalTaxRate: number;
+  hecsHelpBrackets: HecsBracket[];
+  disclaimer: string;
+}
+
+export interface TaxAndLevyResult {
+  incomeTax: number;
+  medicareLevy: number;
+  totalTaxAndLevy: number;
+  effectiveTaxRate: number;
+}
+
+export interface HecsRepaymentResult {
+  repaymentAnnual: number;
+  ratePercent: number;
+}
+
+export interface PartnerPosition {
+  id: string;
+  name: string;
+  initials: string;
+  primarySalaryAnnual: number;
+  primarySalaryMonthly: number;
+  superAnnual: number;
+  superMonthly: number;
+  superGuaranteeAnnual: number;
+  superGuaranteeMonthly: number;
+  salarySacrificeAnnual: number;
+  salarySacrificeMonthly: number;
+  taxDeductionsAnnual: number;
+  taxDeductionsMonthly: number;
+  hasHecsHelpDebt: boolean;
+  hecsRepaymentAnnual: number;
+  hecsRepaymentMonthly: number;
+  hecsRatePercent: number;
+  extraIncomesAnnual: number;
+  extraIncomesMonthly: number;
+  taxableIncomeAnnual: number;
+  taxableIncomeMonthly: number;
+  totalTaxAnnual: number;
+  totalTaxMonthly: number;
+  incomeTaxAnnual: number;
+  medicareLevyAnnual: number;
+  effectiveTaxRate: number;
+  spendableIncomeAnnual: number;
+  spendableIncomeMonthly: number;
+}
+
+export interface HouseholdSnapshot {
+  id?: string;
+  name?: string;
+  presetKey?: string;
+  p1: PartnerPosition | null;
+  p2: PartnerPosition | null;
+  combinedUsableMonthly: number;
+  combinedUsableAnnual: number;
+  totalSuperMonthly: number;
+  totalExpensesMonthly: number;
+  p1ExpensesMonthly: number;
+  p2ExpensesMonthly: number;
+  sharedExpensesMonthly: number;
+  netCashflowMonthly: number;
+  netAfterSavingsMonthly: number;
+  p1NetMonthly: number;
+  p2NetMonthly: number;
+  savingsTargetMonthly?: number;
+  expenses?: Expense[];
+}
+
+export interface ScenarioDeltas {
+  combinedUsableMonthly: number;
+  totalExpensesMonthly: number;
+  netCashflowMonthly: number;
+  netAfterSavingsMonthly: number;
+  p1NetMonthly: number;
+  p2NetMonthly: number;
+  totalSuperMonthly: number;
+}
+
+export interface CalculatedScenarioEntry {
+  id: string;
+  name: string;
+  presetKey: string;
+  rawConfig: ScenarioConfig;
+  result: HouseholdSnapshot;
+  deltas: ScenarioDeltas;
+}
+
+export interface HouseholdCalculationResult {
+  baseline: HouseholdSnapshot;
+  scenario: HouseholdSnapshot | null;
+  deltas: ScenarioDeltas | null;
+  multiScenarios: CalculatedScenarioEntry[];
+  activeScenarioId: string | null;
+  scenarioMode?: boolean;
+}
+
+export interface ExpenseTypeSummary {
+  totalMonthly: number;
+  fixedMonthly: number;
+  flexibleMonthly: number;
+  fixedRatio: number;
+  flexibleRatio: number;
+}
+
+export interface MarginalBracketInfo {
+  ratePercent: number;
+  rateLabel: string;
+  nextThreshold: number | null;
+  distanceToNext: number;
+}
+
+export interface PartnerEquityParity {
+  p1EquityPct: number;
+  p2EquityPct: number;
+}
+
+export interface FiveYearWealthProjection {
+  netSurplus5Yr: number;
+  super5YrCompound: number;
+  total5YrWealth: number;
+  liquidSharePct: number;
+  superSharePct: number;
+}
+
+export interface HouseholdInsights {
+  expenseSummary: ExpenseTypeSummary;
+  p1Bracket: MarginalBracketInfo;
+  p2Bracket: MarginalBracketInfo;
+  runwayMonths: string;
+  equity: PartnerEquityParity;
+  wealth: FiveYearWealthProjection;
+}
+
+export interface TrialState {
+  installedAt: number;
+  daysRemaining: number;
+  totalDays: number;
+  isExpired: boolean;
+  simulatedExpired: boolean;
+  toggleSimulateExpired: (forceState?: boolean) => void;
+  resetTrial: () => void;
+}
+
+export interface BackupParseResult {
+  success: boolean;
+  state?: AppState;
+  error?: string;
+}
+
+export interface BackupValidationResult {
+  valid: boolean;
+  state?: AppState;
+  error?: string;
+}
