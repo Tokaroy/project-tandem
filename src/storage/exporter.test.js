@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { exportStateToJson, exportStateToCsv, parseStateFromJson } from './exporter.js';
 import { calculateHousehold } from '../logic/calculator.js';
+import { migrateAndNormalizeAppState } from '../state/schema.js';
 
 function parseCsvRow(line) {
   const cells = [];
@@ -99,7 +100,46 @@ describe('exporter utility unit tests', () => {
 
       const res = parseStateFromJson(rawState);
       expect(res.success).toBe(true);
+      expect(res.state.schemaVersion).toBe(2);
       expect(res.state.partners).toHaveLength(1);
+    });
+
+    it('migrates a legacy v1 backup with top-level scenario to schemaVersion 2', () => {
+      const legacyV1Backup = JSON.stringify({
+        version: '1.3.0',
+        state: {
+          partners: [
+            { id: 'p1', name: 'Jordan', salary: 135000, salaryFrequency: 'annual', extraIncomes: [] },
+            { id: 'p2', name: 'Taylor', salary: 92000, salaryFrequency: 'annual', extraIncomes: [] }
+          ],
+          expenses: [
+            { id: 'x1', label: 'Mortgage', amount: 3600, frequency: 'monthly', assignedTo: 'shared', category: 'Housing' }
+          ],
+          savingsTargetMonthly: 1800,
+          scenarioMode: true,
+          scenario: {
+            name: 'Legacy Leave Plan',
+            incomeOverrides: {
+              p1: { salary: null, salaryPercent: 100 },
+              p2: { salary: null, salaryPercent: 40 }
+            },
+            expensesOverride: null,
+            savingsTargetMonthly: 1200
+          }
+        }
+      });
+
+      const res = parseStateFromJson(legacyV1Backup);
+      expect(res.success).toBe(true);
+      expect(res.state.schemaVersion).toBe(2);
+      expect('scenario' in res.state).toBe(false);
+      expect(res.state.scenarios).toHaveLength(1);
+      expect(res.state.activeScenarioId).toBe(res.state.scenarios[0].id);
+      expect(res.state.scenarios[0].name).toBe('Legacy Leave Plan');
+      expect(res.state.scenarios[0].incomeOverrides.p2.salaryPercent).toBe(40);
+      expect(res.state.scenarios[0].savingsTargetMonthly).toBe(1200);
+      expect(res.state.partners[0].name).toBe('Jordan');
+      expect(res.state.partners[1].salary).toBe(92000);
     });
 
     it('rejects invalid state missing partners or expenses arrays', () => {
@@ -179,7 +219,37 @@ describe('exporter utility unit tests', () => {
 
       const roundTrip = parseStateFromJson(jsonText);
       expect(roundTrip.success).toBe(true);
-      expect(roundTrip.state).toEqual(state);
+      expect(roundTrip.state.schemaVersion).toBe(2);
+      expect('scenario' in roundTrip.state).toBe(false);
+      expect(roundTrip.state).toEqual(migrateAndNormalizeAppState(state));
+      expect(roundTrip.state.partners[0]).toMatchObject({
+        id: 'p1',
+        name: 'Alex',
+        initials: 'P1',
+        salary: 120000,
+        superMode: 'rate',
+        superRate: 12,
+        hasHecsHelpDebt: false
+      });
+      expect(roundTrip.state.partners[1]).toMatchObject({
+        id: 'p2',
+        name: 'Sam',
+        initials: 'P2',
+        salary: 85000,
+        superMode: 'rate',
+        superRate: 12
+      });
+      expect(roundTrip.state.scenarios[0]).toMatchObject({
+        id: 'scen-1',
+        name: 'Parental Leave',
+        presetKey: 'custom',
+        savingsTargetMonthly: 1500,
+        incomeOverrides: {
+          p1: { salary: null, salaryPercent: 100 },
+          p2: { salary: null, salaryPercent: 50 }
+        },
+        expensesOverride: null
+      });
     });
   });
 
@@ -379,6 +449,66 @@ describe('exporter utility unit tests', () => {
       const csvText = await capturedDownloads[0].blob.text();
       expect(csvText).toContain('Mode,What-If Scenario');
       expect(csvText).toContain('Baseline Rent,3000,monthly,Shared (50/50),"$3,000"');
+    });
+
+    it('resolves activeScenarioId cleanly from multi-scenario v2 state when state.scenario is absent', async () => {
+      const { capturedDownloads } = setupDownloadMocks();
+
+      const state = {
+        schemaVersion: 2,
+        partners: [
+          { id: 'p1', name: 'Alex', salary: 120000, salaryFrequency: 'annual', extraIncomes: [] },
+          { id: 'p2', name: 'Sam', salary: 85000, salaryFrequency: 'annual', extraIncomes: [] }
+        ],
+        expenses: [
+          { id: 'x1', label: 'Baseline Rent', amount: 3000, frequency: 'monthly', assignedTo: 'shared', category: 'Housing' }
+        ],
+        savingsTargetMonthly: 1500,
+        scenarioMode: true,
+        activeScenarioId: 'scen-2',
+        scenarios: [
+          {
+            id: 'scen-1',
+            name: 'Scenario One',
+            presetKey: 'custom',
+            incomeOverrides: { p1: { salary: null, salaryPercent: 100 }, p2: { salary: null, salaryPercent: 100 } },
+            expensesOverride: [
+              { id: 's1x', label: 'Scenario One Expense', amount: 1111, frequency: 'monthly', assignedTo: 'shared', category: 'General' }
+            ],
+            savingsTargetMonthly: 1000
+          },
+          {
+            id: 'scen-2',
+            name: 'Promotion + Rate Rise',
+            presetKey: 'custom',
+            incomeOverrides: { p1: { salary: 145000, salaryPercent: 100 }, p2: { salary: null, salaryPercent: 50 } },
+            expensesOverride: [
+              { id: 's2x', label: 'Scenario Two Mortgage', amount: 4600, frequency: 'monthly', assignedTo: 'shared', category: 'Housing' }
+            ],
+            savingsTargetMonthly: 2400
+          }
+        ]
+      };
+
+      const calculatedData = calculateHousehold(state);
+      exportStateToCsv(state, calculatedData);
+
+      const csvText = await capturedDownloads[0].blob.text();
+      const lines = csvText.split('\n');
+
+      expect(csvText).toContain('Mode,What-If Scenario');
+      expect(csvText).toContain('Savings Target Allocation,"$2,400","$28,800"');
+
+      const p1Row = parseCsvRow(lines.find((l) => l.startsWith('Alex,')));
+      const p2Row = parseCsvRow(lines.find((l) => l.startsWith('Sam,')));
+      expect(p1Row[1]).toBe('145000');
+      expect(p1Row[2]).toBe('annual');
+      expect(p2Row[1]).toBe('42500');
+      expect(p2Row[2]).toBe('annual');
+
+      expect(csvText).toContain('Scenario Two Mortgage,4600,monthly,Shared (50/50),"$4,600"');
+      expect(csvText).not.toContain('Scenario One Expense');
+      expect(csvText).not.toContain('Baseline Rent');
     });
   });
 });

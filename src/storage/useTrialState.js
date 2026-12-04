@@ -12,7 +12,10 @@ export function useTrialState() {
     try {
       const stored = localStorage.getItem(TRIAL_STORAGE_KEY);
       if (stored) {
-        return Number(stored);
+        const parsed = Number(stored);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          return parsed;
+        }
       }
       const now = Date.now();
       localStorage.setItem(TRIAL_STORAGE_KEY, String(now));

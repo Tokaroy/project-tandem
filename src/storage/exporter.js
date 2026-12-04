@@ -1,6 +1,8 @@
 import { formatMoney } from '../utils/formatters.js';
 import { APP_VERSION, APP_NAME } from '../config/version.js';
 import { annualiseAmount, deannualiseToMonthly } from '../logic/calculator.js';
+import { resolveActiveScenario } from '../domain/scenarios.js';
+import { validateBackupPayload } from '../state/schema.js';
 
 function escapeCsvCell(value) {
   const str = String(value ?? '');
@@ -45,16 +47,24 @@ export function exportStateToJson(state) {
  * Exports financial breakdown and expenses to a spreadsheet-compatible CSV file.
  */
 export function exportStateToCsv(state, calculatedData) {
+  const safeState = state && typeof state === 'object' ? state : {};
   const dateStr = new Date().toISOString().split('T')[0];
   const fileName = `project-tandem-summary-${dateStr}.csv`;
-  const { partners = [], expenses = [] } = state;
-  const isScenarioMode = Boolean(state.scenarioMode ?? calculatedData?.scenarioMode);
+  const { partners = [], expenses = [] } = safeState;
+  const isScenarioMode = Boolean(safeState.scenarioMode ?? calculatedData?.scenarioMode);
+  const activeScenario = resolveActiveScenario(safeState);
   const current = isScenarioMode && calculatedData?.scenario
     ? calculatedData.scenario
     : calculatedData?.baseline;
-  const exportedExpenses = isScenarioMode && Array.isArray(state.scenario?.expensesOverride)
-    ? state.scenario.expensesOverride
+  const exportedExpenses = isScenarioMode && Array.isArray(activeScenario?.expensesOverride)
+    ? activeScenario.expensesOverride
     : expenses;
+  const activeSavingsTarget =
+    isScenarioMode &&
+    activeScenario?.savingsTargetMonthly !== undefined &&
+    activeScenario?.savingsTargetMonthly !== null
+      ? Number(activeScenario.savingsTargetMonthly) || 0
+      : Number(safeState.savingsTargetMonthly) || 0;
 
   const csvRows = [];
 
@@ -68,7 +78,7 @@ export function exportStateToCsv(state, calculatedData) {
   csvRows.push(['--- EXECUTIVE CASHFLOW SUMMARY ---']);
   csvRows.push(['Metric', 'Monthly Amount', 'Annual Amount']);
   csvRows.push(['Net Monthly Cashflow (Surplus/Deficit)', formatMoney(current?.netCashflowMonthly || 0), formatMoney((current?.netCashflowMonthly || 0) * 12)]);
-  csvRows.push(['Savings Target Allocation', formatMoney(state.savingsTargetMonthly || 0), formatMoney((state.savingsTargetMonthly || 0) * 12)]);
+  csvRows.push(['Savings Target Allocation', formatMoney(activeSavingsTarget), formatMoney(activeSavingsTarget * 12)]);
   csvRows.push(['Net Cashflow After Savings', formatMoney(current?.netAfterSavingsMonthly || 0), formatMoney((current?.netAfterSavingsMonthly || 0) * 12)]);
   csvRows.push(['Combined Spendable Income (Post-Tax)', formatMoney(current?.combinedUsableMonthly || 0), formatMoney(current?.combinedUsableAnnual || 0)]);
   csvRows.push(['Total Expenses / Outgoings', formatMoney(current?.totalExpensesMonthly || 0), formatMoney((current?.totalExpensesMonthly || 0) * 12)]);
@@ -81,10 +91,12 @@ export function exportStateToCsv(state, calculatedData) {
 
   partners.forEach((p, idx) => {
     const calc = idx === 0 ? current?.p1 : current?.p2;
+    const baseSalary = isScenarioMode && calc ? Math.round(calc.primarySalaryAnnual) : (p.salary || 0);
+    const salaryFrequency = isScenarioMode && calc ? 'annual' : (p.salaryFrequency || 'annual');
     csvRows.push([
       p.name || `Partner ${idx + 1}`,
-      p.salary || 0,
-      p.salaryFrequency || 'annual',
+      baseSalary,
+      salaryFrequency,
       formatMoney(calc?.extraIncomesAnnual || 0),
       formatMoney(calc?.taxableIncomeAnnual || 0),
       formatMoney(calc?.totalTaxAnnual || 0),
@@ -122,15 +134,13 @@ export function exportStateToCsv(state, calculatedData) {
 export function parseStateFromJson(jsonContent) {
   try {
     const parsed = JSON.parse(jsonContent);
-    
-    // Check payload structure
-    const targetState = parsed.state || parsed;
+    const validation = validateBackupPayload(parsed);
 
-    if (!targetState || !Array.isArray(targetState.partners) || !Array.isArray(targetState.expenses)) {
-      return { success: false, error: 'Invalid backup file structure. Missing partners or expenses array.' };
+    if (!validation.valid) {
+      return { success: false, error: validation.error };
     }
 
-    return { success: true, state: targetState };
+    return { success: true, state: validation.state };
   } catch (err) {
     return { success: false, error: `JSON Parse Error: ${err.message}` };
   }

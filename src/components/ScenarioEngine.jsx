@@ -31,7 +31,7 @@ export function ScenarioEngine({
   const multiScenarios = scenarioData?.multiScenarios || [];
   const activeScenarioId = scenarioData?.activeScenarioId;
   const activeCalc = multiScenarios.find(s => s.id === activeScenarioId) || multiScenarios[0] || null;
-  const activeRaw = activeCalc?.rawConfig || scenarioData;
+  const activeRaw = activeCalc?.rawConfig || null;
 
   const currentOverrides = activeRaw?.incomeOverrides || {
     p1: { salary: null, salaryPercent: 100 },

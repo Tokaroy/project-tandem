@@ -2,6 +2,8 @@ import React, { useState, lazy, Suspense } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
 import { annualiseAmount, deannualiseToMonthly } from '../logic/calculator.js';
+import { EXPENSE_CATEGORIES, isFixedExpense, summariseExpensesByType } from '../domain/categories.js';
+import { ErrorBoundary } from './ErrorBoundary.jsx';
 
 const CashflowDonutChart = lazy(() =>
   import('./CashflowDonutChart.jsx').then((m) => ({ default: m.CashflowDonutChart }))
@@ -41,17 +43,12 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }) {
   };
 
   // Compute total normalised monthly outgoings
-  const totalMonthlyOutgoings = expenses.reduce((sum, exp) => {
-    return sum + deannualiseToMonthly(annualiseAmount(exp.amount, exp.frequency));
-  }, 0) || 1;
+  const { totalMonthly: totalMonthlyOutgoings } = summariseExpensesByType(expenses);
 
   // Filter expenses
   const filteredExpenses = expenses.filter(exp => {
     if (activeFilter === 'all') return true;
-    if (activeFilter === 'fixed') {
-      const fixedCats = ['Housing', 'Debt', 'Insurance', 'Childcare'];
-      return fixedCats.includes(exp.category || 'General');
-    }
+    if (activeFilter === 'fixed') return isFixedExpense(exp);
     if (activeFilter === 'p1') return exp.assignedTo === 'p1';
     if (activeFilter === 'p2') return exp.assignedTo === 'p2';
     return (exp.category || 'General').toLowerCase() === activeFilter.toLowerCase();
@@ -69,13 +66,15 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }) {
       </div>
 
       {/* Visual Category Breakdown Donut Chart */}
-      <Suspense fallback={<div className="donut-chart-placeholder">Loading chart...</div>}>
-        <CashflowDonutChart
-          expenses={expenses}
-          activeCategory={activeFilter}
-          onSelectCategory={(cat) => setActiveFilter((prev) => prev.toLowerCase() === cat.toLowerCase() ? 'all' : cat)}
-        />
-      </Suspense>
+      <ErrorBoundary variant="widget" title="Chart unavailable">
+        <Suspense fallback={<div className="donut-chart-placeholder">Loading chart...</div>}>
+          <CashflowDonutChart
+            expenses={expenses}
+            activeCategory={activeFilter}
+            onSelectCategory={(cat) => setActiveFilter((prev) => prev.toLowerCase() === cat.toLowerCase() ? 'all' : cat)}
+          />
+        </Suspense>
+      </ErrorBoundary>
 
       {/* Category Filter Pills */}
       <div className="category-filter-row">
@@ -122,8 +121,8 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }) {
       <div className="expenses-cards-list">
         {filteredExpenses.map((exp) => {
           const monthlyVal = deannualiseToMonthly(annualiseAmount(exp.amount, exp.frequency));
-          const pct = Math.round((monthlyVal / totalMonthlyOutgoings) * 100);
-          const isFixed = ['Housing', 'Debt', 'Insurance', 'Childcare'].includes(exp.category || 'General');
+          const pct = totalMonthlyOutgoings > 0 ? Math.round((monthlyVal / totalMonthlyOutgoings) * 100) : 0;
+          const isFixed = isFixedExpense(exp);
 
           return (
             <div key={exp.id} className="expense-card-item">
@@ -211,14 +210,9 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }) {
             onChange={(e) => setNewCategory(e.target.value)}
             style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', padding: '0.55rem 0.75rem', color: 'var(--text-main)' }}
           >
-            <option value="Living">Living</option>
-            <option value="Housing">Housing</option>
-            <option value="Transport">Transport</option>
-            <option value="Insurance">Insurance</option>
-            <option value="Personal">Personal</option>
-            <option value="Debt">Debt</option>
-            <option value="Childcare">Childcare</option>
-            <option value="General">General</option>
+            {EXPENSE_CATEGORIES.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
           </select>
 
           <button

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { useLocalStorage } from './storage/useLocalStorage';
-import { DEFAULT_APP_STATE } from './storage/defaults';
 import { calculateHousehold } from './logic/calculator';
+import { resolveActiveScenario } from './domain/scenarios';
+import { useHouseholdStore } from './state/useHouseholdStore';
 import { useTrialState } from './storage/useTrialState';
 
 import { DesktopSidebar } from './components/DesktopSidebar';
@@ -16,12 +16,12 @@ import FeedbackModal from './components/FeedbackModal';
 import { PaywallModal } from './components/PaywallModal';
 
 export default function App() {
-  const [appState, setAppState] = useLocalStorage('project_tandem_app_v1', DEFAULT_APP_STATE, 'household_clarity_app_v1');
+  const { state: appState, actions } = useHouseholdStore();
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'income' | 'expenses' | 'scenario'
   const [isAssumptionsModalOpen, setIsAssumptionsModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
-  
+
   // 14-Day Free Trial State
   const trialState = useTrialState();
   const [isPaywallExplicitlyOpen, setIsPaywallExplicitlyOpen] = useState(false);
@@ -34,55 +34,21 @@ export default function App() {
     return calculateHousehold(appState);
   }, [appState]);
 
-  // Handler functions
-  const handleUpdatePartner = (updatedPartners) => {
-    setAppState((prev) => ({
-      ...prev,
-      partners: updatedPartners
-    }));
-  };
-
-  const handleUpdateExpenses = (updatedExpenses) => {
-    setAppState((prev) => ({
-      ...prev,
-      expenses: updatedExpenses
-    }));
-  };
-
-  const handleSavingsChange = (newTarget) => {
-    setAppState((prev) => ({
-      ...prev,
-      savingsTargetMonthly: newTarget
-    }));
-  };
-
-  const handleToggleScenario = () => {
+  const handleToggleScenario = useCallback(() => {
     const willEnable = !appState.scenarioMode;
-    setAppState((prev) => ({
-      ...prev,
-      scenarioMode: !prev.scenarioMode
-    }));
+    actions.toggleScenarioMode();
     if (willEnable) {
       setActiveTab('scenario');
     }
-  };
+  }, [appState.scenarioMode, actions]);
 
-  const handleUpdateScenario = (updatedScenario) => {
-    setAppState((prev) => {
-      const scenarios = prev.scenarios && prev.scenarios.length > 0 ? prev.scenarios : [DEFAULT_APP_STATE.scenarios[0]];
-      const activeId = scenarios.some((s) => s.id === prev.activeScenarioId)
-        ? prev.activeScenarioId
-        : scenarios[0]?.id;
-      const updatedList = scenarios.map((s) => (s.id === activeId ? { ...s, ...updatedScenario } : s));
-      const nextActiveScenario = updatedList.find((s) => s.id === activeId) || updatedScenario;
-      return {
-        ...prev,
-        scenarios: updatedList,
-        activeScenarioId: activeId,
-        scenario: nextActiveScenario
-      };
-    });
-  };
+  const handleAddScenario = useCallback(
+    (name = 'Custom Scenario', snapshot = null) => {
+      actions.addScenario(name, snapshot);
+      setActiveTab('scenario');
+    },
+    [actions]
+  );
 
   const handleClosePaywall = useCallback(() => {
     setIsPaywallExplicitlyOpen(false);
@@ -91,82 +57,18 @@ export default function App() {
     }
   }, [trialState.isExpired]);
 
-  const handleAddScenario = (name = "Custom Scenario", snapshot = null) => {
-    setAppState((prev) => {
-      const newId = `scen-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const baseOverrides = snapshot?.incomeOverrides;
-      const newScen = {
-        id: newId,
-        name: name.trim() || "Custom Scenario",
-        presetKey: snapshot?.presetKey || 'custom',
-        incomeOverrides: {
-          p1: {
-            salary: baseOverrides?.p1?.salary ?? null,
-            salaryPercent: baseOverrides?.p1?.salaryPercent ?? 100
-          },
-          p2: {
-            salary: baseOverrides?.p2?.salary ?? null,
-            salaryPercent: baseOverrides?.p2?.salaryPercent ?? 100
-          }
-        },
-        expensesOverride: Array.isArray(snapshot?.expensesOverride)
-          ? snapshot.expensesOverride.map((exp) => ({ ...exp }))
-          : null,
-        savingsTargetMonthly: snapshot?.savingsTargetMonthly ?? prev.savingsTargetMonthly ?? 1500
-      };
-      const existing = prev.scenarios || [];
-      return {
-        ...prev,
-        scenarios: [...existing, newScen],
-        activeScenarioId: newId,
-        scenario: newScen,
-        scenarioMode: true
-      };
-    });
-    setActiveTab('scenario');
-  };
+  const activeScenarioRaw = useMemo(() => resolveActiveScenario(appState), [appState]);
 
-  const handleDeleteScenario = (id) => {
-    setAppState((prev) => {
-      const existing = prev.scenarios || [];
-      const filtered = existing.filter((s) => s.id !== id);
-      const remaining = filtered.length > 0 ? filtered : [DEFAULT_APP_STATE.scenarios[0]];
-      const stillActive = remaining.find((s) => s.id === prev.activeScenarioId);
-      const nextActive = stillActive || remaining[0];
-      return {
-        ...prev,
-        scenarios: remaining,
-        activeScenarioId: nextActive.id,
-        scenario: nextActive
-      };
-    });
-  };
-
-  const handleSelectActiveScenario = (id) => {
-    setAppState((prev) => {
-      const existing = prev.scenarios || [];
-      const found = existing.find((s) => s.id === id);
-      if (!found) return prev;
-      return {
-        ...prev,
-        activeScenarioId: id,
-        scenario: found,
-        scenarioMode: true
-      };
-    });
-  };
-
-  const activeScenarioRaw = useMemo(() => {
-    const list = appState.scenarios || [];
-    return list.find((s) => s.id === appState.activeScenarioId) || appState.scenario || list[0] || null;
-  }, [appState.scenarios, appState.activeScenarioId, appState.scenario]);
-
-  const dashboardExpenses = appState.scenarioMode && Array.isArray(activeScenarioRaw?.expensesOverride)
-    ? activeScenarioRaw.expensesOverride
-    : appState.expenses;
-  const dashboardSavingsTarget = appState.scenarioMode && activeScenarioRaw?.savingsTargetMonthly !== undefined
-    ? activeScenarioRaw.savingsTargetMonthly
-    : appState.savingsTargetMonthly;
+  const dashboardExpenses =
+    appState.scenarioMode && Array.isArray(activeScenarioRaw?.expensesOverride)
+      ? activeScenarioRaw.expensesOverride
+      : appState.expenses;
+  const dashboardSavingsTarget =
+    appState.scenarioMode &&
+    activeScenarioRaw?.savingsTargetMonthly !== undefined &&
+    activeScenarioRaw?.savingsTargetMonthly !== null
+      ? activeScenarioRaw.savingsTargetMonthly
+      : appState.savingsTargetMonthly;
 
   return (
     <div className="app-shell">
@@ -190,7 +92,7 @@ export default function App() {
             data={calculatedData}
             scenarioMode={appState.scenarioMode}
             savingsTargetMonthly={dashboardSavingsTarget}
-            onSavingsChange={handleSavingsChange}
+            onSavingsChange={actions.setSavingsTarget}
             expenses={dashboardExpenses}
             onOpenExport={() => setIsExportModalOpen(true)}
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
@@ -204,7 +106,7 @@ export default function App() {
         {activeTab === 'expenses' && (
           <ExpenseSection
             expenses={appState.expenses}
-            onUpdateExpenses={handleUpdateExpenses}
+            onUpdateExpenses={actions.updateExpenses}
             partners={appState.partners}
           />
         )}
@@ -213,7 +115,7 @@ export default function App() {
         {activeTab === 'income' && (
           <IncomeSection
             partners={appState.partners}
-            onUpdatePartner={handleUpdatePartner}
+            onUpdatePartner={actions.updatePartners}
             calculatedData={calculatedData}
           />
         )}
@@ -224,17 +126,17 @@ export default function App() {
             scenarioMode={appState.scenarioMode}
             onToggleScenario={handleToggleScenario}
             scenarioData={{
-              ...appState.scenario,
+              ...activeScenarioRaw,
               baseline: calculatedData.baseline,
               scenario: calculatedData.scenario,
               deltas: calculatedData.deltas,
               multiScenarios: calculatedData.multiScenarios,
               activeScenarioId: appState.activeScenarioId || calculatedData.activeScenarioId
             }}
-            onUpdateScenario={handleUpdateScenario}
+            onUpdateScenario={actions.updateActiveScenario}
             onAddScenario={handleAddScenario}
-            onDeleteScenario={handleDeleteScenario}
-            onSelectScenario={handleSelectActiveScenario}
+            onDeleteScenario={actions.deleteScenario}
+            onSelectScenario={actions.selectScenario}
             partners={appState.partners}
             baselineExpenses={appState.expenses}
           />
@@ -242,10 +144,7 @@ export default function App() {
       </main>
 
       {/* Mobile Floating 56px Frosted Navigation Pill Bar */}
-      <NavTabs
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      />
+      <NavTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
       {/* Modals & Tools */}
       <ExportModal
@@ -253,7 +152,7 @@ export default function App() {
         onClose={() => setIsExportModalOpen(false)}
         appState={appState}
         calculatedData={calculatedData}
-        onImportState={(newState) => setAppState({ ...DEFAULT_APP_STATE, ...newState })}
+        onImportState={actions.importState}
       />
 
       <AssumptionsModal

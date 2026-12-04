@@ -1,4 +1,5 @@
 import { ATO_TAX_CONFIG } from '../config/atoTaxConfig.js';
+import { resolveActiveScenario } from '../domain/scenarios.js';
 
 /**
  * Normalises an amount with a given frequency to an annual figure.
@@ -179,8 +180,9 @@ export function calculatePartnerPosition(partner, salaryOverride = null, salaryP
 /**
  * Calculates complete Household position (Baseline and optional Scenario).
  */
-export function calculateHousehold(state) {
-  const { partners = [], expenses = [], savingsTargetMonthly = 0, scenarioMode = false, scenario = {} } = state;
+export function calculateHousehold(state = {}) {
+  const safeState = state && typeof state === 'object' ? state : {};
+  const { partners = [], expenses = [], savingsTargetMonthly = 0, scenarioMode = false, scenario = {} } = safeState;
 
   // 1. Calculate Baseline Partners
   const p1Baseline = calculatePartnerPosition(partners[0]);
@@ -198,12 +200,13 @@ export function calculateHousehold(state) {
   let sharedExpensesMonthly = 0;
 
   expenses.forEach(exp => {
-    const monthlyAmt = deannualiseToMonthly(annualiseAmount(exp.amount, exp.frequency));
+    const rawMonthly = deannualiseToMonthly(annualiseAmount(exp?.amount, exp?.frequency));
+    const monthlyAmt = Number.isFinite(rawMonthly) ? Math.max(0, rawMonthly) : 0;
     baselineExpensesMonthly += monthlyAmt;
 
-    if (exp.assignedTo === 'p1') {
+    if (exp?.assignedTo === 'p1') {
       p1ExpensesMonthly += monthlyAmt;
-    } else if (exp.assignedTo === 'p2') {
+    } else if (exp?.assignedTo === 'p2') {
       p2ExpensesMonthly += monthlyAmt;
     } else {
       sharedExpensesMonthly += monthlyAmt;
@@ -233,11 +236,12 @@ export function calculateHousehold(state) {
     p2NetMonthly: baselineP2NetMonthly
   };
 
-  const scenariosList = state.scenarios && state.scenarios.length > 0
-    ? state.scenarios
+  const scenariosList = safeState.scenarios && safeState.scenarios.length > 0
+    ? safeState.scenarios
     : (scenario ? [{ id: 'legacy-scen', name: 'Scenario 1', ...scenario }] : []);
 
-  const activeScenarioId = state.activeScenarioId || (scenariosList[0]?.id || null);
+  const resolvedActive = resolveActiveScenario(safeState);
+  const activeScenarioId = resolvedActive?.id || (scenariosList[0]?.id || null);
 
   // Helper to compute a single scenario result
   const computeScenarioData = (scen) => {
@@ -260,7 +264,7 @@ export function calculateHousehold(state) {
     const scenarioCombinedUsableAnnual = scenarioCombinedUsableMonthly * 12;
     const scenarioTotalSuperMonthly = (p1Scenario?.superMonthly || 0) + (p2Scenario?.superMonthly || 0);
 
-    const scenarioExpenseList = scen.expensesOverride ? scen.expensesOverride : expenses;
+    const scenarioExpenseList = Array.isArray(scen.expensesOverride) ? scen.expensesOverride : expenses;
 
     let scenarioExpensesMonthly = 0;
     let p1ScenarioExpensesMonthly = 0;
@@ -268,21 +272,26 @@ export function calculateHousehold(state) {
     let sharedScenarioExpensesMonthly = 0;
 
     scenarioExpenseList.forEach(exp => {
-      const monthlyAmt = deannualiseToMonthly(annualiseAmount(exp.amount, exp.frequency));
+      const rawMonthly = deannualiseToMonthly(annualiseAmount(exp?.amount, exp?.frequency));
+      const monthlyAmt = Number.isFinite(rawMonthly) ? Math.max(0, rawMonthly) : 0;
       scenarioExpensesMonthly += monthlyAmt;
 
-      if (exp.assignedTo === 'p1') {
+      if (exp?.assignedTo === 'p1') {
         p1ScenarioExpensesMonthly += monthlyAmt;
-      } else if (exp.assignedTo === 'p2') {
+      } else if (exp?.assignedTo === 'p2') {
         p2ScenarioExpensesMonthly += monthlyAmt;
       } else {
         sharedScenarioExpensesMonthly += monthlyAmt;
       }
     });
 
-    const scenarioSavingsTargetMonthly = scen.savingsTargetMonthly !== undefined
-      ? Number(scen.savingsTargetMonthly) || 0
-      : Number(savingsTargetMonthly) || 0;
+    const rawScenarioTarget =
+      scen.savingsTargetMonthly !== undefined && scen.savingsTargetMonthly !== null
+        ? Number(scen.savingsTargetMonthly)
+        : Number(savingsTargetMonthly);
+    const scenarioSavingsTargetMonthly = Number.isFinite(rawScenarioTarget)
+      ? Math.max(0, rawScenarioTarget)
+      : 0;
 
     const scenarioNetCashflowMonthly = scenarioCombinedUsableMonthly - scenarioExpensesMonthly;
     const scenarioNetAfterSavingsMonthly = scenarioNetCashflowMonthly - scenarioSavingsTargetMonthly;

@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #026] - 2026-12-04 (Architecture Upgrade — Phase A: Pure Domain, Versioned State, Error Boundaries & PWA SW)
+
+* **Trigger**: Executed Phase A architectural refactor via Orchestrated 3-Agent pipeline (`pro`-tier Agent 2 review + `pro`-tier Agent 3 QA): extracted pure `src/domain/` layer (`categories.js`, `insights.js`, `scenarios.js`), introduced `schemaVersion: 2` migrations & `householdReducer` store (`src/state/`), removed redundant `state.scenario` & unused `useLocalStorage.js`, added app/widget `ErrorBoundary` recovery (`ErrorBoundary.jsx`), upgraded `public/sw.js` + `vite.config.js` to build-stamped Network-First navigation caching, and updated `ARCHITECTURE.md`.
+* **Linter Status (`oxlint`)**: **PASSED** — `0 warnings, 0 errors` across 58 files
+* **Unit Tests (`vitest`)**: **PASSED** — `94/94 tests` across 11 files
+* **E2E Tests (`playwright`)**: **PASSED** — `33/33 tests` across 5 spec files (`ARCH-01a` through `ARCH-06`)
+* **Total Quality Gate**: **127/127 TESTS PASSED**
+* **Vite Production Build**: **PASSED**
+* **Verification Status**: ✅ Agent 2 (`pro`) + Agent 3 (`pro`) Sign-Off & Full Governance Pipeline Verified
+
+---
+
 ## [Build Run #025] - 2026-12-04 (Orchestrated 3-Agent Architecture & Independent Audit)
 
 * **Trigger**: Upgraded `.agents/` to an orchestrated 3-Agent framework where Agent 1 (CTO & Orchestrator) routes isolated fresh-context `agent-2-reviewer` and `agent-3-tester` subagents dynamically across model/effort tiers (`pro` | `inherit` | `flash` | `flash_lite`). Executed full `pro`-tier independent Agent 2 code review + surgical fixes (React state/timer hygiene, `$0` scenario fallback fixes, RFC-4180 CSV quoting, keyboard/ARIA accessibility, CI workflow fixes) and `pro`-tier independent Agent 3 test expansion (`exporter.test.js`, `calculator.test.js`, `e2e/v131-ux-hardening.spec.js`).

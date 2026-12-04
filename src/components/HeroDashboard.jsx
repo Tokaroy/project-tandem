@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MoreHorizontal, Download, ShieldCheck, MessageSquarePlus, Sparkles } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
-import { annualiseAmount, deannualiseToMonthly } from '../logic/calculator.js';
+import { summariseExpensesByType } from '../domain/categories.js';
 import { FinancialCopilot } from './FinancialCopilot.jsx';
 
 export function HeroDashboard({
@@ -62,17 +62,13 @@ export function HeroDashboard({
   const expenses = current.totalExpensesMonthly || 0;
   const superMonthly = current.totalSuperMonthly || 0;
   const buffer = current.netCashflowMonthly || 0;
-  const target = Number(savingsTargetMonthly ?? 1500);
+  const rawTarget = Number(savingsTargetMonthly ?? 1500);
+  const target = Number.isFinite(rawTarget) ? Math.max(0, rawTarget) : 1500;
   const freeAfterSavings = Math.max(0, buffer - target);
 
   // Dynamic calculation for fixed vs flexible commitments
   const expenseList = Array.isArray(propExpenses) ? propExpenses : (current.expenses || []);
-  const fixedCategories = ['Housing', 'Debt', 'Insurance', 'Childcare'];
-  const fixedExpensesVal = expenseList.length > 0
-    ? expenseList
-        .filter(e => fixedCategories.includes(e.category || 'General'))
-        .reduce((sum, e) => sum + deannualiseToMonthly(annualiseAmount(e.amount, e.frequency)), 0)
-    : 0;
+  const { fixedMonthly: fixedExpensesVal } = summariseExpensesByType(expenseList);
   const flexibleExpensesVal = Math.max(0, expenses - fixedExpensesVal);
 
   const fixedPct = usable > 0 ? Math.min(100, Math.round((fixedExpensesVal / usable) * 100)) : 0;

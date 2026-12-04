@@ -1,20 +1,21 @@
 # Technical Architecture & System Design
 
 **Project**: Project Tandem  
-**Author**: Engineering Team  
-**Last Updated**: 2026-08-16  
+**Author**: CTO & Engineering Team  
+**Last Updated**: 2026-12-04
 
 ---
 
 ## 1. Architectural Overview & Design Principles
 
-The application is engineered as a **client-side, local-first React web application** with zero backend infrastructure requirements.
+Project Tandem is engineered as a **client-side, local-first React 19 + Vite 8 web/PWA application** with zero backend infrastructure requirements.
 
 ### Core Principles
-1. **Separation of Concerns**: Pure calculation logic (`src/logic/calculator.js`) is completely decoupled from UI components.
-2. **Immutable ATO Config**: Tax brackets, thresholds, and Medicare rates are stored in `src/config/atoTaxConfig.js` rather than embedded in code.
-3. **Reactive Live Recalculation**: Any user input (typing salary, changing frequency, adjusting slider) triggers a memoized recalculation (`useMemo`) in $O(N)$ time, delivering instant $<16\text{ms}$ updates.
-4. **Local-First Persistence**: App state is synchronized to `localStorage` via a custom hook (`useLocalStorage.js`) with fail-safe fallback to sample defaults.
+1. **Pure Domain & Calculation Layer (`src/domain/`, `src/logic/`)**: Financial calculations, expense classification, marginal bracket insights, and scenario state transforms are 100% pure functions with zero React or DOM imports.
+2. **Immutable ATO Config (`src/config/atoTaxConfig.js`)**: Stage 3 income tax brackets, 2% Medicare levy, 12.0% Superannuation Guarantee, 15% super concessional tax, and HECS/HELP repayment brackets are isolated in configuration rather than embedded in UI or calculation code.
+3. **Versioned Local-First State (`src/state/`)**: State is stored in `localStorage` (`project_tandem_app_v1`, migrating legacy `household_clarity_app_v1`) under `schemaVersion: 2`, managed by a pure `householdReducer` (`useHouseholdStore.js`) with cross-tab storage synchronization and strict backup payload validation.
+4. **Runtime Resilience & PWA Caching**: Top-level and widget-level `ErrorBoundary` components prevent white-screen failures and offer one-click JSON safety recovery, while `public/sw.js` uses build-stamped cache versioning with Network-First HTML navigation and Cache-First hashed Vite assets.
+5. **Reactive Live Recalculation & Code Splitting**: Memoized calculations (`useMemo`) run in $O(N)$ time ($<16\text{ms}$), and heavy Recharts visualizations are code-split via `React.lazy` + `Suspense`.
 
 ---
 
@@ -22,73 +23,72 @@ The application is engineered as a **client-side, local-first React web applicat
 
 ```mermaid
 flowchart TD
-    subgraph Storage & State Layer
-        A[localStorage Key: project_tandem_app_v1] -->|Hydrate| B(React App State)
+    subgraph State & Migration Layer
+        A[localStorage Key: project_tandem_app_v1] -->|migrateAndNormalizeAppState v2| B(useHouseholdStore + householdReducer)
         C[DEFAULT_APP_STATE Defaults] -->|Fallback| B
+        B -->|Persist & Sync| A
     end
 
-    subgraph Pure Calculation Engine
+    subgraph Pure Domain & Calculation Layer
         B --> D[calculateHousehold Pure Function]
         E[ATO_TAX_CONFIG Rates & Brackets] --> D
+        E --> I1[insights.js & categories.js]
         D -->|Baseline Position| F[Baseline Financial Model]
-        D -->|Scenario Overrides| G[Scenario Financial Model]
+        D -->|resolveActiveScenario| G[Scenario Financial Model]
         F & G --> H[Delta Engine: Scenario - Baseline]
+        F --> I1
     end
 
-    subgraph Presentation & UI Layer
-        F & G & H --> I[HeroDashboard Component]
-        F & G & H --> J[ScenarioEngine Component]
-        F --> K[IncomeSection Component]
-        F --> L[ExpenseSection Component]
-        E --> M[AssumptionsModal Component]
+    subgraph Presentation, Resilience & UI Layer
+        EB[AppErrorBoundary] --> F & G & H
+        F & G & H --> I[HeroDashboard & FinancialCopilot]
+        F & G & H --> J[ScenarioEngine]
+        F --> K[IncomeSection + Lazy PartnerTaxBarChart]
+        F --> L[ExpenseSection + Lazy CashflowDonutChart]
+        E --> M[AssumptionsModal]
+        B --> N[ExportModal & Exporter Service]
     end
 
     subgraph User Interactions
-        I & J & K & L -->|User Input Dispatch| B
+        I & J & K & L & N -->|Reducer Actions| B
     end
 ```
 
 ---
 
-## 3. Financial Calculation Engine Specifications
+## 3. Financial Calculation & Domain Specifications
 
 ### 3.1 Frequency Normalisation Matrix
-To sum disparate expenses and incomes accurately, all dollar amounts are converted to annual amounts first using exact multipliers, then deannualised to standard monthly figures:
+All dollar amounts convert to exact annual figures first, then deannualise to monthly figures:
 
 $$\text{Annual Amount} = \begin{cases} \text{Amount} \times 52 & \text{if Weekly} \\ \text{Amount} \times 26 & \text{if Fortnightly} \\ \text{Amount} \times 12 & \text{if Monthly} \\ \text{Amount} \times 1 & \text{if Annual} \end{cases}$$
 
 $$\text{Monthly Amount} = \frac{\text{Annual Amount}}{12}$$
 
-### 3.2 ATO Resident Income Tax & Medicare Levy Algorithm
-The function `calculateTaxAndLevy(taxableIncomeAnnual)` executes the piecewise tax function:
+### 3.2 ATO Resident Income Tax, Medicare Levy & HECS/HELP
+`calculateTaxAndLevy(taxableIncomeAnnual)` executes the Stage 3 piecewise tax function:
 
 $$T(x) = \text{BaseTax}_k + (x - \text{Min}_k) \cdot \text{Rate}_k + (x \cdot 0.02)$$
 
-where $k$ is the matching tax bracket for annual taxable income $x$.
+Pre-tax salary sacrifice and tax deductions reduce `taxableIncomeAnnual`, while HECS/HELP compulsory repayments (`calculateHecsHelpRepayment`) evaluate against total repayment income (`grossIncomeAnnual`).
 
 ### 3.3 Spendable Cashflow vs. Superannuation Differentiation
-Superannuation ($S$) is computed as:
-$$S = \text{Primary Salary} \times \text{Super Rate \%}$$
-Superannuation is **strictly excluded** from usable cash income:
-$$\text{Usable Cash Income} = \text{Gross Taxable Income} - T(x)$$
-This ensures the couple sees true spendable liquidity while tracking long-term retirement wealth separately.
+Employer Superannuation Guarantee ($12.0\%$ default SG or fixed amount) plus net salary sacrifice contributions ($85\%$ after $15\%$ concessional fund tax) are tracked as long-term retirement wealth and **strictly excluded** from usable cash income:
+
+$$\text{Usable Cash Income} = \text{Gross Cash Income} - T(x) - \text{HECS} - \text{Salary Sacrifice}$$
 
 ---
 
-## 4. Scenario Engine Architecture
+## 4. Scenario Engine & Versioned State Architecture
 
-The Scenario Engine creates a live virtual branch of the household state without mutating the baseline position:
-
-1. **Income Overrides**: `salary` fixed value override or `salaryPercent` scalar (e.g. $50\%$ for parental leave).
-2. **Expense Overrides**: Array of scenario-specific expenses or baseline expense modifications.
-3. **Delta Calculation**:
-   $$\Delta \text{Net Cashflow} = \text{Scenario Net Cashflow} - \text{Baseline Net Cashflow}$$
-4. **Rendering**: Displays side-by-side comparison tables with color-coded deltas ($\Delta$).
+- **Single Canonical Store (`schemaVersion: 2`)**: `state.scenarios[]` + `state.activeScenarioId` is the single source of truth; legacy `v1` payloads (`state.scenario`) are automatically migrated on hydration or backup restore via `migrateAndNormalizeAppState`.
+- **Virtual Branching (`src/domain/scenarios.js`)**: `resolveActiveScenario(state)` resolves the active scenario uniformly across `calculator.js`, `exporter.js`, `App.jsx`, and `ScenarioEngine.jsx` without mutating baseline income or expenses.
+- **Delta Calculation**: $\Delta \text{Net Cashflow} = \text{Scenario Net Cashflow} - \text{Baseline Net Cashflow}$.
 
 ---
 
-## 5. Performance & Security Considerations
+## 5. Performance, Resilience & Security
 
-- **Client-Side Data Privacy**: All financial data remains on the user's local device in `localStorage`. No third-party tracking or remote API calls are executed.
-- **Bundle Optimization**: Built using Vite 6 + React 19, resulting in a minified production bundle size of $< 240\text{kB}$ ($71\text{kB}$ gzipped).
-- **Responsive & PWA Ready**: Uses CSS grid/flexbox layouts tailored for mobile viewports ($< 480\text{px}$) and desktop monitors.
+- **Client-Side Data Privacy**: All financial data remains on-device in `localStorage`. No third-party tracking or remote financial API calls are executed.
+- **Bundle Optimization**: Lazy-loading `CashflowDonutChart` and `PartnerTaxBarChart` keeps the main entry chunk around $\approx 280\text{kB}$ ($\approx 84\text{kB}$ gzipped) while isolating Recharts into on-demand chunks.
+- **PWA Offline Safety**: Vite's `stampServiceWorkerPlugin` injects a build hash into `dist/sw.js` on every build so stale caches are purged automatically and HTML navigations always prefer the network first.

@@ -3,6 +3,7 @@ import { User, Plus, Trash2, Lock } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
 import { ATO_TAX_CONFIG } from '../config/atoTaxConfig';
 import { Tooltip } from './Tooltip.jsx';
+import { ErrorBoundary } from './ErrorBoundary.jsx';
 
 const PartnerTaxBarChart = lazy(() =>
   import('./PartnerTaxBarChart.jsx').then((m) => ({ default: m.PartnerTaxBarChart }))
@@ -406,9 +407,11 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }) {
 
 
       {/* Interactive Partner Comparison Stacked Bar Chart */}
-      <Suspense fallback={<div className="donut-chart-placeholder">Loading tax chart...</div>}>
-        <PartnerTaxBarChart calculatedData={calculatedData} />
-      </Suspense>
+      <ErrorBoundary variant="widget" title="Chart unavailable">
+        <Suspense fallback={<div className="donut-chart-placeholder">Loading tax chart...</div>}>
+          <PartnerTaxBarChart calculatedData={calculatedData} />
+        </Suspense>
+      </ErrorBoundary>
     </section>
   );
 }

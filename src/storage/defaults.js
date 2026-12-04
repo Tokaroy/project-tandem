@@ -3,6 +3,7 @@
  */
 
 export const DEFAULT_APP_STATE = {
+  schemaVersion: 2,
   partners: [
     {
       id: "p1",
@@ -81,15 +82,7 @@ export const DEFAULT_APP_STATE = {
       ],
       savingsTargetMonthly: 1500
     }
-  ],
-  scenario: {
-    incomeOverrides: {
-      p1: { salary: null, salaryPercent: 100 },
-      p2: { salary: 42500, salaryPercent: 50 }
-    },
-    expensesOverride: null,
-    savingsTargetMonthly: 1500
-  }
+  ]
 };
 
 export function createNewScenario(id, name = "Custom Scenario") {

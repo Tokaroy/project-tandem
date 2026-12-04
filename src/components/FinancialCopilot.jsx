@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Sparkles, PieChart, Scale, ShieldCheck, Users, TrendingUp } from 'lucide-react';
 import { formatMoney } from '../utils/formatters.js';
-import { annualiseAmount, deannualiseToMonthly } from '../logic/calculator.js';
+import { ATO_TAX_CONFIG } from '../config/atoTaxConfig.js';
+import { calculateHouseholdInsights } from '../domain/insights.js';
 
 export function FinancialCopilot({ data, savingsTargetMonthly, partners, expenses }) {
   const [activeCopilotTab, setActiveCopilotTab] = useState('structure'); // 'structure' | 'tax' | 'runway' | 'equity'
@@ -15,50 +16,24 @@ export function FinancialCopilot({ data, savingsTargetMonthly, partners, expense
   const p1Name = partners?.[0]?.name || 'Partner 1';
   const p2Name = partners?.[1]?.name || 'Partner 2';
 
-  const totalExpenses = current.totalExpensesMonthly || 0;
   const totalSuper = current.totalSuperMonthly || 0;
-
-  // 1. Expense Structure Analysis (Fixed vs Discretionary)
-  const fixedCategories = ['Housing', 'Debt', 'Insurance', 'Childcare'];
-  const fixedExpensesVal = expenses
-    .filter(e => fixedCategories.includes(e.category || 'General'))
-    .reduce((sum, e) => sum + deannualiseToMonthly(annualiseAmount(e.amount, e.frequency)), 0);
-  const discretionaryExpensesVal = Math.max(0, totalExpenses - fixedExpensesVal);
-  const fixedRatio = totalExpenses > 0 ? Math.min(100, Math.round((fixedExpensesVal / totalExpenses) * 100)) : 0;
-  const discRatio = Math.max(0, 100 - fixedRatio);
-
-  // 2. ATO Tax Bracket Proximity Analysis
-  const p1TaxableAnnual = p1.taxableIncomeAnnual || 0;
-  const p2TaxableAnnual = p2.taxableIncomeAnnual || 0;
-
-  const getBracketInfo = (salary) => {
-    if (salary > 190000) return { rate: '45%', nextThreshold: null, distance: 0 };
-    if (salary > 135000) return { rate: '37%', nextThreshold: 190000, distance: 190000 - salary };
-    if (salary > 45000) return { rate: '30%', nextThreshold: 135000, distance: 135000 - salary };
-    if (salary > 18200) return { rate: '16%', nextThreshold: 45000, distance: 45000 - salary };
-    return { rate: '0%', nextThreshold: 18200, distance: 18200 - salary };
-  };
-
-  const p1Bracket = getBracketInfo(p1TaxableAnnual);
-  const p2Bracket = getBracketInfo(p2TaxableAnnual);
-
-  // 3. Emergency Runway Months
   const monthlySavingsReserves = savingsTargetMonthly || 0;
-  const runwayMonths = fixedExpensesVal > 0 ? (monthlySavingsReserves * 6 / fixedExpensesVal).toFixed(1) : '6+';
 
-  // 4. Partner Contribution Equity
+  const {
+    expenseSummary: { fixedMonthly: fixedExpensesVal, flexibleMonthly: discretionaryExpensesVal, fixedRatio, flexibleRatio: discRatio },
+    p1Bracket,
+    p2Bracket,
+    runwayMonths,
+    equity: { p1EquityPct, p2EquityPct },
+    wealth: { netSurplus5Yr, super5YrCompound, total5YrWealth, liquidSharePct, superSharePct }
+  } = calculateHouseholdInsights({
+    baseline: current,
+    expenses,
+    savingsTargetMonthly: monthlySavingsReserves
+  });
+
   const p1Usable = p1.spendableIncomeMonthly || 0;
   const p2Usable = p2.spendableIncomeMonthly || 0;
-  const combinedPartners = (p1Usable + p2Usable) || 1;
-  const p1EquityPct = Math.round((p1Usable / combinedPartners) * 100);
-  const p2EquityPct = 100 - p1EquityPct;
-
-  // 5. 5-Year Wealth Accumulation Calculation
-  const netSurplusMonthly = current.netCashflowMonthly || 0;
-  const netSurplus5Yr = Math.max(0, netSurplusMonthly * 12 * 5);
-  const superAnnual = totalSuper * 12;
-  const super5YrCompound = superAnnual * 5.637; // ~6% net annual compound growth multiplier over 5 years
-  const total5YrWealth = netSurplus5Yr + super5YrCompound;
 
   const tabs = [
     { id: 'structure', label: 'Cashflow Structure', icon: PieChart },
@@ -128,27 +103,27 @@ export function FinancialCopilot({ data, savingsTargetMonthly, partners, expense
         <div className="copilot-insight-body">
           <div className="copilot-tax-grid">
             <div className="partner-tax-card">
-              <div className="tax-partner-name">{p1Name} · Marginal Rate: <strong className="text-primary">{p1Bracket.rate}</strong></div>
+              <div className="tax-partner-name">{p1Name} · Marginal Rate: <strong className="text-primary">{p1Bracket.rateLabel}</strong></div>
               <div className="tax-threshold-text">
                 {p1Bracket.nextThreshold
-                  ? `$${Math.round(p1Bracket.distance).toLocaleString()} buffer below the next tax bracket ($${p1Bracket.nextThreshold.toLocaleString()}/yr).`
-                  : `Currently in top ATO tax bracket (45%).`}
+                  ? `$${Math.round(p1Bracket.distanceToNext).toLocaleString()} buffer below the next tax bracket ($${p1Bracket.nextThreshold.toLocaleString()}/yr).`
+                  : `Currently in top ATO tax bracket (${p1Bracket.rateLabel}).`}
               </div>
             </div>
 
             <div className="partner-tax-card">
-              <div className="tax-partner-name">{p2Name} · Marginal Rate: <strong className="text-primary">{p2Bracket.rate}</strong></div>
+              <div className="tax-partner-name">{p2Name} · Marginal Rate: <strong className="text-primary">{p2Bracket.rateLabel}</strong></div>
               <div className="tax-threshold-text">
                 {p2Bracket.nextThreshold
-                  ? `$${Math.round(p2Bracket.distance).toLocaleString()} buffer below the next tax bracket ($${p2Bracket.nextThreshold.toLocaleString()}/yr).`
-                  : `Currently in top ATO tax bracket (45%).`}
+                  ? `$${Math.round(p2Bracket.distanceToNext).toLocaleString()} buffer below the next tax bracket ($${p2Bracket.nextThreshold.toLocaleString()}/yr).`
+                  : `Currently in top ATO tax bracket (${p2Bracket.rateLabel}).`}
               </div>
             </div>
           </div>
 
           <div className="copilot-narrative-card">
             <p className="copilot-narrative">
-              Together you build <strong>{formatMoney(totalSuper * 12)}/yr</strong> in wealth via employer super (12% SG). Voluntary pre-tax salary sacrifice is taxed at 15% instead of your top marginal rate ({p1Bracket.rate} / {p2Bracket.rate}).
+              Together you build <strong>{formatMoney(totalSuper * 12)}/yr</strong> in wealth via employer super ({ATO_TAX_CONFIG.defaultSuperGuaranteeRate}% SG). Voluntary pre-tax salary sacrifice is taxed at {Math.round(ATO_TAX_CONFIG.superConcessionalTaxRate * 100)}% instead of your top marginal rate ({p1Bracket.rateLabel} / {p2Bracket.rateLabel}).
             </p>
           </div>
         </div>
@@ -206,8 +181,8 @@ export function FinancialCopilot({ data, savingsTargetMonthly, partners, expense
           </div>
 
           <div className="progress-bar-track copilot-track">
-            <div className="progress-bar-fill fill-retained" style={{ width: `${total5YrWealth > 0 ? Math.round((netSurplus5Yr / total5YrWealth) * 100) : 50}%` }} title="Liquid Savings Surplus" />
-            <div className="progress-bar-fill fill-cat-housing" style={{ width: `${total5YrWealth > 0 ? Math.round((super5YrCompound / total5YrWealth) * 100) : 50}%` }} title="Compounded Super Wealth" />
+            <div className="progress-bar-fill fill-retained" style={{ width: `${liquidSharePct}%` }} title="Liquid Savings Surplus" />
+            <div className="progress-bar-fill fill-cat-housing" style={{ width: `${superSharePct}%` }} title="Compounded Super Wealth" />
           </div>
 
           <div className="copilot-narrative-card">
