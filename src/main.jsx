@@ -11,3 +11,15 @@ createRoot(document.getElementById('root')).render(
     </ErrorBoundary>
   </StrictMode>,
 )
+
+if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+  const registerServiceWorker = () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  };
+
+  if (document.readyState === 'complete') {
+    registerServiceWorker();
+  } else {
+    window.addEventListener('load', registerServiceWorker, { once: true });
+  }
+}

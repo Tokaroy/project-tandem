@@ -18,6 +18,8 @@
     "pre-commit": "node scripts/verify-governance.js --stage pre-commit",
     "pre-push": "node scripts/verify-governance.js --stage pre-push",
     "deploy:cloudflare": "npm run build && npx wrangler pages deploy dist --project-name=project-tandem",
+    "smoke:edge": "node scripts/smoke-check-edge.js",
+    "finops:report": "node scripts/finops-audit.js",
     "build:twa": "npx -y @bubblewrap/cli build --manifest=twa-manifest.json"
   },
   "dependencies": {

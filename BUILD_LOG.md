@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #027] - 2026-12-04 (Infrastructure Hardening & 4-Agent FinOps Rollout)
+
+* **Trigger**: Removed inline SW script from `index.html` into `src/main.jsx`, tightened `public/_headers` (`Strict-Transport-Security`, `script-src 'self'`, `form-action 'self'`, `/sw.js` `max-age=0`), added `scripts/smoke-check-edge.js` (`npm run smoke:edge`), `.github/dependabot.yml`, `.github/pull_request_template.md`, PR preview deploys & `npm audit` gates in `.github/workflows/ci-cd-pipeline.yml`, and `INFRASTRUCTURE.md`; built Agent 4 FinOps (`scripts/finops-core.js`, `scripts/finops-audit.js`, `.agents/finops/pricing.json`, `docs/FINOPS_LEDGER.md`) and upgraded `.agents/` to the 4-Agent Orchestrated Convention.
+* **Linter Status (`oxlint`)**: **PASSED** — `0 warnings, 0 errors` across 64 files
+* **Unit Tests (`vitest`)**: **PASSED** — `118/118 tests` across 13 files (`finops-core.test.js`: 14, `smoke-check-edge.test.js`: 10)
+* **E2E Tests (`playwright`)**: **PASSED** — `37/37 tests` across 6 spec files (`INFRA-01` through `INFRA-04`)
+* **Total Quality Gate**: **155/155 TESTS PASSED**
+* **FinOps Audit (`agent-4-finops` `flash`)**: `52,748,995` tokens (`92.3%` cache hit), `$11.3009 USD` (~`$17.52 AUD`) multi-phase session total, `0` external runtime APIs in `src/`, ledger appended to `docs/FINOPS_LEDGER.md`.
+* **Verification Status**: ✅ Agent 2 (`pro`) + Agent 3 (`pro`) + Agent 4 (`flash`) & Full Governance Pipeline Verified
+
+---
+
 ## [Build Run #026] - 2026-12-04 (Architecture Upgrade — Phase A: Pure Domain, Versioned State, Error Boundaries & PWA SW)
 
 * **Trigger**: Executed Phase A architectural refactor via Orchestrated 3-Agent pipeline (`pro`-tier Agent 2 review + `pro`-tier Agent 3 QA): extracted pure `src/domain/` layer (`categories.js`, `insights.js`, `scenarios.js`), introduced `schemaVersion: 2` migrations & `householdReducer` store (`src/state/`), removed redundant `state.scenario` & unused `useLocalStorage.js`, added app/widget `ErrorBoundary` recovery (`ErrorBoundary.jsx`), upgraded `public/sw.js` + `vite.config.js` to build-stamped Network-First navigation caching, and updated `ARCHITECTURE.md`.

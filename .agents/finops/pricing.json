@@ -1,0 +1,72 @@
+{
+  "currency": "USD",
+  "usdToAud": 1.55,
+  "guardrails": {
+    "warnSessionUsd": 5.0,
+    "warnCacheHitBelowPct": 40,
+    "warnProShareAbovePct": 70
+  },
+  "freeTierQuotas": {
+    "cloudflarePagesMonthlyBuilds": 500,
+    "githubActionsMonthlyMinutesPublic": "Unlimited",
+    "githubActionsMonthlyMinutesPrivate": 2000
+  },
+  "models": {
+    "gemini-4-neon-high": {
+      "label": "Gemini 4 Neon (High / Pro)",
+      "tier": "pro",
+      "inputPer1M": 1.25,
+      "outputPer1M": 10.0,
+      "cacheReadPer1M": 0.125
+    },
+    "gemini-4-hydrogen-tiered-xhigh": {
+      "label": "Gemini 4 Hydrogen Tiered XHigh (Pro Routing)",
+      "tier": "pro",
+      "inputPer1M": 1.25,
+      "outputPer1M": 10.0,
+      "cacheReadPer1M": 0.125
+    },
+    "gemini-4-hydrogen-high": {
+      "label": "Gemini 4 Hydrogen (Standard / Execution)",
+      "tier": "inherit",
+      "inputPer1M": 0.30,
+      "outputPer1M": 2.50,
+      "cacheReadPer1M": 0.03
+    },
+    "pro": {
+      "label": "Pro Tier",
+      "tier": "pro",
+      "inputPer1M": 1.25,
+      "outputPer1M": 10.0,
+      "cacheReadPer1M": 0.125
+    },
+    "inherit": {
+      "label": "Standard Inherit Tier",
+      "tier": "inherit",
+      "inputPer1M": 0.30,
+      "outputPer1M": 2.50,
+      "cacheReadPer1M": 0.03
+    },
+    "flash": {
+      "label": "Flash Tier",
+      "tier": "flash",
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.60,
+      "cacheReadPer1M": 0.015
+    },
+    "flash_lite": {
+      "label": "Flash Lite Tier",
+      "tier": "flash_lite",
+      "inputPer1M": 0.075,
+      "outputPer1M": 0.30,
+      "cacheReadPer1M": 0.01
+    },
+    "default": {
+      "label": "Default Model Estimate",
+      "tier": "inherit",
+      "inputPer1M": 0.30,
+      "outputPer1M": 2.50,
+      "cacheReadPer1M": 0.03
+    }
+  }
+}
