@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   CURRENT_SCHEMA_VERSION,
   STORAGE_KEY,
@@ -155,6 +155,66 @@ describe('state/schema â€” Migration, Normalization & Backup Validation', (
       expect(normalized.savingsTargetMonthly).toBe(0);
       expect(normalized.activeScenarioId).toBe('scen-real');
       expect(normalized.scenarios[0].savingsTargetMonthly).toBe(0);
+    });
+
+    it('normalizes closedMonths: filters invalid monthKeys, deduplicates, sorts ascending, and sanitizes numeric fields', () => {
+      const normalized = migrateAndNormalizeAppState({
+        closedMonths: [
+          null,
+          'bad-entry',
+          { monthKey: '2026-00', savedAmount: 1000, hitTarget: true },
+          { monthKey: '2026-13', savedAmount: 1000, hitTarget: true },
+          { monthKey: '26-05', savedAmount: 1000, hitTarget: true },
+          {
+            monthKey: '2026-05',
+            closedAt: '2026-05-30T00:00:00.000Z',
+            netCashflowMonthly: 1800,
+            savingsTargetMonthly: 1500,
+            savedAmount: 1500,
+            hitTarget: true
+          },
+          {
+            monthKey: '2026-01',
+            closedAt: 123 as never,
+            netCashflowMonthly: Number.NaN,
+            savingsTargetMonthly: -200,
+            savedAmount: Infinity,
+            hitTarget: 0 as never
+          },
+          {
+            monthKey: ' 2026-05 ',
+            closedAt: '2026-05-31T00:00:00.000Z',
+            netCashflowMonthly: -350,
+            savingsTargetMonthly: 1500,
+            savedAmount: -100,
+            hitTarget: false
+          }
+        ]
+      });
+
+      expect(normalized.closedMonths).toEqual([
+        {
+          monthKey: '2026-01',
+          closedAt: '',
+          netCashflowMonthly: 0,
+          savingsTargetMonthly: 0,
+          savedAmount: 0,
+          hitTarget: false
+        },
+        {
+          monthKey: '2026-05',
+          closedAt: '2026-05-31T00:00:00.000Z',
+          netCashflowMonthly: -350,
+          savingsTargetMonthly: 1500,
+          savedAmount: 0,
+          hitTarget: false
+        }
+      ]);
+
+      const nonArrayClosedMonths = migrateAndNormalizeAppState({
+        closedMonths: { '2026-01': {} } as never
+      });
+      expect(nonArrayClosedMonths.closedMonths).toEqual([]);
     });
   });
 

@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { householdReducer, HOUSEHOLD_ACTIONS } from './householdReducer.ts';
 import { cloneDefaultAppState } from './schema.ts';
 
@@ -172,6 +172,84 @@ describe('state/householdReducer â€” Pure State Transitions & Guards', () =
     expect('scenario' in imported).toBe(false);
     expect(imported.partners[0].name).toBe('Casey');
     expect(imported.scenarios[0].name).toBe('Imported Legacy Scenario');
+  });
+
+  it('handles CLOSE_MONTH upsert behavior, ascending sort order, field sanitization, and malformed monthKey guards', () => {
+    const initial = cloneDefaultAppState();
+
+    // Insert 2026-05 first, then 2026-03 -> should stay sorted ascending
+    const afterMay = householdReducer(initial, {
+      type: HOUSEHOLD_ACTIONS.CLOSE_MONTH,
+      payload: {
+        monthKey: '2026-05',
+        closedAt: '2026-05-31T10:00:00.000Z',
+        netCashflowMonthly: 2000,
+        savingsTargetMonthly: 1500,
+        savedAmount: 1500,
+        hitTarget: true
+      }
+    });
+    const afterMarch = householdReducer(afterMay, {
+      type: HOUSEHOLD_ACTIONS.CLOSE_MONTH,
+      payload: {
+        monthKey: ' 2026-03 ',
+        closedAt: '',
+        netCashflowMonthly: Number.NaN,
+        savingsTargetMonthly: -500,
+        savedAmount: Number.NaN,
+        hitTarget: false
+      }
+    });
+
+    expect(afterMarch.closedMonths).toHaveLength(2);
+    expect(afterMarch.closedMonths.map((m) => m.monthKey)).toEqual(['2026-03', '2026-05']);
+    expect(afterMarch.closedMonths[0].closedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(afterMarch.closedMonths[0].netCashflowMonthly).toBe(0);
+    expect(afterMarch.closedMonths[0].savingsTargetMonthly).toBe(0);
+    expect(afterMarch.closedMonths[0].savedAmount).toBe(0);
+
+    // Upsert existing 2026-05 without duplicating
+    const afterUpsertMay = householdReducer(afterMarch, {
+      type: HOUSEHOLD_ACTIONS.CLOSE_MONTH,
+      payload: {
+        monthKey: '2026-05',
+        closedAt: '2026-05-31T23:59:00.000Z',
+        netCashflowMonthly: -250,
+        savingsTargetMonthly: 1500,
+        savedAmount: 0,
+        hitTarget: false
+      }
+    });
+
+    expect(afterUpsertMay.closedMonths).toHaveLength(2);
+    expect(afterUpsertMay.closedMonths.map((m) => m.monthKey)).toEqual(['2026-03', '2026-05']);
+    expect(afterUpsertMay.closedMonths[1]).toEqual({
+      monthKey: '2026-05',
+      closedAt: '2026-05-31T23:59:00.000Z',
+      netCashflowMonthly: -250,
+      savingsTargetMonthly: 1500,
+      savedAmount: 0,
+      hitTarget: false
+    });
+
+    // Malformed / invalid monthKey payloads must be ignored and preserve state reference
+    for (const badPayload of [
+      null,
+      undefined,
+      '2026-05',
+      {},
+      { monthKey: null },
+      { monthKey: '2026-00' },
+      { monthKey: '2026-13' },
+      { monthKey: '2026/05' },
+      { monthKey: 'not-a-month' }
+    ]) {
+      const guarded = householdReducer(afterUpsertMay, {
+        type: HOUSEHOLD_ACTIONS.CLOSE_MONTH,
+        payload: badPayload as never
+      });
+      expect(guarded).toBe(afterUpsertMay);
+    }
   });
 
   it('returns original state reference on unknown or missing actions', () => {

@@ -4,6 +4,7 @@ import { createScenarioSnapshot, type ScenarioSnapshotInput } from '../domain/sc
 import type {
   AppState,
   BackupValidationResult,
+  ClosedMonthRecord,
   Expense,
   Partner,
   ScenarioConfig
@@ -21,6 +22,36 @@ function toNonNegativeNumber(value: unknown, fallback = 0): number {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+const MONTH_KEY_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+function cloneClosedMonths(rawList: unknown): ClosedMonthRecord[] {
+  if (!Array.isArray(rawList)) return [];
+  const byMonthKey = new Map<string, ClosedMonthRecord>();
+
+  for (const item of rawList) {
+    if (!isRecord(item)) continue;
+    const monthKey = typeof item.monthKey === 'string' ? item.monthKey.trim() : '';
+    if (!MONTH_KEY_REGEX.test(monthKey)) continue;
+
+    const rawNet = Number(item.netCashflowMonthly);
+    const netCashflowMonthly = Number.isFinite(rawNet) ? rawNet : 0;
+    const savingsTargetMonthly = toNonNegativeNumber(item.savingsTargetMonthly, 0);
+    const savedAmount = toNonNegativeNumber(item.savedAmount, 0);
+    const closedAt = typeof item.closedAt === 'string' ? item.closedAt : '';
+
+    byMonthKey.set(monthKey, {
+      monthKey,
+      closedAt,
+      netCashflowMonthly,
+      savingsTargetMonthly,
+      savedAmount,
+      hitTarget: Boolean(item.hitTarget)
+    });
+  }
+
+  return Array.from(byMonthKey.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
 }
 
 function clonePartner(rawPartner: unknown, fallback?: Partner): Partner {
@@ -127,7 +158,8 @@ export function cloneDefaultAppState(): AppState {
     activeScenarioId: DEFAULT_APP_STATE.activeScenarioId,
     scenarios: DEFAULT_APP_STATE.scenarios.map((s) =>
       createScenarioSnapshot(s.name, s, DEFAULT_APP_STATE.savingsTargetMonthly)
-    )
+    ),
+    closedMonths: []
   };
 }
 
@@ -217,7 +249,8 @@ export function migrateAndNormalizeAppState(raw: unknown): AppState {
     savingsTargetMonthly,
     scenarioMode: Boolean(raw.scenarioMode),
     activeScenarioId,
-    scenarios
+    scenarios,
+    closedMonths: cloneClosedMonths(raw.closedMonths)
   };
 }
 

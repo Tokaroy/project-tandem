@@ -68,6 +68,15 @@ export interface ScenarioConfig {
   savingsTargetMonthly: number;
 }
 
+export interface ClosedMonthRecord {
+  monthKey: string; // 'YYYY-MM'
+  closedAt: string; // ISO string
+  netCashflowMonthly: number;
+  savingsTargetMonthly: number;
+  savedAmount: number;
+  hitTarget: boolean;
+}
+
 export interface AppState {
   schemaVersion: number;
   partners: Partner[];
@@ -76,6 +85,7 @@ export interface AppState {
   scenarioMode: boolean;
   activeScenarioId: string | null;
   scenarios: ScenarioConfig[];
+  closedMonths: ClosedMonthRecord[];
 }
 
 export type PartnerInput = Partial<Partner>;
@@ -94,12 +104,13 @@ export type ScenarioConfigInput = Partial<
 };
 
 export type LegacyAppStateInput = Partial<
-  Omit<AppState, 'partners' | 'expenses' | 'scenarios'>
+  Omit<AppState, 'partners' | 'expenses' | 'scenarios' | 'closedMonths'>
 > & {
   partners?: PartnerInput[];
   expenses?: ExpenseInput[];
   scenarios?: ScenarioConfigInput[];
   scenario?: ScenarioConfigInput | null;
+  closedMonths?: Array<Partial<ClosedMonthRecord> | null | undefined>;
 };
 
 export interface TaxBracket {
@@ -246,6 +257,32 @@ export interface FiveYearWealthProjection {
   total5YrWealth: number;
   liquidSharePct: number;
   superSharePct: number;
+}
+
+export interface CalendarMonthContext {
+  monthKey: string;
+  currentMonthName: string;
+  nextMonthName: string;
+  currentYear: number;
+}
+
+export interface ContextualInsight {
+  topLabel: string | null;
+  topCategory: string | null;
+  topMonthly: number;
+  sharePercent: number;
+  stressRiseMonthly: number;
+  clearsTargetAfterRise: boolean;
+  shortfallMonthly: number;
+  headline: string;
+  canModel: boolean;
+}
+
+export interface CloseoutMetrics {
+  monthsOnTarget: number;
+  totalClosedMonths: number;
+  ytdSaved: number;
+  isCurrentMonthClosed: boolean;
 }
 
 export interface HouseholdInsights {

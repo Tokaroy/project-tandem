@@ -2,6 +2,17 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #029] - 2026-12-04 (Track 2: Live Overview Intelligence, Savings Control & Persistent Month Close-Outs)
+- **Triggered By**: Track 2 Product & Quality Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
+- **Changes Summary**:
+  - Added pure contextual insight, calendar context, and close-out aggregation functions (`getCalendarMonthContext`, `calculateContextualInsight`, `calculateCloseoutMetrics`) in `src/domain/insights.ts` and types (`ClosedMonthRecord`, `CalendarMonthContext`, `ContextualInsight`, `CloseoutMetrics`) in `src/domain/types.ts`.
+  - Extended v2 state schema (`src/state/schema.ts`, `src/state/defaults.ts`) and pure reducer (`HOUSEHOLD_ACTIONS.CLOSE_MONTH` in `src/state/householdReducer.ts`, `closeMonth` in `src/state/useHouseholdStore.ts`) to persist deduplicated monthly close-out records.
+  - Replaced all hardcoded prototype placeholders on `HeroDashboard.tsx` (`"August"`, `"September"`, `"Rent is 55%"`, `"$10,500"`, `"7"`) with live calculations, inline `Monthly savings target` input control, clickable `"Model it →"` scenario stress-tester, and persistent close-out history (`App.tsx`, `src/styles/overview.css`).
+  - Updated legacy documentation references in `INFRASTRUCTURE.md`, `docs/ENGINEERING_STANDARDS.md`, and `README.md` to match Phase B TypeScript modules.
+- **Agent 2 Review & Hygiene (`pro` tier)**: `APPROVED` (`typecheck` 0 errors, `oxlint` 0 errors across 67 files, `verify-governance.js --stage pre-commit` exit 0, `npm audit` 0 vulnerabilities; hardened non-Date guards, close-out deduplication, `Infinity` savings input clamping, dialog focus management, and scenario stress-test alignment).
+- **Agent 3 QA & Tests (`inherit` tier)**: `QA APPROVED` — expanded `insights.test.ts`, `schema.test.ts`, `householdReducer.test.ts` and added `e2e/v132-live-overview.spec.js`; `vitest run` **14 files / 134 passed**; `playwright test` **41 / 41 passed**; `npm run check:governance` **passed**.
+- **Agent 4 FinOps (`flash` tier)**: `FINOPS APPROVED` — `0` external runtime APIs in `src/` (`$0.00/mo`), appended ledger record to `docs/FINOPS_LEDGER.md` (`+$2.1693 USD` incremental Track 2 delta).
+
 ## [Build Run #028] - 2026-12-04 (Phase B Architecture: Strict TypeScript, Feature Slices & Modular CSS)
 - **Triggered By**: Phase B Architecture & Infrastructure Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
 - **Changes Summary**:

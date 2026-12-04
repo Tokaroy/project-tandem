@@ -5,6 +5,19 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] - 2026-12-04
+
+### Added
+- **Live Contextual Intelligence Banner (`src/domain/insights.ts`, `HeroDashboard.tsx`, `App.tsx`)**: Computes the household's highest monthly outgoing share and stress-tests a `+$500/mo` rise dynamically against actual net cashflow and savings target; clicking `"Model it →"` creates and activates a real what-if stress-test scenario.
+- **Inline Monthly Savings Target Control (`HeroDashboard.tsx`, `App.tsx`)**: Interactive monthly target editor right on Overview syncing cleanly to baseline or active what-if scenario.
+- **Persistent Month Close-Out History (`schema.ts`, `householdReducer.ts`, `HeroDashboard.tsx`)**: Added `closedMonths` persistence (`HOUSEHOLD_ACTIONS.CLOSE_MONTH` with `YYYY-MM` validation and deduplication) driving real calendar month pills, on-target streaks, and YTD savings totals.
+- **Track 2 Automated Coverage**: Expanded Vitest unit tests (`insights.test.ts`, `schema.test.ts`, `householdReducer.test.ts`) and added `e2e/v132-live-overview.spec.js`.
+
+### Changed
+- Updated legacy file/path references across `INFRASTRUCTURE.md`, `docs/ENGINEERING_STANDARDS.md`, and `README.md` to reflect Phase B TypeScript and feature-sliced layout.
+
+---
+
 ## [1.3.1] - 2026-12-03
 
 ### Fixed

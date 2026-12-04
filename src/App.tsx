@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { calculateHousehold } from './domain/calculator.ts';
 import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scenarios.ts';
-import type { ActiveTab } from './domain/types.ts';
+import type { ActiveTab, ContextualInsight } from './domain/types.ts';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
 import { useTrialState } from './state/useTrialState.ts';
 
@@ -52,12 +52,16 @@ export default function App() {
     [actions]
   );
 
-  const handleClosePaywall = useCallback(() => {
-    setIsPaywallExplicitlyOpen(false);
-    if (trialState.isExpired) {
-      setDismissedExpiredSession(true);
-    }
-  }, [trialState.isExpired]);
+  const handleSavingsTargetChange = useCallback(
+    (nextTarget: number) => {
+      if (appState.scenarioMode) {
+        actions.updateActiveScenario({ savingsTargetMonthly: nextTarget });
+      } else {
+        actions.setSavingsTarget(nextTarget);
+      }
+    },
+    [appState.scenarioMode, actions]
+  );
 
   const activeScenarioRaw = useMemo(() => resolveActiveScenario(appState), [appState]);
 
@@ -69,6 +73,50 @@ export default function App() {
     appState.scenarioMode && activeScenarioRaw?.savingsTargetMonthly !== undefined
       ? activeScenarioRaw.savingsTargetMonthly
       : appState.savingsTargetMonthly;
+
+  const handleModelStressTest = useCallback(
+    (insight: ContextualInsight) => {
+      const stressLabel = insight.topLabel || 'Expense';
+      const rise = Math.max(0, Math.round(insight.stressRiseMonthly || 500));
+      const baseIncomeOverrides =
+        appState.scenarioMode && activeScenarioRaw?.incomeOverrides
+          ? activeScenarioRaw.incomeOverrides
+          : {
+              p1: { salary: null, salaryPercent: 100 },
+              p2: { salary: null, salaryPercent: 100 }
+            };
+      handleAddScenario(`${stressLabel} +$${rise}/mo`, {
+        presetKey: 'stress_test',
+        incomeOverrides: baseIncomeOverrides,
+        expensesOverride: [
+          ...dashboardExpenses,
+          {
+            id: `stress_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            label: `${stressLabel} Stress Test (+$${rise}/mo)`,
+            amount: rise,
+            frequency: 'monthly',
+            assignedTo: 'shared',
+            category: insight.topCategory || 'Housing'
+          }
+        ],
+        savingsTargetMonthly: dashboardSavingsTarget
+      });
+    },
+    [
+      appState.scenarioMode,
+      activeScenarioRaw,
+      dashboardExpenses,
+      dashboardSavingsTarget,
+      handleAddScenario
+    ]
+  );
+
+  const handleClosePaywall = useCallback(() => {
+    setIsPaywallExplicitlyOpen(false);
+    if (trialState.isExpired) {
+      setDismissedExpiredSession(true);
+    }
+  }, [trialState.isExpired]);
 
   return (
     <div className="app-shell">
@@ -92,8 +140,12 @@ export default function App() {
             data={calculatedData}
             scenarioMode={appState.scenarioMode}
             savingsTargetMonthly={dashboardSavingsTarget}
-            onSavingsChange={actions.setSavingsTarget}
+            baselineSavingsTarget={appState.savingsTargetMonthly}
+            onSavingsChange={handleSavingsTargetChange}
             expenses={dashboardExpenses}
+            closedMonths={appState.closedMonths}
+            onCloseMonth={actions.closeMonth}
+            onModelStressTest={handleModelStressTest}
             onOpenExport={() => setIsExportModalOpen(true)}
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
             onOpenFeedback={() => setIsFeedbackModalOpen(true)}

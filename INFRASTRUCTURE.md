@@ -20,8 +20,8 @@ flowchart LR
 
 | Environment | Trigger | URL / Artifact | Verification Gate |
 | :--- | :--- | :--- | :--- |
-| **Local Dev** | `npm run dev` / `.githooks` | `http://localhost:5173` | `pre-commit` (`oxlint`, `vite build`), `pre-push` (+ Playwright) |
-| **PR Preview** | `pull_request` -> `main` | Cloudflare branch preview URL | `npm audit`, `oxlint`, `vitest`, `vite build`, `playwright` |
+| **Local Dev** | `npm run dev` / `.githooks` | `http://localhost:5173` | `pre-commit` (`oxlint`, `tsc --noEmit`, `vite build`), `pre-push` (+ Playwright) |
+| **PR Preview** | `pull_request` -> `main` | Cloudflare branch preview URL | `npm audit`, `oxlint`, `tsc --noEmit`, `vitest`, `vite build`, `playwright` |
 | **Production** | `push` -> `main` | `https://project-tandem.pages.dev` | Full `quality-gate` + `npm run smoke:edge` |
 | **Android TWA** | `v*` tag / `workflow_dispatch` | `.aab` via Bubblewrap | `quality-gate` + Google Play upload |
 
@@ -30,7 +30,7 @@ flowchart LR
 ## 2. Edge Security Headers & Strict CSP (`public/_headers`)
 
 - **HSTS**: `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`
-- **Strict Script Policy**: `script-src 'self'` (zero `'unsafe-inline'` scripts; Service Worker registration moved from `index.html` into bundled `src/main.jsx`).
+- **Strict Script Policy**: `script-src 'self'` (zero `'unsafe-inline'` scripts; Service Worker registration moved from `index.html` into bundled `src/main.tsx`).
 - **Frame & MIME Protection**: `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `object-src 'none'`, `base-uri 'self'`.
 - **Zero-Telemetry Privacy**: `connect-src 'self'`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
 - **Caching**: `/assets/*` cached `public, max-age=31536000, immutable`; `/sw.js` applies Network-First for HTML navigations and auto-stamps cache names per build.

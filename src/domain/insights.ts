@@ -1,7 +1,13 @@
 import { ATO_TAX_CONFIG } from '../config/atoTaxConfig.ts';
+import { formatMoney } from '../utils/formatters.ts';
+import { annualiseAmount, deannualiseToMonthly } from './calculator.ts';
 import { summariseExpensesByType } from './categories.ts';
 import type {
   AtoTaxConfig,
+  CalendarMonthContext,
+  ClosedMonthRecord,
+  CloseoutMetrics,
+  ContextualInsight,
   Expense,
   FiveYearWealthProjection,
   HouseholdInsights,
@@ -9,6 +15,23 @@ import type {
   MarginalBracketInfo,
   PartnerEquityParity
 } from './types.ts';
+
+const ENGLISH_MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+] as const;
+
+const MONTH_KEY_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /**
  * Derives marginal tax bracket metadata directly from the ATO tax bracket configuration.
@@ -155,5 +178,162 @@ export function calculateHouseholdInsights({
     runwayMonths,
     equity,
     wealth
+  };
+}
+
+/**
+ * Returns deterministic calendar month metadata without relying on locale-dependent formatting.
+ */
+export function getCalendarMonthContext(referenceDate: Date = new Date()): CalendarMonthContext {
+  const safeDate =
+    referenceDate instanceof Date && !Number.isNaN(referenceDate.getTime())
+      ? referenceDate
+      : new Date();
+  const currentYear = safeDate.getFullYear();
+  const monthIdx = safeDate.getMonth();
+  const nextMonthIdx = (monthIdx + 1) % 12;
+  const paddedMonth = String(monthIdx + 1).padStart(2, '0');
+
+  return {
+    monthKey: `${currentYear}-${paddedMonth}`,
+    currentMonthName: ENGLISH_MONTH_NAMES[monthIdx],
+    nextMonthName: ENGLISH_MONTH_NAMES[nextMonthIdx],
+    currentYear
+  };
+}
+
+export interface CalculateContextualInsightInput {
+  expenses?: Expense[];
+  netCashflowMonthly?: number;
+  savingsTargetMonthly?: number;
+  stressRiseMonthly?: number;
+}
+
+/**
+ * Computes a live contextual stress-test callout grounded in actual household expenses and buffer.
+ */
+export function calculateContextualInsight(
+  input: CalculateContextualInsightInput = {}
+): ContextualInsight {
+  const {
+    expenses = [],
+    netCashflowMonthly = 0,
+    savingsTargetMonthly = 0,
+    stressRiseMonthly = 500
+  } = input && typeof input === 'object' ? input : {};
+  const rawStress = Number(stressRiseMonthly);
+  const safeStressRise = Number.isFinite(rawStress) ? Math.max(0, rawStress) : 500;
+  const rawTarget = Number(savingsTargetMonthly);
+  const safeTarget = Number.isFinite(rawTarget) ? Math.max(0, rawTarget) : 0;
+  const rawNet = Number(netCashflowMonthly);
+  const safeNet = Number.isFinite(rawNet) ? rawNet : 0;
+
+  let totalMonthly = 0;
+  let topLabel: string | null = null;
+  let topCategory: string | null = null;
+  let topMonthly = 0;
+
+  if (Array.isArray(expenses)) {
+    for (const exp of expenses) {
+      if (!exp || typeof exp !== 'object') continue;
+      const monthly = Math.max(0, deannualiseToMonthly(annualiseAmount(exp.amount, exp.frequency)));
+      if (!Number.isFinite(monthly) || monthly <= 0) continue;
+
+      totalMonthly += monthly;
+      if (monthly > topMonthly) {
+        topMonthly = monthly;
+        topLabel = typeof exp.label === 'string' && exp.label.trim() ? exp.label.trim() : 'Top outgoing';
+        topCategory = typeof exp.category === 'string' && exp.category.trim() ? exp.category.trim() : 'General';
+      }
+    }
+  }
+
+  const postRiseNet = safeNet - safeStressRise;
+  const clearsTargetAfterRise = postRiseNet >= safeTarget;
+  const shortfallMonthly = Math.max(0, safeTarget - postRiseNet);
+
+  if (totalMonthly <= 0 || !topLabel) {
+    return {
+      topLabel: null,
+      topCategory: null,
+      topMonthly: 0,
+      sharePercent: 0,
+      stressRiseMonthly: safeStressRise,
+      clearsTargetAfterRise,
+      shortfallMonthly,
+      headline: 'Add recurring expenses to stress-test your household buffer against cost rises.',
+      canModel: false
+    };
+  }
+
+  const sharePercent = Math.max(1, Math.min(100, Math.round((topMonthly / totalMonthly) * 100)));
+  let headline: string;
+  if (clearsTargetAfterRise && safeTarget > 0) {
+    headline = `${topLabel} is ${sharePercent}% of your spending. A ${formatMoney(safeStressRise)}/mo rise still clears your savings target.`;
+  } else if (clearsTargetAfterRise) {
+    headline = `${topLabel} is ${sharePercent}% of your spending. A ${formatMoney(safeStressRise)}/mo rise still leaves ${formatMoney(postRiseNet)}/mo surplus.`;
+  } else {
+    headline = `${topLabel} is ${sharePercent}% of your spending. A ${formatMoney(safeStressRise)}/mo rise leaves you ${formatMoney(shortfallMonthly)}/mo short of your savings target.`;
+  }
+
+  return {
+    topLabel,
+    topCategory,
+    topMonthly,
+    sharePercent,
+    stressRiseMonthly: safeStressRise,
+    clearsTargetAfterRise,
+    shortfallMonthly,
+    headline,
+    canModel: true
+  };
+}
+
+/**
+ * Aggregates on-target streak count and YTD saved totals from persisted closed-month history.
+ */
+export function calculateCloseoutMetrics(
+  closedMonths: ClosedMonthRecord[] = [],
+  currentYear: number = new Date().getFullYear(),
+  currentMonthKey?: string
+): CloseoutMetrics {
+  const safeList = Array.isArray(closedMonths) ? closedMonths : [];
+  const parsedYear = Number(currentYear);
+  const safeYear = Number.isFinite(parsedYear) ? Math.trunc(parsedYear) : new Date().getFullYear();
+  const yearPrefix = `${safeYear}-`;
+  const safeCurrentKey = typeof currentMonthKey === 'string' ? currentMonthKey.trim() : '';
+
+  const dedupedByMonth = new Map<string, ClosedMonthRecord>();
+  for (const record of safeList) {
+    if (!record || typeof record !== 'object' || typeof record.monthKey !== 'string') continue;
+    const monthKey = record.monthKey.trim();
+    if (!MONTH_KEY_REGEX.test(monthKey)) continue;
+    dedupedByMonth.set(monthKey, record);
+  }
+
+  let monthsOnTarget = 0;
+  let ytdSaved = 0;
+  let isCurrentMonthClosed = false;
+
+  for (const [monthKey, record] of dedupedByMonth.entries()) {
+    if (record.hitTarget === true) {
+      monthsOnTarget += 1;
+    }
+    if (monthKey.startsWith(yearPrefix)) {
+      const saved = Number(record.savedAmount);
+      if (Number.isFinite(saved) && saved > 0) {
+        ytdSaved += saved;
+      }
+    }
+    if (safeCurrentKey && monthKey === safeCurrentKey) {
+      isCurrentMonthClosed = true;
+    }
+  }
+
+  return {
+    monthsOnTarget,
+    totalClosedMonths: dedupedByMonth.size,
+    ytdSaved,
+    isCurrentMonthClosed
   };
 }

@@ -1,16 +1,30 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { MoreHorizontal, Download, ShieldCheck, MessageSquarePlus, Sparkles } from 'lucide-react';
 import { formatMoney } from '../../utils/formatters.ts';
 import { summariseExpensesByType } from '../../domain/categories.ts';
-import type { Expense, HouseholdCalculationResult } from '../../domain/types.ts';
+import {
+  calculateCloseoutMetrics,
+  calculateContextualInsight,
+  getCalendarMonthContext
+} from '../../domain/insights.ts';
+import type {
+  ClosedMonthRecord,
+  ContextualInsight,
+  Expense,
+  HouseholdCalculationResult
+} from '../../domain/types.ts';
 import { FinancialCopilot } from './FinancialCopilot.tsx';
 
 export interface HeroDashboardProps {
   data: HouseholdCalculationResult;
   scenarioMode: boolean;
   savingsTargetMonthly?: number;
+  baselineSavingsTarget?: number;
   onSavingsChange?: (target: number) => void;
   expenses?: Expense[];
+  closedMonths?: ClosedMonthRecord[];
+  onCloseMonth?: (record: ClosedMonthRecord) => void;
+  onModelStressTest?: (insight: ContextualInsight) => void;
   onOpenExport?: () => void;
   onOpenAssumptions?: () => void;
   onOpenFeedback?: () => void;
@@ -22,8 +36,12 @@ export function HeroDashboard({
   data,
   scenarioMode,
   savingsTargetMonthly,
-  onSavingsChange: _onSavingsChange,
+  baselineSavingsTarget,
+  onSavingsChange,
   expenses: propExpenses = [],
+  closedMonths = [],
+  onCloseMonth,
+  onModelStressTest,
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
@@ -34,6 +52,13 @@ export function HeroDashboard({
   const [isToolsOpen, setIsToolsOpen] = useState(false);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
   const toolsBtnRef = useRef<HTMLButtonElement | null>(null);
+  const closeMonthBtnRef = useRef<HTMLButtonElement | null>(null);
+  const startNextBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeMonthModal = useCallback(() => {
+    setIsMonthClosed(false);
+    closeMonthBtnRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!isToolsOpen) return;
@@ -58,14 +83,15 @@ export function HeroDashboard({
 
   useEffect(() => {
     if (!isMonthClosed) return;
+    startNextBtnRef.current?.focus();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setIsMonthClosed(false);
+        closeMonthModal();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isMonthClosed]);
+  }, [isMonthClosed, closeMonthModal]);
 
   const { baseline, scenario } = data;
   const current = scenarioMode && scenario ? scenario : baseline;
@@ -87,7 +113,12 @@ export function HeroDashboard({
   const savingsPct = usable > 0 ? Math.min(100, Math.round((target / usable) * 100)) : 0;
   const freePct = usable > 0 ? Math.max(0, 100 - (fixedPct + flexPct + savingsPct)) : 0;
 
-  const targetPct = target > 0 ? Math.max(0, Math.min(100, Math.round((buffer / target) * 100))) : 100;
+  const targetPct =
+    target > 0
+      ? Math.max(0, Math.min(100, Math.round((buffer / target) * 100)))
+      : buffer >= 0
+        ? 100
+        : 0;
   const ringOffset = 339 - 339 * (targetPct / 100);
 
   const p1Initials = current.p1?.initials || 'AL';
@@ -98,11 +129,45 @@ export function HeroDashboard({
   const p1Usable = current.p1?.spendableIncomeMonthly || 0;
   const p2Usable = current.p2?.spendableIncomeMonthly || 0;
 
+  const monthContext = getCalendarMonthContext();
+  const contextualInsight = calculateContextualInsight({
+    expenses: expenseList,
+    netCashflowMonthly: buffer,
+    savingsTargetMonthly: target,
+    stressRiseMonthly: 500
+  });
+  const closeoutMetrics = calculateCloseoutMetrics(
+    closedMonths,
+    monthContext.currentYear,
+    monthContext.monthKey
+  );
+
+  const rawBaselineTarget = Number(baselineSavingsTarget ?? target);
+  const actualBaselineTarget = Number.isFinite(rawBaselineTarget)
+    ? Math.max(0, rawBaselineTarget)
+    : target;
+  const actualBaselineBuffer = baseline.netCashflowMonthly || 0;
+  const actualBaselineSaved = Math.max(0, Math.min(actualBaselineBuffer, actualBaselineTarget));
+  const actualBaselineAhead = Math.max(0, actualBaselineBuffer - actualBaselineTarget);
+  const actualBaselineHitTarget = actualBaselineBuffer >= actualBaselineTarget;
+
+  const handleCloseMonth = () => {
+    onCloseMonth?.({
+      monthKey: monthContext.monthKey,
+      closedAt: new Date().toISOString(),
+      netCashflowMonthly: actualBaselineBuffer,
+      savingsTargetMonthly: actualBaselineTarget,
+      savedAmount: actualBaselineSaved,
+      hitTarget: actualBaselineHitTarget
+    });
+    setIsMonthClosed(true);
+  };
+
   return (
     <section className="hero-dashboard-section" aria-label="Monthly Household Overview">
       {/* Month & Partner Avatar Pill Header */}
       <div className="hero-top-row">
-        <div className="month-pill-label">August</div>
+        <div className="month-pill-label">{monthContext.currentMonthName}</div>
         <div className="hero-top-actions">
           <div className="avatar-cluster">
             <div className="avatar-circle avatar-primary" title={p1Name}>
@@ -185,7 +250,13 @@ export function HeroDashboard({
       {/* Main Ring & Hero Surplus Display */}
       <div className="hero-main-banner">
         <div className="ring-container">
-          <svg width="118" height="118" viewBox="0 0 118 118" className="progress-ring-svg">
+          <svg
+            width="118"
+            height="118"
+            viewBox="0 0 118 118"
+            className="progress-ring-svg"
+            aria-hidden="true"
+          >
             <circle cx="59" cy="59" r="54" className="ring-bg" />
             <circle
               cx="59"
@@ -203,7 +274,9 @@ export function HeroDashboard({
         </div>
 
         <div className="hero-number-col">
-          <div className="hero-hero-number text-surplus">{formatMoney(buffer)}</div>
+          <div className={`hero-hero-number ${buffer < 0 ? 'text-deficit' : 'text-surplus'}`}>
+            {formatMoney(buffer)}
+          </div>
           <div className="hero-free-subtext">
             left over. <span className="text-mint">{formatMoney(freeAfterSavings)}</span> free after
             savings.
@@ -271,16 +344,49 @@ export function HeroDashboard({
           </div>
           <div className="flow-row-amount text-slate">{formatMoney(superMonthly)}</div>
         </div>
+
+        <div className="flow-row savings-target-row">
+          <div className="flow-row-info">
+            <div className="flow-row-title">Monthly savings target</div>
+            <div className="flow-row-sub">
+              {scenarioMode ? 'Scenario goal' : 'Baseline goal'} · {targetPct}% funded
+            </div>
+          </div>
+          <div className="savings-target-control">
+            <span className="savings-target-prefix" aria-hidden="true">
+              $
+            </span>
+            <input
+              type="number"
+              min="0"
+              step="100"
+              aria-label="Monthly savings target"
+              className="savings-target-input"
+              value={target}
+              onChange={(e) => {
+                const raw = Number(e.target.value);
+                const parsed = Number.isFinite(raw) ? Math.max(0, raw) : 0;
+                onSavingsChange?.(parsed);
+              }}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Contextual Intelligence Banner */}
       <div className="context-intel-card">
         <div className="intel-accent-bar" />
         <div className="intel-content">
-          <div className="intel-text">
-            Rent is 55% of your spending. A $500 rise still clears your savings target.
-          </div>
-          <div className="intel-link">Model it →</div>
+          <div className="intel-text">{contextualInsight.headline}</div>
+          {contextualInsight.canModel && (
+            <button
+              type="button"
+              className="intel-link"
+              onClick={() => onModelStressTest?.(contextualInsight)}
+            >
+              Model it →
+            </button>
+          )}
         </div>
       </div>
 
@@ -294,11 +400,14 @@ export function HeroDashboard({
 
       {/* Close Out Month Action Button */}
       <button
+        ref={closeMonthBtnRef}
         type="button"
-        className="btn-close-month"
-        onClick={() => setIsMonthClosed(true)}
+        className={`btn-close-month${closeoutMetrics.isCurrentMonthClosed ? ' btn-close-month-closed' : ''}`}
+        onClick={handleCloseMonth}
       >
-        Close out August
+        {closeoutMetrics.isCurrentMonthClosed
+          ? `${monthContext.currentMonthName} closed out ✓`
+          : `Close out ${monthContext.currentMonthName}`}
       </button>
 
       {/* Rewarding Month Closed Modal Overlay */}
@@ -308,11 +417,17 @@ export function HeroDashboard({
           role="dialog"
           aria-modal="true"
           aria-labelledby="month-closed-title"
-          onClick={() => setIsMonthClosed(false)}
+          onClick={closeMonthModal}
         >
           <div className="month-closed-card" onClick={(e) => e.stopPropagation()}>
             <div className="celebrate-ring-wrapper">
-              <svg width="132" height="132" viewBox="0 0 132 132" className="celebrate-svg">
+              <svg
+                width="132"
+                height="132"
+                viewBox="0 0 132 132"
+                className="celebrate-svg"
+                aria-hidden="true"
+              >
                 <circle cx="66" cy="66" r="54" className="celebrate-bg" />
                 <circle
                   cx="66"
@@ -327,32 +442,38 @@ export function HeroDashboard({
 
             <div className="celebrate-text-group">
               <div id="month-closed-title" className="celebrate-title">
-                August closed out
+                {monthContext.currentMonthName} closed out
               </div>
               <div className="celebrate-desc">
-                You put away {formatMoney(target)} and still finished {formatMoney(freeAfterSavings)}{' '}
-                ahead.
+                {actualBaselineHitTarget
+                  ? `You put away ${formatMoney(actualBaselineTarget)} and still finished ${formatMoney(actualBaselineAhead)} ahead.`
+                  : actualBaselineSaved > 0
+                    ? `You put away ${formatMoney(actualBaselineSaved)} toward your ${formatMoney(actualBaselineTarget)} savings target.`
+                    : `No net surplus recorded against your ${formatMoney(actualBaselineTarget)} savings target.`}
               </div>
             </div>
 
             <div className="celebrate-stats-row">
               <div className="celebrate-stat">
-                <div className="stat-number">7</div>
-                <div className="stat-label">months on target</div>
+                <div className="stat-number">{closeoutMetrics.monthsOnTarget}</div>
+                <div className="stat-label">
+                  {closeoutMetrics.monthsOnTarget === 1 ? 'month on target' : 'months on target'}
+                </div>
               </div>
               <div className="stat-divider" />
               <div className="celebrate-stat">
-                <div className="stat-number">$10,500</div>
-                <div className="stat-label">saved this year</div>
+                <div className="stat-number">{formatMoney(closeoutMetrics.ytdSaved)}</div>
+                <div className="stat-label">saved in {monthContext.currentYear}</div>
               </div>
             </div>
 
             <button
+              ref={startNextBtnRef}
               type="button"
               className="btn-start-next"
-              onClick={() => setIsMonthClosed(false)}
+              onClick={closeMonthModal}
             >
-              Start September
+              Start {monthContext.nextMonthName}
             </button>
           </div>
         </div>

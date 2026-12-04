@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { ATO_TAX_CONFIG } from '../config/atoTaxConfig.ts';
 import { calculateHousehold } from './calculator.ts';
 import { DEFAULT_APP_STATE } from '../state/defaults.ts';
@@ -7,7 +7,10 @@ import {
   calculateEmergencyRunwayMonths,
   calculatePartnerEquityParity,
   calculateFiveYearWealthProjection,
-  calculateHouseholdInsights
+  calculateHouseholdInsights,
+  getCalendarMonthContext,
+  calculateContextualInsight,
+  calculateCloseoutMetrics
 } from './insights.ts';
 
 describe('domain/insights â€” Pure Household Intelligence Calculations', () => {
@@ -215,6 +218,274 @@ describe('domain/insights â€” Pure Household Intelligence Calculations', ()
       expect(empty.runwayMonths).toBe('6+');
       expect(empty.equity).toEqual({ p1EquityPct: 50, p2EquityPct: 50 });
       expect(empty.wealth.liquidSharePct + empty.wealth.superSharePct).toBe(100);
+    });
+  });
+
+  describe('getCalendarMonthContext', () => {
+    it('returns deterministic monthKey, month names, and year for a valid Date', () => {
+      const ctx = getCalendarMonthContext(new Date(2026, 3, 15)); // April 2026
+      expect(ctx).toEqual({
+        monthKey: '2026-04',
+        currentMonthName: 'April',
+        nextMonthName: 'May',
+        currentYear: 2026
+      });
+    });
+
+    it('wraps December to January cleanly while keeping currentYear in December', () => {
+      const decCtx = getCalendarMonthContext(new Date(2026, 11, 20)); // December 2026
+      expect(decCtx).toEqual({
+        monthKey: '2026-12',
+        currentMonthName: 'December',
+        nextMonthName: 'January',
+        currentYear: 2026
+      });
+    });
+
+    it('falls back to current date when passed invalid Date or non-Date values', () => {
+      const now = new Date();
+      const expectedYear = now.getFullYear();
+      const expectedMonthKey = `${expectedYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      for (const badInput of [new Date('not-a-date'), null, undefined, '2026-12', 12345, {}]) {
+        const ctx = getCalendarMonthContext(badInput as never);
+        expect(ctx.monthKey).toBe(expectedMonthKey);
+        expect(ctx.currentYear).toBe(expectedYear);
+        expect(ctx.currentMonthName.length).toBeGreaterThan(0);
+        expect(ctx.nextMonthName.length).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  describe('calculateContextualInsight', () => {
+    it('reports clearing savings target when post-rise cashflow meets or exceeds target', () => {
+      const insight = calculateContextualInsight({
+        expenses: [
+          { id: 'x1', label: 'Rent / Mortgage', amount: 3000, frequency: 'monthly', assignedTo: 'shared', category: 'Housing' },
+          { id: 'x2', label: 'Groceries', amount: 250, frequency: 'weekly', assignedTo: 'shared', category: 'Living' }
+        ],
+        netCashflowMonthly: 2500,
+        savingsTargetMonthly: 1500,
+        stressRiseMonthly: 500
+      });
+
+      expect(insight.canModel).toBe(true);
+      expect(insight.topLabel).toBe('Rent / Mortgage');
+      expect(insight.topCategory).toBe('Housing');
+      expect(insight.clearsTargetAfterRise).toBe(true);
+      expect(insight.shortfallMonthly).toBe(0);
+      expect(insight.headline).toContain('Rent / Mortgage is ');
+      expect(insight.headline).toContain('A $500/mo rise still clears your savings target.');
+    });
+
+    it('reports monthly shortfall copy when post-rise cashflow drops below savings target', () => {
+      const insight = calculateContextualInsight({
+        expenses: [
+          { id: 'x1', label: 'Rent', amount: 4000, frequency: 'monthly', assignedTo: 'shared', category: 'Housing' }
+        ],
+        netCashflowMonthly: 1700,
+        savingsTargetMonthly: 1500,
+        stressRiseMonthly: 500
+      });
+
+      expect(insight.canModel).toBe(true);
+      expect(insight.clearsTargetAfterRise).toBe(false);
+      expect(insight.shortfallMonthly).toBe(300);
+      expect(insight.headline).toBe(
+        'Rent is 100% of your spending. A $500/mo rise leaves you $300/mo short of your savings target.'
+      );
+    });
+
+    it('reports surplus copy when savingsTargetMonthly is $0 and buffer covers the rise', () => {
+      const insight = calculateContextualInsight({
+        expenses: [
+          { id: 'x1', label: 'Utilities', amount: 500, frequency: 'monthly', assignedTo: 'shared', category: 'Housing' }
+        ],
+        netCashflowMonthly: 1200,
+        savingsTargetMonthly: 0,
+        stressRiseMonthly: 500
+      });
+
+      expect(insight.canModel).toBe(true);
+      expect(insight.clearsTargetAfterRise).toBe(true);
+      expect(insight.shortfallMonthly).toBe(0);
+      expect(insight.headline).toBe(
+        'Utilities is 100% of your spending. A $500/mo rise still leaves $700/mo surplus.'
+      );
+    });
+
+    it('returns canModel: false when expenses are empty or total $0', () => {
+      const emptyRes = calculateContextualInsight({
+        expenses: [],
+        netCashflowMonthly: 2000,
+        savingsTargetMonthly: 1000
+      });
+      expect(emptyRes.canModel).toBe(false);
+      expect(emptyRes.topLabel).toBeNull();
+      expect(emptyRes.topMonthly).toBe(0);
+      expect(emptyRes.sharePercent).toBe(0);
+      expect(emptyRes.headline).toMatch(/Add recurring expenses/i);
+
+      const zeroRes = calculateContextualInsight({
+        expenses: [
+          { id: 'x1', label: 'Zero item', amount: 0, frequency: 'monthly', assignedTo: 'shared', category: 'General' },
+          { id: 'x2', label: 'Negative item', amount: -200, frequency: 'monthly', assignedTo: 'shared', category: 'General' }
+        ],
+        netCashflowMonthly: 400,
+        savingsTargetMonthly: 1000,
+        stressRiseMonthly: 500
+      });
+      expect(zeroRes.canModel).toBe(false);
+      expect(zeroRes.clearsTargetAfterRise).toBe(false);
+      expect(zeroRes.shortfallMonthly).toBe(1100);
+    });
+
+    it('guards negative, NaN, and malformed inputs and ranks annualised expenses accurately', () => {
+      const guarded = calculateContextualInsight({
+        expenses: [
+          null as never,
+          { id: 'x1', label: '   ', amount: 12000, frequency: 'annual', assignedTo: 'shared', category: '' },
+          { id: 'x2', label: 'Gym', amount: Number.NaN, frequency: 'monthly', assignedTo: 'p1', category: 'Personal' },
+          { id: 'x3', label: 'Streaming', amount: 20, frequency: 'monthly', assignedTo: 'shared', category: 'Personal' }
+        ],
+        netCashflowMonthly: Number.NaN,
+        savingsTargetMonthly: -500,
+        stressRiseMonthly: Number.NaN
+      });
+
+      expect(guarded.canModel).toBe(true);
+      expect(guarded.topLabel).toBe('Top outgoing');
+      expect(guarded.topCategory).toBe('General');
+      expect(guarded.topMonthly).toBe(1000);
+      expect(guarded.stressRiseMonthly).toBe(500);
+      expect(guarded.clearsTargetAfterRise).toBe(false);
+      expect(guarded.shortfallMonthly).toBe(500);
+
+      const negStress = calculateContextualInsight({
+        expenses: [{ id: 'x1', label: 'Rent', amount: 2000, frequency: 'monthly', assignedTo: 'shared', category: 'Housing' }],
+        netCashflowMonthly: 1000,
+        savingsTargetMonthly: 500,
+        stressRiseMonthly: -300
+      });
+      expect(negStress.stressRiseMonthly).toBe(0);
+      expect(negStress.clearsTargetAfterRise).toBe(true);
+    });
+  });
+
+  describe('calculateCloseoutMetrics', () => {
+    it('computes on-target count, YTD saved scoped to currentYear, and isCurrentMonthClosed', () => {
+      const metrics = calculateCloseoutMetrics(
+        [
+          {
+            monthKey: '2025-12',
+            closedAt: '2025-12-31T00:00:00.000Z',
+            netCashflowMonthly: 2000,
+            savingsTargetMonthly: 1500,
+            savedAmount: 1500,
+            hitTarget: true
+          },
+          {
+            monthKey: '2026-01',
+            closedAt: '2026-01-31T00:00:00.000Z',
+            netCashflowMonthly: 1800,
+            savingsTargetMonthly: 1500,
+            savedAmount: 1500,
+            hitTarget: true
+          },
+          {
+            monthKey: '2026-02',
+            closedAt: '2026-02-28T00:00:00.000Z',
+            netCashflowMonthly: 1000,
+            savingsTargetMonthly: 1500,
+            savedAmount: 1000,
+            hitTarget: false
+          }
+        ],
+        2026,
+        '2026-02'
+      );
+
+      expect(metrics).toEqual({
+        monthsOnTarget: 2,
+        totalClosedMonths: 3,
+        ytdSaved: 2500,
+        isCurrentMonthClosed: true
+      });
+    });
+
+    it('deduplicates duplicate monthKey entries using the latest record without double counting', () => {
+      const metrics = calculateCloseoutMetrics(
+        [
+          {
+            monthKey: '2026-03',
+            closedAt: '2026-03-30T00:00:00.000Z',
+            netCashflowMonthly: 1000,
+            savingsTargetMonthly: 1500,
+            savedAmount: 1000,
+            hitTarget: false
+          },
+          {
+            monthKey: ' 2026-03 ',
+            closedAt: '2026-03-31T00:00:00.000Z',
+            netCashflowMonthly: 2100,
+            savingsTargetMonthly: 1500,
+            savedAmount: 1500,
+            hitTarget: true
+          }
+        ],
+        2026,
+        '2026-03'
+      );
+
+      expect(metrics).toEqual({
+        monthsOnTarget: 1,
+        totalClosedMonths: 1,
+        ytdSaved: 1500,
+        isCurrentMonthClosed: true
+      });
+    });
+
+    it('guards invalid currentYear, non-array closedMonths, invalid monthKeys, and negative/NaN savedAmount', () => {
+      const currentYear = new Date().getFullYear();
+      const metrics = calculateCloseoutMetrics(
+        [
+          null as never,
+          { monthKey: '2026-13', closedAt: '', netCashflowMonthly: 1000, savingsTargetMonthly: 1000, savedAmount: 1000, hitTarget: true },
+          { monthKey: 'invalid', closedAt: '', netCashflowMonthly: 1000, savingsTargetMonthly: 1000, savedAmount: 1000, hitTarget: true },
+          {
+            monthKey: `${currentYear}-01`,
+            closedAt: '',
+            netCashflowMonthly: 1000,
+            savingsTargetMonthly: 1500,
+            savedAmount: -400,
+            hitTarget: false
+          },
+          {
+            monthKey: `${currentYear}-02`,
+            closedAt: '',
+            netCashflowMonthly: 2000,
+            savingsTargetMonthly: 1500,
+            savedAmount: Number.NaN,
+            hitTarget: true
+          }
+        ],
+        Number.NaN,
+        `${currentYear}-03`
+      );
+
+      expect(metrics).toEqual({
+        monthsOnTarget: 1,
+        totalClosedMonths: 2,
+        ytdSaved: 0,
+        isCurrentMonthClosed: false
+      });
+
+      expect(calculateCloseoutMetrics(null as never, 2026)).toEqual({
+        monthsOnTarget: 0,
+        totalClosedMonths: 0,
+        ytdSaved: 0,
+        isCurrentMonthClosed: false
+      });
     });
   });
 });

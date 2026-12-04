@@ -11,7 +11,13 @@ import {
   type HouseholdAction
 } from './householdReducer.ts';
 import type { ScenarioSnapshotInput } from '../domain/scenarios.ts';
-import type { AppState, Expense, Partner, ScenarioConfig } from '../domain/types.ts';
+import type {
+  AppState,
+  ClosedMonthRecord,
+  Expense,
+  Partner,
+  ScenarioConfig
+} from '../domain/types.ts';
 
 export function loadInitialHouseholdState(): AppState {
   if (typeof window === 'undefined' || !window.localStorage) {
@@ -44,6 +50,7 @@ export interface HouseholdActions {
   addScenario: (name?: string, snapshot?: ScenarioSnapshotInput | null) => void;
   deleteScenario: (id: string) => void;
   selectScenario: (id: string) => void;
+  closeMonth: (record: ClosedMonthRecord) => void;
   importState: (newState: unknown) => void;
 }
 
@@ -115,6 +122,8 @@ export function useHouseholdStore(): HouseholdStoreResult {
         dispatch({ type: HOUSEHOLD_ACTIONS.DELETE_SCENARIO, payload: id }),
       selectScenario: (id) =>
         dispatch({ type: HOUSEHOLD_ACTIONS.SELECT_SCENARIO, payload: id }),
+      closeMonth: (record) =>
+        dispatch({ type: HOUSEHOLD_ACTIONS.CLOSE_MONTH, payload: record }),
       importState: (newState) =>
         dispatch({ type: HOUSEHOLD_ACTIONS.IMPORT_STATE, payload: newState })
     }),

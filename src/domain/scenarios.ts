@@ -116,8 +116,16 @@ export function updateActiveScenarioInState(
 
   const activeTarget = list.find((s) => s.id === state.activeScenarioId) || list[0];
   const activeId = activeTarget.id;
+  const sanitizedUpdate: Partial<ScenarioConfig> =
+    updatedScenario && typeof updatedScenario === 'object' ? { ...updatedScenario } : {};
+  if (sanitizedUpdate.savingsTargetMonthly !== undefined) {
+    sanitizedUpdate.savingsTargetMonthly = toNonNegativeNumber(
+      sanitizedUpdate.savingsTargetMonthly,
+      0
+    );
+  }
   const updatedList = list.map((s) =>
-    s.id === activeId ? { ...s, ...(updatedScenario || {}), id: s.id } : s
+    s.id === activeId ? { ...s, ...sanitizedUpdate, id: s.id } : s
   );
 
   return {

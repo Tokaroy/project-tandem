@@ -83,7 +83,8 @@ export const DEFAULT_APP_STATE: AppState = {
       ],
       savingsTargetMonthly: 1500
     }
-  ]
+  ],
+  closedMonths: []
 };
 
 export function createNewScenario(id?: string, name = 'Custom Scenario'): ScenarioConfig {

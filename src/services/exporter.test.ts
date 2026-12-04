@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { exportStateToJson, exportStateToCsv, parseStateFromJson } from './exporter.ts';
 import { calculateHousehold } from '../domain/calculator.ts';
 import { migrateAndNormalizeAppState } from '../state/schema.ts';

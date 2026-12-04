@@ -1,7 +1,8 @@
 # Project Tandem
 
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![ATO Tax Compliant](https://img.shields.io/badge/ATO_Tax_Rules-FY_2024--26_Stage_3-008080)](https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen)]()
@@ -23,7 +24,7 @@ Budgeting applications historically look backward at past line-item transactions
 
 ## 🧮 ATO Financial Logic & Formulae
 
-All tax rates, thresholds, and super guarantee rules are kept in an isolated, easily-editable configuration block (`src/config/atoTaxConfig.js`).
+All tax rates, thresholds, and super guarantee rules are kept in an isolated, easily-editable configuration block (`src/config/atoTaxConfig.ts`).
 
 ### Tax Brackets (Stage 3 Rates effective 1 July 2024 onwards)
 | Taxable Income Bracket | Marginal Rate | Base Tax |
@@ -60,23 +61,35 @@ project-tandem/
 ├── CHANGELOG.md                # Semantic versioning release log
 ├── LICENSE                     # MIT open-source license
 ├── src/
-│   ├── main.jsx                # React root renderer
-│   ├── App.jsx                 # Main application shell & state coordinator
-│   ├── index.css               # Vanilla CSS design system (Slate Dark theme)
+│   ├── main.tsx                # React 19 entry point + PWA SW registration
+│   ├── App.tsx                 # Main application shell & modal/tab coordinator
+│   ├── index.css               # Ordered stylesheet aggregator
 │   ├── config/
-│   │   └── atoTaxConfig.js     # Isolated ATO tax brackets & citations
-│   ├── logic/
-│   │   └── calculator.js       # Pure financial calculation engine (testable)
-│   ├── components/
-│   │   ├── Header.jsx          # Top navigation, ATO tax badge & scenario toggle
-│   │   ├── HeroDashboard.jsx   # Hero surplus/deficit banner & savings target
-│   │   ├── IncomeSection.jsx   # Dual partner salaries, super modes & extra incomes
-│   │   ├── ExpenseSection.jsx  # Editable expense list with frequency normalisation
-│   │   ├── ScenarioEngine.jsx  # What-if scenario controller & comparison table
-│   │   └── AssumptionsModal.js # Full ATO tax rule disclosure & disclaimers
-│   └── storage/
-│       ├── defaults.js         # Initial dual-income sample data state
-│       └── useLocalStorage.js  # Client-side state persistence hook
+│   │   ├── atoTaxConfig.ts     # Isolated ATO tax brackets & citations
+│   │   └── version.ts          # App version & build metadata
+│   ├── domain/
+│   │   ├── types.ts            # Canonical strict TypeScript domain types
+│   │   ├── calculator.ts       # Pure financial calculation engine (testable)
+│   │   ├── categories.ts       # Fixed vs. flexible expense classifier
+│   │   ├── insights.ts         # Runway, parity, contextual insight & close-out math
+│   │   └── scenarios.ts        # Snapshot cloning & canonical scenario resolver
+│   ├── features/
+│   │   ├── overview/           # HeroDashboard, FinancialCopilot
+│   │   ├── income/             # IncomeSection, PartnerTaxBarChart
+│   │   ├── expenses/           # ExpenseSection, CashflowDonutChart
+│   │   ├── scenarios/          # ScenarioEngine
+│   │   └── modals/             # Assumptions, Export, Feedback, Paywall
+│   ├── services/
+│   │   └── exporter.ts         # JSON/CSV backup export & validation import
+│   ├── state/
+│   │   ├── defaults.ts         # Initial dual-income sample data state
+│   │   ├── schema.ts           # Schema v2 validation & migrations
+│   │   ├── householdReducer.ts # Pure reducer & action constants
+│   │   ├── useHouseholdStore.ts# Client-side state persistence hook
+│   │   └── useTrialState.ts    # 14-day local trial state hook
+│   ├── styles/                 # Modular Nordic Obsidian CSS stylesheets
+│   ├── ui/                     # DesktopSidebar, NavTabs, Tooltip, ErrorBoundary
+│   └── utils/                  # Currency & percentage formatters
 ```
 
 ---
