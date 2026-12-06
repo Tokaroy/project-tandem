@@ -5,6 +5,18 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-06
+
+### Added
+- **Mortgage Rate Hike Stress-Tester (`src/domain/mortgage.ts`, `MortgageStressTester.tsx`, `ScenarioEngine.tsx`)**: Pure monthly P&I amortization calculator and interactive `+0.25%` to `+3.00%` interest rate rise stress-tester inside What-If Scenarios, showing base vs. stressed repayments, monthly shock, annual cost impact, household savings-target headroom, and 1-click scenario creation (`Apply +X% Hike as Scenario`).
+- **`v1.4.0` Automated Test Coverage**: Added 14 Vitest unit tests (`src/domain/mortgage.test.ts`) and 2 Playwright E2E tests (`e2e/v140-mortgage-stress.spec.js`), and parameterized `V131-02` version assertion via `APP_VERSION`.
+
+### Changed
+- **Android TWA `v1.4.0` Prep & CI Hardening (`twa-manifest.json`, `.github/workflows/ci-cd-pipeline.yml`, `public/manifest.json`, `index.html`)**: Bumped app version to `1.4.0` (`appVersionCode: 3`), aligned Nordic Obsidian (`#0e100f`) browser/TWA theme colors, provisioned `ANDROID_KEYSTORE_BASE64` in GitHub Secrets, and updated `build-android` CI checks and non-interactive Bubblewrap configuration.
+- **Docs (`docs/CI_CD_GUIDE.md`)**: Updated v1.4.0 release commands and documented `CLOUDFLARE_ACCOUNT_ID` and `ANDROID_KEYSTORE_PASSWORD` secrets.
+
+---
+
 ## [1.3.2] - 2026-12-04
 
 ### Added

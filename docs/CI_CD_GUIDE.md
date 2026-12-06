@@ -55,13 +55,13 @@ When you need to update native properties (e.g. app launcher icon, splash screen
 ### Method A: Via Git Release Tag (Automated)
 
 ```bash
-# 1. Update version in package.json & src/config/version.js (e.g. 1.2.0)
-# 2. Update versionCode in twa-manifest.json (e.g. 2)
-git commit -am "chore(release): bump version to v1.2.0"
+# 1. Update version in package.json & src/config/version.ts (e.g. 1.4.0)
+# 2. Update versionCode & appVersionName in twa-manifest.json (e.g. 3)
+git commit -am "chore(release): bump version to v1.4.0"
 
 # 3. Create and push tag
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ### Method B: Via GitHub Actions UI (Manual Trigger)
@@ -81,7 +81,9 @@ Configure these secrets in **[GitHub Secrets Settings](https://github.com/ibram-
 | Secret Name | Description | Source |
 | :--- | :--- | :--- |
 | `ANDROID_KEYSTORE_BASE64` | Base64 string of `android-release-key.keystore` (SHA1: `24:D6:68:B1...`) | Generated from project keystore |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token with Workers/Pages Edit permission | Cloudflare Dashboard $\rightarrow$ API Tokens |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore passphrase mapped to `BUBBLEWRAP_KEYSTORE_PASSWORD` | Keystore owner |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token with Account Cloudflare Pages Edit permission | Cloudflare Dashboard $\rightarrow$ API Tokens |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID paired with least-privilege Pages API token | Cloudflare Dashboard $\rightarrow$ Account Home |
 | `GOOGLE_PLAY_KEY_JSON` | Google Play Developer API Service Account JSON key | Google Play Console $\rightarrow$ API access |
 
 ---

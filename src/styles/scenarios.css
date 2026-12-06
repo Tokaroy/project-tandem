@@ -76,3 +76,242 @@
   gap: 8px;
 }
 
+
+/* ==========================================================================
+   Mortgage Rate Hike Stress-Tester (+0.25% to +3.00%)
+   ========================================================================== */
+
+.mortgage-stress-card {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mortgage-stress-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mortgage-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mortgage-stress-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.mortgage-stress-subtitle {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.mortgage-rate-pill {
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(201, 135, 63, 0.16);
+  border: 1px solid rgba(201, 135, 63, 0.35);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber-light);
+  white-space: nowrap;
+}
+
+.mortgage-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+}
+
+.mortgage-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mortgage-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.mortgage-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.mortgage-number-input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg-input);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.mortgage-number-input:focus {
+  border-color: var(--teal-bright);
+}
+
+.mortgage-number-input.has-prefix {
+  padding-left: 26px;
+}
+
+.mortgage-number-input.has-suffix {
+  padding-right: 60px;
+}
+
+.mortgage-input-prefix,
+.mortgage-input-suffix {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.mortgage-input-prefix {
+  left: 10px;
+}
+
+.mortgage-input-suffix {
+  right: 10px;
+}
+
+.mortgage-hike-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mortgage-hike-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mortgage-hike-chip {
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-card-subtle);
+  color: var(--text-slate);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mortgage-hike-chip:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-main);
+}
+
+.mortgage-hike-chip.active {
+  background: rgba(15, 110, 98, 0.3);
+  border-color: var(--teal-bright);
+  color: var(--mint);
+}
+
+.mortgage-hike-chip:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+.mortgage-hike-slider {
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.mortgage-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 10px;
+}
+
+.mortgage-metric-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mortgage-metric-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.mortgage-metric-value {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.mortgage-metric-shock {
+  color: var(--amber-light);
+}
+
+.mortgage-buffer-banner {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.mortgage-buffer-ok {
+  background: rgba(61, 191, 168, 0.1);
+  border: 1px solid rgba(127, 227, 207, 0.28);
+  color: var(--mint);
+}
+
+.mortgage-buffer-shortfall {
+  background: rgba(201, 135, 63, 0.12);
+  border: 1px solid rgba(201, 135, 63, 0.35);
+  color: var(--amber-light);
+}
+
+.mortgage-apply-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+
+.mortgage-apply-btn:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.mortgage-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

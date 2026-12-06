@@ -201,9 +201,10 @@ jobs:
         id: check_keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::ANDROID_KEYSTORE_BASE64 secret is not configured. Skipping Android AAB build."
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD secret is not configured. Skipping Android AAB build."
             echo "has_keystore=false" >> $GITHUB_OUTPUT
           else
             echo "has_keystore=true" >> $GITHUB_OUTPUT
@@ -239,14 +240,19 @@ jobs:
         if: steps.check_keystore.outputs.has_keystore == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 --decode > android-release-key.keystore
+        run: printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android-release-key.keystore
 
       - name: Build Android App Bundle (.aab)
         if: steps.check_keystore.outputs.has_keystore == 'true'
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: npm run build:twa
+        run: |
+          npx -y @bubblewrap/cli updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ ! -f app/build.gradle ]; then
+            npx -y @bubblewrap/cli update --skipVersionUpgrade --manifest=twa-manifest.json
+          fi
+          npm run build:twa
 
       - name: Upload Android Artifacts
         if: steps.check_keystore.outputs.has_keystore == 'true'

@@ -4,6 +4,53 @@
 
 ---
 
+## [2026-12-06] Tracks 3 & 4: v1.4.0 Mortgage Stress-Tester & Android TWA Prep
+
+- **Generated At**: `2026-12-06T10:11:13.241Z`
+- **Session Tokens**: 122,774,829 total (9,963,467 input / 852,392 output / 111,958,970 cached · **91.8% cache hit**)
+- **Estimated LLM Cost**: **$21.7803 USD** (~$33.7594 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~3106.4 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-high` | pro | 90 | 2,861,448 | 108,830 | 16,855,815 | $6.7721 |
+| `gemini-4-hydrogen-high` | inherit | 377 | 4,867,158 | 318,812 | 62,696,312 | $4.1381 |
+| `gemini-4-neon-medium` | pro | 4 | 299,523 | 2,000 | 873,906 | $0.5036 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 293 | 1,812,190 | 411,895 | 31,286,355 | $10.2950 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 20 | 123,148 | 10,855 | 246,582 | $0.0715 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 354 | $11.0037 |
+| Independent Code Reviewer (agent-2-reviewer) | pro | 35 | $1.4929 |
+| Independent QA Engineer (agent-3-tester) | pro | 31 | $1.1240 |
+| Independent Code Reviewer (agent-2-reviewer) | pro | 27 | $1.0023 |
+| Independent QA Engineer (agent-3-tester) | pro | 27 | $1.1208 |
+| Independent Code Reviewer (agent-2-reviewer) | pro | 30 | $1.1387 |
+| Independent QA Engineer (agent-3-tester) | pro | 27 | $0.9856 |
+| Independent FinOps Engineer (agent-4-finops) | flash | 4 | $0.0158 |
+| Phase B Code Reviewer (agent-2-reviewer) | pro | 40 | $1.2500 |
+| Phase B QA Engineer (agent-3-tester) | inherit | 20 | $0.0680 |
+| Phase B FinOps Engineer (agent-4-finops) | flash | 5 | $0.0155 |
+| Track 2 Code Reviewer (agent-2-reviewer) | pro | 25 | $0.8085 |
+| Track 2 QA Engineer (agent-3-tester) | inherit | 17 | $0.1079 |
+| Track 2 FinOps Engineer (agent-4-finops) | flash | 4 | $0.0148 |
+| Cloudflare and GitHub Setup (browser) | inherit | 48 | $0.0944 |
+| Track 1 CI Reviewer (agent-2-reviewer) | pro | 16 | $0.2625 |
+| Track 1 QA Engineer (agent-3-tester) | inherit | 11 | $0.0317 |
+| Track 1 FinOps Engineer (agent-4-finops) | flash | 5 | $0.0181 |
+| Tracks 3 and 4 Reviewer (agent-2-reviewer) | pro | 35 | $1.1097 |
+| Tracks 3 and 4 QA Engineer (agent-3-tester) | inherit | 21 | $0.1080 |
+| Tracks 3 and 4 FinOps Engineer (agent-4-finops) | flash | 2 | $0.0072 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($21.78 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-06] Track 1: Cloudflare Pages Live CI/CD Activation
 
 - **Generated At**: `2026-12-06T09:48:45.145Z`

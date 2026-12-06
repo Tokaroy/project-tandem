@@ -2,6 +2,16 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #031] - 2026-12-06 (Tracks 3 & 4: v1.4.0 Mortgage Rate Hike Stress-Tester & Android TWA Prep)
+- **Triggered By**: Concurrent Tracks 3 & 4 Release Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
+- **Changes Summary**:
+  - **Track 3 (`src/domain/mortgage.ts`, `src/domain/types.ts`, `MortgageStressTester.tsx`, `ScenarioEngine.tsx`, `scenarios.css`)**: Implemented pure Australian P&I mortgage amortization math, stress-test ladder calculation (`+0.25%` to `+3.00%`), interactive stress-test card UI with instant one-click scenario creation, and full responsive Nordic Obsidian styles.
+  - **Track 4 (`package.json`, `package-lock.json`, `version.ts`, `twa-manifest.json`, `index.html`, `manifest.json`, `ci-cd-pipeline.yml`, `CI_CD_GUIDE.md`)**: Bumped release version to `1.4.0` (`appVersionCode: 3`), aligned `#0e100f` Nordic Obsidian theme colors across TWA & PWA manifests, uploaded `ANDROID_KEYSTORE_BASE64` to GitHub Secrets, and hardened `build-android` CI job with automated Bubblewrap JDK/SDK config and clean keystore decode.
+  - Appended `v1.4.0` FinOps telemetry record to `docs/FINOPS_LEDGER.md` (`+$2.0005 USD` incremental delta, `0` external runtime APIs).
+- **Agent 2 Review & Hygiene (`pro` tier)**: `APPROVED` (`typecheck` 0 errors, `oxlint` 0 errors across 70 files, `verify-governance.js --stage pre-commit` exit 0, `npm audit` 0 vulnerabilities; fixed 40% stressed rate cap, IEEE-754 precision/overflow guards, empty/null clamp guards, input suffixes, and Bubblewrap `updateConfig` CI step).
+- **Agent 3 QA & Tests (`inherit` tier)**: `QA APPROVED` — updated `e2e/v131-ux-hardening.spec.js` (`APP_VERSION`), added 14 unit tests in `src/domain/mortgage.test.ts`, and added `e2e/v140-mortgage-stress.spec.js`; `vitest run` **15 files / 148 passed**; `playwright test` **43 / 43 passed**; `npm run check:governance` **passed**.
+- **Agent 4 FinOps (`flash` tier)**: `FINOPS APPROVED` — `0` external runtime APIs in `src/` (`$0.00/mo`), Cloudflare Pages free tier (>95% headroom).
+
 ## [Build Run #030] - 2026-12-06 (Track 1: Cloudflare Pages Live CI/CD Activation)
 - **Triggered By**: Track 1 Infrastructure & Live Deployment Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
 - **Changes Summary**:

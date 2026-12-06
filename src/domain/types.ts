@@ -285,6 +285,38 @@ export interface CloseoutMetrics {
   isCurrentMonthClosed: boolean;
 }
 
+export interface MortgageStressInput {
+  loanBalance: number;
+  currentRatePercent: number;
+  rateHikePercent: number;
+  remainingYears: number;
+  baselineNetCashflowMonthly: number;
+  savingsTargetMonthly: number;
+}
+
+export interface MortgageStressResult {
+  loanBalance: number;
+  currentRatePercent: number;
+  rateHikePercent: number;
+  stressedRatePercent: number;
+  remainingYears: number;
+  baseMonthlyRepayment: number;
+  stressedMonthlyRepayment: number;
+  monthlyIncrease: number;
+  annualIncrease: number;
+  stressedNetCashflowMonthly: number;
+  clearsSavingsTarget: boolean;
+  shortfallMonthly: number;
+}
+
+export interface MortgageStressLadderPoint {
+  rateHikePercent: number;
+  stressedRatePercent: number;
+  monthlyIncrease: number;
+  stressedNetCashflowMonthly: number;
+  clearsSavingsTarget: boolean;
+}
+
 export interface HouseholdInsights {
   expenseSummary: ExpenseTypeSummary;
   p1Bracket: MarginalBracketInfo;

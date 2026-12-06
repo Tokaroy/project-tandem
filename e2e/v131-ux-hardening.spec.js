@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { APP_VERSION } from '../src/config/version.ts';
 
 test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-01: Mobile 4-tab navigation reaches Income and Tools menu opens all utility modals', async ({ page }) => {
@@ -47,8 +48,8 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
-    // DesktopSidebar reflects v1.3.1 and exposes ATO + Feedback triggers
-    await expect(page.locator('.sidebar-meta-btn:has-text("v1.3.1 · Export & backup")')).toBeVisible();
+    // DesktopSidebar reflects canonical APP_VERSION and exposes ATO + Feedback triggers
+    await expect(page.locator(`.sidebar-meta-btn:has-text("v${APP_VERSION} · Export & backup")`)).toBeVisible();
     await page.locator('.sidebar-meta-btn:has-text("ATO Rates & Math")').click();
     await expect(page.locator('.modal-title:has-text("ATO Tax Rates & Financial Assumptions")')).toBeVisible();
     await page.locator('.modal-footer button:has-text("Got it, Back to App")').click();

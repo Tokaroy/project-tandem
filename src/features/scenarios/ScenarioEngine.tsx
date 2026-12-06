@@ -9,6 +9,10 @@ import type {
   ScenarioConfig,
   ScenarioDeltas
 } from '../../domain/types.ts';
+import {
+  MortgageStressTester,
+  type ApplyMortgageStressPayload
+} from './MortgageStressTester.tsx';
 
 export interface ScenarioEngineData {
   baseline: HouseholdSnapshot;
@@ -176,6 +180,29 @@ export function ScenarioEngine({
       setJustSaved(false);
       saveTimerRef.current = null;
     }, 2000);
+  };
+
+  const handleApplyMortgageStress = (payload: ApplyMortgageStressPayload) => {
+    const monthlyShock = Math.max(0, Math.round(payload.monthlyIncrease));
+    onAddScenario(payload.name, {
+      presetKey: 'mortgage_rate_hike',
+      incomeOverrides: {
+        p1: { salary: null, salaryPercent: 100 },
+        p2: { salary: null, salaryPercent: 100 }
+      },
+      expensesOverride: [
+        ...(baselineExpenses || []),
+        {
+          id: `mortgage_hike_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label: `Mortgage Rate Hike (+${payload.rateHikePercent.toFixed(2)}%)`,
+          amount: monthlyShock,
+          frequency: 'monthly',
+          assignedTo: 'shared',
+          category: 'Housing'
+        }
+      ],
+      savingsTargetMonthly: savingsTarget
+    });
   };
 
   return (
@@ -408,6 +435,12 @@ export function ScenarioEngine({
           </div>
         </form>
       )}
+
+      <MortgageStressTester
+        baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
+        savingsTargetMonthly={savingsTarget}
+        onApplyScenario={handleApplyMortgageStress}
+      />
     </section>
   );
 }
