@@ -2,6 +2,15 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #035] - 2026-12-06 (Track 4 Fix 3: TWA Manifest Host & Signed AAB Build)
+- **Triggered By**: Bubblewrap manifest `host` validation failure (`Invalid TWA Manifest: host cannot be empty`)
+- **Changes Summary**:
+  - Added `"host": "project-tandem.pages.dev"` to `twa-manifest.json` and pre-validated Gradle project generation locally with `@bubblewrap/cli update --skipVersionUpgrade`.
+  - Appended Track 4 Fix 3 telemetry record to `docs/FINOPS_LEDGER.md` (`+$0.4089 USD` incremental delta, `0` external runtime APIs).
+- **Agent 2 Review & Hygiene (`inherit` tier)**: `APPROVED` (`oxlint` 0 errors across 72 files, `tsc --noEmit` exit 0, `verify-governance.js --stage pre-commit` exit 0, valid JSON & clean git tree).
+- **Agent 3 QA & Tests (`inherit` tier)**: `QA APPROVED` — `vitest run` **15 files / 148 passed**; `playwright test` **43 / 43 passed**; `npm run check:governance` **passed**.
+- **Agent 4 FinOps (`flash` tier)**: `0` external runtime APIs in `src/` (`$0.00/mo`), Cloudflare Pages free tier.
+
 ## [Build Run #034] - 2026-12-06 (Track 4 Fix 2: Non-Interactive Bubblewrap CI Config & Signed AAB)
 - **Triggered By**: Bubblewrap interactive JDK prompt in GitHub Actions (`build-android`)
 - **Changes Summary**:

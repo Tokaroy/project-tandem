@@ -1,5 +1,6 @@
 {
   "packageId": "app.pages.project_tandem.twa",
+  "host": "project-tandem.pages.dev",
   "name": "Project Tandem — Household Financial Clarity",
   "launcherName": "Tandem",
   "display": "standalone",
