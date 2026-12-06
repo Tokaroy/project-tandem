@@ -2,6 +2,16 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #036] - 2026-12-06 (Track 4 Fix 4: Android SDK Tools Symlink & Signed AAB Verification)
+- **Branch/Trigger:** `main` (Autonomous Track 4 Fix 4)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Key Findings & Actions:**
+  - Symlinked `$SDK_ROOT/tools` -> `$SDK_ROOT/cmdline-tools/latest` inside `.github/workflows/ci-cd-pipeline.yml` (`build-android` job) so `@bubblewrap/cli build` resolves the legacy `$SDK_ROOT/tools` directory on `ubuntu-latest`.
+  - Agent 2 (`inherit`) audited the YAML/shell diff and verified `oxlint` (0 warnings, 0 errors) and pre-commit governance (`APPROVED`).
+  - Agent 3 (`inherit`) verified 15 Vitest files (148 tests), 43 Playwright E2E specs, and `npm run check:governance` (`QA APPROVED`).
+  - Agent 4 (`flash`) verified `0 external runtime call(s) in src/` and appended telemetry to `docs/FINOPS_LEDGER.md` (`FINOPS APPROVED`).
+
 ## [Build Run #035] - 2026-12-06 (Track 4 Fix 3: TWA Manifest Host & Signed AAB Build)
 - **Triggered By**: Bubblewrap manifest `host` validation failure (`Invalid TWA Manifest: host cannot be empty`)
 - **Changes Summary**:

@@ -251,6 +251,9 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ ! -e "$SDK_ROOT/tools" ] && [ -d "$SDK_ROOT/cmdline-tools/latest" ]; then
+            ln -sfn "$SDK_ROOT/cmdline-tools/latest" "$SDK_ROOT/tools" 2>/dev/null || sudo ln -sfn "$SDK_ROOT/cmdline-tools/latest" "$SDK_ROOT/tools"
+          fi
           mkdir -p "$HOME/.bubblewrap"
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$SDK_ROOT" > "$HOME/.bubblewrap/config.json"
           if [ ! -f app/build.gradle ]; then
