@@ -42,7 +42,7 @@ flowchart LR
 | Secret | Used By | Purpose |
 | :--- | :--- | :--- |
 | `CLOUDFLARE_API_TOKEN` | `deploy-cloudflare-preview`, `deploy-cloudflare` | Pages deployment (Pages Edit scope) |
-| `CLOUDFLARE_ACCOUNT_ID` | Optional if token is account-scoped | Account identifier for Wrangler |
+| `CLOUDFLARE_ACCOUNT_ID` | `deploy-cloudflare-preview`, `deploy-cloudflare` | Required for least-privilege scoped API tokens (Wrangler Pages deploy) |
 | `ANDROID_KEYSTORE_BASE64` | `build-android` | Base64-encoded upload keystore |
 | `ANDROID_KEYSTORE_PASSWORD` | `build-android` | Keystore password mapped to `BUBBLEWRAP_KEYSTORE_PASSWORD` |
 | `ANDROID_KEY_PASSWORD` | `build-android` | Optional key alias password mapped to `BUBBLEWRAP_KEY_PASSWORD` |

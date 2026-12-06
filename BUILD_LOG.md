@@ -2,6 +2,17 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #030] - 2026-12-06 (Track 1: Cloudflare Pages Live CI/CD Activation)
+- **Triggered By**: Track 1 Infrastructure & Live Deployment Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
+- **Changes Summary**:
+  - Provisioned scoped `project-tandem-pages-deploy` Cloudflare API token (`Account -> Cloudflare Pages -> Edit`) and registered `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in GitHub Actions repository secrets.
+  - Wired `accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}` into both `deploy-cloudflare-preview` and `deploy-cloudflare` jobs in `.github/workflows/ci-cd-pipeline.yml`.
+  - Updated `INFRASTRUCTURE.md` secret documentation to reflect least-privilege Account API Token requirements.
+  - Appended Track 1 telemetry entry to `docs/FINOPS_LEDGER.md` (`+$2.29 USD` incremental delta, `0` external runtime APIs).
+- **Agent 2 Review & Hygiene (`pro` tier)**: `APPROVED` (`oxlint` 0 errors across 68 files, `tsc --noEmit` exit 0, `verify-governance.js --stage pre-commit` exit 0, valid YAML & `.editorconfig`, 0 hardcoded secrets).
+- **Agent 3 QA & Tests (`inherit` tier)**: `QA APPROVED` — `vitest run` **14 files / 134 passed**; `playwright test` **41 / 41 passed**; `npm run check:governance` **passed**.
+- **Agent 4 FinOps (`flash` tier)**: `FINOPS APPROVED` — `0` external runtime APIs in `src/` (`$0.00/mo`), Cloudflare Pages free tier (>95% headroom).
+
 ## [Build Run #029] - 2026-12-04 (Track 2: Live Overview Intelligence, Savings Control & Persistent Month Close-Outs)
 - **Triggered By**: Track 2 Product & Quality Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
 - **Changes Summary**:
