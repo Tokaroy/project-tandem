@@ -2,6 +2,15 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #032] - 2026-12-06 (Track 4: Android Keystore Rotation & Signed AAB CI Activation)
+- **Triggered By**: Track 4 Android Release Signing & TWA Verification Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
+- **Changes Summary**:
+  - Rotated local `android-release-key.keystore` (`my-key-alias`, 2048-bit RSA, PKCS12), uploaded `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` securely to GitHub Repository Secrets, and updated `sha256_cert_fingerprints` in `public/.well-known/assetlinks.json` (`AC:78:66:08:...`).
+  - Appended Track 4 Keystore Rotation telemetry record to `docs/FINOPS_LEDGER.md` (`+$1.4822 USD` incremental delta, `0` external runtime APIs).
+- **Agent 2 Review & Hygiene (`pro` tier)**: `APPROVED` (`oxlint` 0 errors across 72 files, `tsc --noEmit` exit 0, `verify-governance.js --stage pre-commit` exit 0, valid `assetlinks.json` parity in `dist/`, 0 tracked keystores or leaked passwords).
+- **Agent 3 QA & Tests (`inherit` tier)**: `QA APPROVED` — `vitest run` **15 files / 148 passed**; `playwright test` **43 / 43 passed**; `npm run check:governance` **passed**.
+- **Agent 4 FinOps (`flash` tier)**: `FINOPS APPROVED` — `0` external runtime APIs in `src/` (`$0.00/mo`), Cloudflare Pages free tier.
+
 ## [Build Run #031] - 2026-12-06 (Tracks 3 & 4: v1.4.0 Mortgage Rate Hike Stress-Tester & Android TWA Prep)
 - **Triggered By**: Concurrent Tracks 3 & 4 Release Milestone (Orchestrated by Agent 1 + Verified by Agents 2, 3 & 4)
 - **Changes Summary**:
