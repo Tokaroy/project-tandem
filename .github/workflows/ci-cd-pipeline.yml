@@ -228,9 +228,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK Tools
+      - name: Accept Android SDK Licenses
         if: steps.check_keystore.outputs.has_keystore == 'true'
-        uses: android-actions/setup-android@v3
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Install Dependencies
         if: steps.check_keystore.outputs.has_keystore == 'true'
