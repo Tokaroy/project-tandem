@@ -250,11 +250,13 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          npx -y @bubblewrap/cli updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          mkdir -p "$HOME/.bubblewrap"
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$SDK_ROOT" > "$HOME/.bubblewrap/config.json"
           if [ ! -f app/build.gradle ]; then
             npx -y @bubblewrap/cli update --skipVersionUpgrade --manifest=twa-manifest.json
           fi
-          npm run build:twa
+          npx -y @bubblewrap/cli build --skipPwaValidation
 
       - name: Upload Android Artifacts
         if: steps.check_keystore.outputs.has_keystore == 'true'
