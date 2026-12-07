@@ -5,6 +5,20 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-07
+
+### Added & Changed
+- **Tactile Month Cockpit (`src/features/overview/HeroDashboard.tsx`, `src/styles/layout.css`, `src/styles/overview.css`)**:
+  - Upgraded desktop (`>= 960px`, `max-width: 1120px`) to a **2-column Bento cockpit** placing the Hero Ring, Savings Slider, Cashflow Breakdown, and Close Month on the left alongside Couple Momentum and Household Intelligence on the right — eliminating long vertical scrolling.
+  - Added an interactive **Monthly Savings Goal Slider** (`aria-valuetext`) and quick-set chips (`$500`, `$1k`, `$1.5k`, `Max`) inside the Hero Cockpit card that animate the progress ring, proportion bar, and `"Savings goal funded"` badge live.
+  - Added a mobile (`< 960px`) 3-pill view switcher (**`Cashflow`** | **`Insights`** | **`Wins`**) so each mobile panel fits cleanly in ~1 screen with zero document-scroll fatigue.
+- **Focused Tool Switchers on What-If & Income (`src/features/scenarios/ScenarioEngine.tsx`, `src/features/income/IncomeSection.tsx`, `src/App.tsx`)**:
+  - Replaced the 2,500px vertical stack on What-If with a 3-tool segmented switcher (**`Life & Income`** | **`Rate Hike`** | **`Property Planner`**) that auto-returns to `Life & Income` when applying a rate hike or property plan so couples immediately see their live comparison delta.
+  - Added a 2-view switcher on Income (**`Salaries & Tax`** | **`Super Optimizer`**) and wired Couple Momentum's `Open Super Optimizer` CTA to jump directly into the Super Optimizer view.
+- **`v1.9.0` Automated Test Coverage (`e2e/v190-cockpit.spec.js`, updated `v140`/`v160`/`v180`/`v181` E2E suites)**: Verified desktop 2-column Bento geometry, live slider/chip sync, focused tool switchers, mobile `< 1250px` compact scroll height, and zero horizontal overflow across 61 Playwright E2E tests and 223 Vitest unit tests.
+
+---
+
 ## [1.8.1] - 2026-12-07
 
 ### Added

@@ -99,6 +99,9 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
 
     // 5. Save a What-If scenario -> verifies "Scenario locked in" toast & "Future-Proofed" unlocked
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
+    await page
+      .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Property Planner")')
+      .click();
     const applyPropertyBtn = page.locator('.property-planner-card .property-apply-btn');
     await expect(applyPropertyBtn).toBeVisible();
     await applyPropertyBtn.click();
@@ -140,7 +143,8 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    // Verify Couple Momentum card on mobile with zero overflow
+    // Switch to Wins panel on mobile and verify Couple Momentum card with zero overflow
+    await page.locator('.overview-mobile-switcher button[role="tab"]:has-text("Wins")').click();
     const momentumCard = page.locator('.momentum-card[aria-label="Couple progress milestones"]');
     await expect(momentumCard).toBeVisible();
     await momentumCard.scrollIntoViewIfNeeded();
@@ -155,7 +159,8 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     );
     expect(overviewOverflow).toBe(false);
 
-    // Close out the month on mobile -> verify 3-stat modal + CelebrationToast fit cleanly
+    // Switch back to Cashflow panel and close out the month on mobile -> verify 3-stat modal + CelebrationToast fit cleanly
+    await page.locator('.overview-mobile-switcher button[role="tab"]:has-text("Cashflow")').click();
     await page.locator('.btn-close-month').click();
 
     const monthClosedDialog = page.locator('[role="dialog"][aria-labelledby="month-closed-title"]');

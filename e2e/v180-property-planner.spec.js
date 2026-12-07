@@ -186,9 +186,12 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
     expect(Number.isFinite(baselineLeftover)).toBe(true);
     expect(baselineExpenses).toBeGreaterThan(0);
 
-    // Navigate to What-if tab and verify .property-planner-card renders
+    // Navigate to What-if tab, open Property Planner tool, and verify .property-planner-card renders
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
     const whatIfSection = page.locator('section[aria-label="What-If Scenario Stress Test"]');
+    await whatIfSection
+      .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Property Planner")')
+      .click();
     const planner = whatIfSection.locator('.property-planner-card');
     await expect(planner).toBeVisible();
     await expect(planner.locator('.property-planner-title')).toHaveText(
@@ -403,7 +406,27 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
         );
         expect(hasOverflow, `${vp.label} (${vp.width}px) overflow on tab ${tabLabel}`).toBe(false);
 
+        if (tabLabel === 'Month') {
+          await page
+            .locator('.overview-mobile-switcher button[role="tab"]:has-text("Insights")')
+            .click();
+        }
+        if (tabLabel === 'Income') {
+          await page
+            .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+            .click();
+        }
+
         for (const barCheck of mobileBarChecks[tabLabel]) {
+          if (barCheck.containerSelector.includes('mortgage-hike-chips')) {
+            await page
+              .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Rate Hike")')
+              .click();
+          } else if (barCheck.containerSelector.includes('What-If Scenario Stress Test')) {
+            await page
+              .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Life & Income")')
+              .click();
+          }
           await assertMobileBarZeroClipping(page, { vp, tabLabel, ...barCheck });
         }
 
@@ -461,6 +484,9 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
 
         if (tabLabel === 'What-if') {
           await page
+            .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Rate Hike")')
+            .click();
+          await page
             .locator('.mortgage-hike-chips[aria-label="Rate hike presets"] .mortgage-hike-chip')
             .last()
             .click();
@@ -480,6 +506,9 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
       }
 
       const whatIfSection = page.locator('section[aria-label="What-If Scenario Stress Test"]');
+      await whatIfSection
+        .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Property Planner")')
+        .click();
       const planner = whatIfSection.locator('.property-planner-card');
       await expect(planner).toBeVisible();
 
@@ -511,7 +540,10 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
       expect(baselineLeftover - investorLeftover).toBe(3941);
       await expect(whatIfSection).toContainText('−$3,941 vs your normal month');
 
-      // Test $0 purchase price disables Apply button cleanly without NaN/Infinity
+      // Re-open Property Planner tab and test $0 purchase price disables Apply button cleanly without NaN/Infinity
+      await whatIfSection
+        .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Property Planner")')
+        .click();
       const priceInput = planner.locator('input[aria-label="Property purchase price"]');
       await priceInput.fill('0');
       await expect(metricBoxes.nth(0)).toContainText('$0');

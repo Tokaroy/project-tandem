@@ -9,7 +9,7 @@ import { DesktopSidebar } from './ui/DesktopSidebar.tsx';
 import { NavTabs } from './ui/NavTabs.tsx';
 import { CelebrationToast, type CelebrationToastData } from './ui/CelebrationToast.tsx';
 import { HeroDashboard } from './features/overview/HeroDashboard.tsx';
-import { IncomeSection } from './features/income/IncomeSection.tsx';
+import { IncomeSection, type IncomeSubView } from './features/income/IncomeSection.tsx';
 import { ExpenseSection } from './features/expenses/ExpenseSection.tsx';
 import { ScenarioEngine } from './features/scenarios/ScenarioEngine.tsx';
 import { AssumptionsModal } from './features/modals/AssumptionsModal.tsx';
@@ -20,6 +20,7 @@ import { AboutModal } from './features/modals/AboutModal.tsx';
 export default function App() {
   const { state: appState, actions } = useHouseholdStore();
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
+  const [incomeSubView, setIncomeSubView] = useState<IncomeSubView>('salaries');
   const [isAssumptionsModalOpen, setIsAssumptionsModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
@@ -84,6 +85,13 @@ export default function App() {
     },
     [actions, appState.partners, showCelebration]
   );
+
+  const handleNavigateTab = useCallback((tab: ActiveTab, subView?: string) => {
+    if (tab === 'income') {
+      setIncomeSubView(subView === 'super' ? 'super' : 'salaries');
+    }
+    setActiveTab(tab);
+  }, []);
 
   const handleCloseMonth = useCallback(
     (record: ClosedMonthRecord) => {
@@ -186,7 +194,7 @@ export default function App() {
             closedMonths={appState.closedMonths}
             onCloseMonth={handleCloseMonth}
             onModelStressTest={handleModelStressTest}
-            onNavigateTab={setActiveTab}
+            onNavigateTab={handleNavigateTab}
             onOpenExport={() => setIsExportModalOpen(true)}
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
             onOpenFeedback={() => setIsFeedbackModalOpen(true)}
@@ -209,6 +217,8 @@ export default function App() {
             partners={appState.partners}
             onUpdatePartner={handleUpdatePartners}
             calculatedData={calculatedData}
+            activeSubView={incomeSubView}
+            onSubViewChange={setIncomeSubView}
           />
         )}
 

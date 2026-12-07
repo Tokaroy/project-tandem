@@ -24,10 +24,13 @@ test.describe('Project Tandem v1.4.0 Mortgage Rate Hike Stress-Tester Suite', ()
     expect(Number.isFinite(baselineLeftover)).toBe(true);
     expect(baselineLeftover).toBeGreaterThan(0);
 
-    // Navigate to What-If Scenarios
+    // Navigate to What-If Scenarios and open the Rate Hike tool tab
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
     const whatIfSection = page.locator('section[aria-label="What-If Scenario Stress Test"]');
     await expect(whatIfSection).toBeVisible();
+    await whatIfSection
+      .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Rate Hike")')
+      .click();
 
     // Verify .mortgage-stress-card renders cleanly with default +1.00% selection
     const stressCard = whatIfSection.locator('.mortgage-stress-card');
@@ -90,6 +93,9 @@ test.describe('Project Tandem v1.4.0 Mortgage Rate Hike Stress-Tester Suite', ()
     await page.goto('/');
 
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("What-if")').click();
+    await page
+      .locator('[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Rate Hike")')
+      .click();
     const stressCard = page.locator('.mortgage-stress-card');
     await expect(stressCard).toBeVisible();
 

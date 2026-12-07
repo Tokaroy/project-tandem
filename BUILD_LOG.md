@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #045] - 2026-12-07 (v1.9.0 Tactile Cockpit Redesign OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Redesigned `HeroDashboard.tsx`, `layout.css`, and `overview.css` into a 2-column desktop Bento cockpit (`max-width: 1120px`) with an interactive Savings Goal slider + quick chips (`$500`, `$1k`, `$1.5k`, `Max`) and a mobile 3-pill view switcher (`Cashflow` | `Insights` | `Wins`).
+  - Added focused segmented switchers to `ScenarioEngine.tsx` (`Life & Income` | `Rate Hike` | `Property Planner`) and `IncomeSection.tsx` (`Salaries & Tax` | `Super Optimizer`) with direct Momentum deep-link support in `App.tsx`.
+  - Added `e2e/v190-cockpit.spec.js` and aligned `v140`/`v160`/`v180`/`v181` E2E specs with the focused switchers.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit`)**: `APPROVED` — added `aria-pressed`, `aria-valuetext`, fluid Bento hero numeral `clamp()`, and shared `IncomeSubView` type; `oxlint` 0 warnings/errors.
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — 19 Vitest files / 223 unit tests passed, 61/61 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (`v1.9.0` subagents `$0.4927 USD`).
+
 ## [Build Run #044] - 2026-12-07 (v1.8.1 Engagement & Progress Celebrations OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

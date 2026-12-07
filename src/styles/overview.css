@@ -1227,4 +1227,192 @@
   }
 }
 
+/* ==========================================================================
+   v1.9.0 Tactile Cockpit — Bento Grid, Savings Slider & Tool Switchers
+   ========================================================================== */
 
+.overview-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.overview-bento-primary,
+.overview-bento-secondary,
+.overview-panel-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.hero-cockpit-card {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero-tactile-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.hero-tactile-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-tactile-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-slate);
+}
+
+.hero-goal-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.hero-goal-chip {
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-input);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hero-goal-chip:hover {
+  border-color: rgba(22, 91, 70, 0.35);
+  color: var(--text-main);
+}
+
+.hero-goal-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.hero-goal-chip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hero-goal-slider {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-track);
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.hero-goal-slider:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+/* Shared Tactile Segmented Switcher (Mobile Overview + What-If + Income) */
+.overview-mobile-switcher,
+.cockpit-tool-switcher {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-color);
+}
+
+.cockpit-switch-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.cockpit-switch-btn:hover {
+  color: var(--text-main);
+}
+
+.cockpit-switch-btn.active {
+  background: var(--bg-card);
+  color: var(--primary);
+  border-color: rgba(20, 25, 22, 0.08);
+  box-shadow: var(--shadow-card);
+}
+
+.cockpit-switch-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 959px) {
+  .overview-mobile-hidden {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .overview-bento-grid {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: 22px;
+  }
+
+  .hero-cockpit-card .hero-main-banner {
+    gap: 18px;
+  }
+
+  .overview-bento-primary .hero-hero-number {
+    font-size: clamp(36px, 3.4vw, 48px);
+  }
+
+  .overview-mobile-switcher {
+    display: none;
+  }
+
+  .overview-bento-secondary .financial-copilot-card {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .hero-cockpit-card {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .cockpit-switch-btn {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}

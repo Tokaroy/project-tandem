@@ -39,6 +39,8 @@ export interface ScenarioEngineProps {
   baselineExpenses: Expense[];
 }
 
+type ScenarioToolTab = 'life' | 'mortgage' | 'property';
+
 export function ScenarioEngine({
   scenarioMode,
   onToggleScenario,
@@ -50,6 +52,7 @@ export function ScenarioEngine({
   partners,
   baselineExpenses
 }: ScenarioEngineProps) {
+  const [activeTool, setActiveTool] = useState<ScenarioToolTab>('life');
   const [targetPartner, setTargetPartner] = useState<'p1' | 'p2'>('p2');
   const [isNamingSave, setIsNamingSave] = useState(false);
   const [saveNameInput, setSaveNameInput] = useState('');
@@ -224,6 +227,7 @@ export function ScenarioEngine({
       ],
       savingsTargetMonthly: savingsTarget
     });
+    setActiveTool('life');
   };
 
   const handleApplyPropertyPlan = (payload: ApplyPropertyPlanPayload) => {
@@ -241,17 +245,55 @@ export function ScenarioEngine({
       ),
       savingsTargetMonthly: savingsTarget
     });
+    setActiveTool('life');
   };
 
   return (
     <section className="section-panel" aria-label="What-If Scenario Stress Test">
       <div className="expenses-title-row">
-        <h2 className="expenses-main-title">What if {activePartnerName} earned less?</h2>
+        <h2 className="expenses-main-title">
+          {activeTool === 'mortgage'
+            ? 'Mortgage Rate Hike Shock'
+            : activeTool === 'property'
+              ? 'Property Stamp Duty Planner'
+              : `What if ${activePartnerName} earned less?`}
+        </h2>
         <div className="expenses-sub-row">
           <span className="expenses-count-tag">
-            Nothing here affects your real data. Drag to stress-test.
+            Nothing here affects your real data. Pick a playground below.
           </span>
         </div>
+      </div>
+
+      {/* Focused 3-Tool Playground Switcher */}
+      <div className="cockpit-tool-switcher" role="tablist" aria-label="What-If scenario tools">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTool === 'life'}
+          className={`cockpit-switch-btn${activeTool === 'life' ? ' active' : ''}`}
+          onClick={() => setActiveTool('life')}
+        >
+          Life &amp; Income
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTool === 'mortgage'}
+          className={`cockpit-switch-btn${activeTool === 'mortgage' ? ' active' : ''}`}
+          onClick={() => setActiveTool('mortgage')}
+        >
+          Rate Hike
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTool === 'property'}
+          className={`cockpit-switch-btn${activeTool === 'property' ? ' active' : ''}`}
+          onClick={() => setActiveTool('property')}
+        >
+          Property Planner
+        </button>
       </div>
 
       {/* Saved Scenarios Switcher Strip */}
@@ -265,7 +307,10 @@ export function ScenarioEngine({
                   type="button"
                   className="saved-scenario-select"
                   aria-pressed={isActive}
-                  onClick={() => onSelectScenario?.(scen.id)}
+                  onClick={() => {
+                    onSelectScenario?.(scen.id);
+                    setActiveTool('life');
+                  }}
                 >
                   {scen.name}
                 </button>
@@ -288,7 +333,9 @@ export function ScenarioEngine({
         </div>
       )}
 
-      {/* Partner Selector Toggle */}
+      {activeTool === 'life' && (
+        <>
+          {/* Partner Selector Toggle */}
       <div className="scenario-partner-toggle" role="group" aria-label="Partner to stress-test">
         <button
           type="button"
@@ -477,53 +524,59 @@ export function ScenarioEngine({
         </button>
       </div>
 
-      {isNamingSave && (
-        <form onSubmit={handleConfirmSave} className="scenario-save-form">
-          <input
-            type="text"
-            className="input-field scenario-save-input"
-            aria-label="Scenario name"
-            value={saveNameInput}
-            onChange={(e) => setSaveNameInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                setIsNamingSave(false);
-              }
-            }}
-            placeholder="Name this scenario..."
-            autoFocus
-          />
-          <div className="scenario-save-actions">
-            <button
-              type="submit"
-              className="btn btn-primary btn-sm"
-              disabled={!saveNameInput.trim()}
-            >
-              Confirm
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setIsNamingSave(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
+          {isNamingSave && (
+            <form onSubmit={handleConfirmSave} className="scenario-save-form">
+              <input
+                type="text"
+                className="input-field scenario-save-input"
+                aria-label="Scenario name"
+                value={saveNameInput}
+                onChange={(e) => setSaveNameInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setIsNamingSave(false);
+                  }
+                }}
+                placeholder="Name this scenario..."
+                autoFocus
+              />
+              <div className="scenario-save-actions">
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-sm"
+                  disabled={!saveNameInput.trim()}
+                >
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setIsNamingSave(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+        </>
       )}
 
-      <MortgageStressTester
-        baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
-        savingsTargetMonthly={savingsTarget}
-        onApplyScenario={handleApplyMortgageStress}
-      />
+      {activeTool === 'mortgage' && (
+        <MortgageStressTester
+          baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
+          savingsTargetMonthly={savingsTarget}
+          onApplyScenario={handleApplyMortgageStress}
+        />
+      )}
 
-      <PropertyPlanner
-        baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
-        savingsTargetMonthly={savingsTarget}
-        baselineExpenses={baselineExpenses}
-        onApplyScenario={handleApplyPropertyPlan}
-      />
+      {activeTool === 'property' && (
+        <PropertyPlanner
+          baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
+          savingsTargetMonthly={savingsTarget}
+          baselineExpenses={baselineExpenses}
+          onApplyScenario={handleApplyPropertyPlan}
+        />
+      )}
     </section>
   );
 }

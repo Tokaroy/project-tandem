@@ -26,8 +26,11 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
     );
     expect(baselineSuperMonthly).toBe(2050);
 
-    // Navigate to Income tab and inspect SuperOptimizer
+    // Navigate to Income tab and switch to Super Optimizer view
     await page.locator('.sidebar-nav-item:has-text("Income")').click();
+    await page
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+      .click();
     const optimizer = page.locator('section.super-optimizer-card');
     await expect(optimizer).toBeVisible();
     await expect(optimizer).toContainText('$32,500/yr concessional cap (15% fund tax)');
@@ -104,7 +107,10 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
     await applyBtn.click();
     await expect(applyBtn).toHaveText('Applied ✓');
 
-    // Partner 1 card reflects $1,000/mo pre-tax salary sacrifice
+    // Switch to Salaries & Tax view and verify Partner 1 card reflects $1,000/mo pre-tax salary sacrifice
+    await page
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Salaries & Tax")')
+      .click();
     const alexCard = page.locator('.partner-card').nth(0);
     const alexSacrificeInput = alexCard
       .locator('.super-config-box')
@@ -138,6 +144,9 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
     );
 
     await page.locator('.sidebar-nav-item:has-text("Income")').click();
+    await page
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+      .click();
     await expect(optimizer.locator('input[aria-label="Monthly salary sacrifice amount"]')).toHaveValue(
       '1000'
     );
@@ -284,8 +293,11 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
     await page.locator('.modal-footer button:has-text("Got it, Back to App")').click();
     await expect(dialog).toHaveCount(0);
 
-    // 2. Navigate to Income tab on mobile and verify SuperOptimizer renders cleanly without overflow
+    // 2. Navigate to Income tab on mobile, switch to Super Optimizer, and verify zero overflow
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("Income")').click();
+    await page
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+      .click();
     const optimizer = page.locator('section.super-optimizer-card');
     await expect(optimizer).toBeVisible();
     await optimizer.locator('.super-preset-chip:has-text("$1,000/mo")').click();

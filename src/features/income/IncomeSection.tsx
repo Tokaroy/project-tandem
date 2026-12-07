@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { User, Plus, Trash2, Lock } from 'lucide-react';
 import { formatMoney } from '../../utils/formatters.ts';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
@@ -11,10 +11,14 @@ const PartnerTaxBarChart = lazy(() =>
   import('./PartnerTaxBarChart.tsx').then((m) => ({ default: m.PartnerTaxBarChart }))
 );
 
+export type IncomeSubView = 'salaries' | 'super';
+
 export interface IncomeSectionProps {
   partners: Partner[];
   onUpdatePartner: (updatedPartners: Partner[]) => void;
   calculatedData: HouseholdCalculationResult;
+  activeSubView?: IncomeSubView;
+  onSubViewChange?: (view: IncomeSubView) => void;
 }
 
 function parseNonNegativeFinite(rawValue: string): number {
@@ -22,7 +26,19 @@ function parseNonNegativeFinite(rawValue: string): number {
   return Number.isFinite(num) ? Math.max(0, num) : 0;
 }
 
-export function IncomeSection({ partners, onUpdatePartner, calculatedData }: IncomeSectionProps) {
+export function IncomeSection({
+  partners,
+  onUpdatePartner,
+  calculatedData,
+  activeSubView,
+  onSubViewChange
+}: IncomeSectionProps) {
+  const [internalSubView, setInternalSubView] = useState<IncomeSubView>('salaries');
+  const currentView = activeSubView ?? internalSubView;
+  const setCurrentView = (next: IncomeSubView) => {
+    setInternalSubView(next);
+    onSubViewChange?.(next);
+  };
   const p1Calc = calculatedData?.baseline?.p1;
   const p2Calc = calculatedData?.baseline?.p2;
 
@@ -112,7 +128,31 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
         </div>
       </div>
 
-      <div className="partners-grid">
+      {/* Focused 2-View Income Switcher */}
+      <div className="cockpit-tool-switcher" role="tablist" aria-label="Income views">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={currentView === 'salaries'}
+          className={`cockpit-switch-btn${currentView === 'salaries' ? ' active' : ''}`}
+          onClick={() => setCurrentView('salaries')}
+        >
+          Salaries &amp; Tax
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={currentView === 'super'}
+          className={`cockpit-switch-btn${currentView === 'super' ? ' active' : ''}`}
+          onClick={() => setCurrentView('super')}
+        >
+          Super Optimizer
+        </button>
+      </div>
+
+      {currentView === 'salaries' && (
+        <>
+          <div className="partners-grid">
         {partners.map((partner, index) => {
           const calc = index === 0 ? p1Calc : p2Calc;
           const glowClass = index === 0 ? 'metric-card-primary' : 'metric-card-warning';
@@ -556,15 +596,21 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
         })}
       </div>
 
-      {/* Superannuation Salary Sacrifice Optimizer */}
-      <SuperOptimizer partners={partners} onApplySacrifice={handleApplySacrifice} />
-
       {/* Interactive Partner Comparison Stacked Bar Chart */}
-      <ErrorBoundary variant="widget" title="Chart unavailable">
-        <Suspense fallback={<div className="donut-chart-placeholder">Loading tax chart...</div>}>
-          <PartnerTaxBarChart calculatedData={calculatedData} />
-        </Suspense>
-      </ErrorBoundary>
+          <ErrorBoundary variant="widget" title="Chart unavailable">
+            <Suspense
+              fallback={<div className="donut-chart-placeholder">Loading tax chart...</div>}
+            >
+              <PartnerTaxBarChart calculatedData={calculatedData} />
+            </Suspense>
+          </ErrorBoundary>
+        </>
+      )}
+
+      {/* Superannuation Salary Sacrifice Optimizer */}
+      {currentView === 'super' && (
+        <SuperOptimizer partners={partners} onApplySacrifice={handleApplySacrifice} />
+      )}
     </section>
   );
 }
