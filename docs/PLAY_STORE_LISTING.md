@@ -6,7 +6,7 @@ This document contains all mandatory metadata, copy, graphics checklist, and que
 
 ## 1. Store Metadata
 
-* **App Name**: `Project Tandem — Household Cashflow` (39 chars / max 50)
+* **App Name**: `Project Tandem — Cashflow` (25 chars / max 30)
 * **Short Description**: `True post-tax cashflow & what-if scenario calculator for dual-income couples.` (80 chars / max 80)
 * **Application Category**: `Finance`
 * **Tags**: `Budgeting`, `Personal Finance`, `Tax Calculator`, `Household Planning`
@@ -58,7 +58,7 @@ Built for Australian dual-earner households, couples planning property purchases
 
 * **Privacy Policy URL**: `https://project-tandem.pages.dev/privacy.html`
 * **Website URL**: `https://project-tandem.pages.dev`
-* **Support Email**: `support@project-tandem.pages.dev` (or developer email)
+* **Support Email**: `ibram.tszs@gmail.com`
 
 ---
 
@@ -77,6 +77,6 @@ Built for Australian dual-earner households, couples planning property purchases
 
 | Asset | Specs | Status |
 | :--- | :--- | :--- |
-| **App Icon** | 512 x 512 px PNG (32-bit with alpha) | ✅ Live at `public/icons/icon-512x512.png` |
-| **Feature Graphic** | 1024 x 500 px PNG or JPEG | ⏳ Ready to upload |
-| **Phone Screenshots** | Min 2 screenshots (16:9 or 18:9 aspect ratio) | ⏳ Ready from Playwright test runs |
+| **App Icon** | 512 x 512 px PNG (32-bit with alpha) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png`) |
+| **Feature Graphic** | 1024 x 500 px PNG or JPEG | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` (v1.7.0 refreshed) |
+| **Phone Screenshots** | Min 2 screenshots (16:9 or 18:9 aspect ratio) | ✅ Ready at `public/store-assets/screenshot-1..4.png` (v1.7.0 refreshed) |

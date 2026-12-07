@@ -4,7 +4,10 @@
     "namespace": "android_app",
     "package_name": "app.pages.project_tandem.twa",
     "sha256_cert_fingerprints": [
-      "AC:78:66:08:F8:E6:F4:17:F7:01:DD:92:B1:62:F6:FB:BA:77:19:3F:E6:E1:DC:47:3F:DF:51:82:39:45:0E:7F"
+      "86:45:6D:05:B5:5C:A3:16:C9:97:E2:D3:AB:2D:DA:F0:26:BB:1F:38:A5:65:56:F9:39:3E:70:6B:55:7D:75:66",
+      "2C:26:C5:E4:0D:8D:0E:08:0A:02:45:DE:75:2F:AA:C0:DC:64:73:E2:70:63:AD:E8:AA:C8:53:29:0A:53:BC:9A",
+      "2A:CB:B4:8E:FF:E7:24:E8:11:CC:26:53:D9:B8:2D:0B:89:E7:D8:E6:B7:4C:DB:28:99:1D:20:A1:1B:51:67:AA",
+      "BA:FC:E0:F6:94:B7:2D:93:E8:6B:81:43:80:7A:C4:74:3F:96:4C:5C:45:60:67:EB:AF:70:13:B3:B1:82:8A:62"
     ]
   }
 }, {
@@ -13,7 +16,10 @@
     "namespace": "android_app",
     "package_name": "dev.pages.project_tandem.twa",
     "sha256_cert_fingerprints": [
-      "AC:78:66:08:F8:E6:F4:17:F7:01:DD:92:B1:62:F6:FB:BA:77:19:3F:E6:E1:DC:47:3F:DF:51:82:39:45:0E:7F"
+      "86:45:6D:05:B5:5C:A3:16:C9:97:E2:D3:AB:2D:DA:F0:26:BB:1F:38:A5:65:56:F9:39:3E:70:6B:55:7D:75:66",
+      "2C:26:C5:E4:0D:8D:0E:08:0A:02:45:DE:75:2F:AA:C0:DC:64:73:E2:70:63:AD:E8:AA:C8:53:29:0A:53:BC:9A",
+      "2A:CB:B4:8E:FF:E7:24:E8:11:CC:26:53:D9:B8:2D:0B:89:E7:D8:E6:B7:4C:DB:28:99:1D:20:A1:1B:51:67:AA",
+      "BA:FC:E0:F6:94:B7:2D:93:E8:6B:81:43:80:7A:C4:74:3F:96:4C:5C:45:60:67:EB:AF:70:13:B3:B1:82:8A:62"
     ]
   }
 }]

@@ -4,6 +4,48 @@
 
 ---
 
+## [2026-12-07] TWA App Signing assetlinks.json OTA Update
+
+- **Generated At**: `2026-12-07T03:49:13.185Z`
+- **Session Tokens**: 92,194,092 total (8,689,885 input / 563,560 output / 82,940,647 cached · **90.5% cache hit**)
+- **Estimated LLM Cost**: **$10.6807 USD** (~$16.5551 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~40.3 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-pro-orchestrator-neon` | pro | 69 | 1,427,863 | 115,909 | 12,787,441 | $4.5423 |
+| `gemini-flash-worker-agy` | flash | 326 | 6,231,393 | 276,314 | 56,008,996 | $1.9406 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 123 | 764,910 | 142,195 | 13,081,675 | $4.0133 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 61 | 265,719 | 29,142 | 1,062,535 | $0.1844 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 224 | $5.8971 |
+| Independent Code Reviewer (agent-2-reviewer) | pro | 34 | $0.9616 |
+| Independent QA Engineer (agent-3-tester) | pro | 30 | $1.0028 |
+| Independent FinOps Engineer (agent-4-finops) | flash | 5 | $0.0153 |
+| Independent Rule Reviewer (agent-2-reviewer) | flash | 5 | $0.0125 |
+| Independent QA Verifier (agent-3-tester) | flash | 9 | $0.0188 |
+| Independent FinOps Auditor (agent-4-finops) | flash | 5 | $0.0122 |
+| Independent v1.6.0 Code Reviewer (agent-2-reviewer) | pro | 26 | $1.0425 |
+| Independent v1.6.0 QA Engineer (agent-3-tester) | pro | 33 | $1.0065 |
+| Independent v1.6.0 FinOps Engineer (agent-4-finops) | flash | 8 | $0.0247 |
+| Independent v1.7.0 Code Reviewer (agent-2-reviewer) | inherit | 27 | $0.0821 |
+| Independent v1.7.0 QA Engineer (agent-3-tester) | inherit | 29 | $0.0802 |
+| Independent v1.7.0 FinOps Engineer (agent-4-finops) | flash | 5 | $0.0193 |
+| Google Play & Testers Community Setup (browser) | inherit | 115 | $0.4236 |
+| Independent assetlinks Code Reviewer (agent-2-reviewer) | flash | 5 | $0.0164 |
+| Independent assetlinks QA Verifier (agent-3-tester) | flash | 17 | $0.0607 |
+| Independent assetlinks FinOps Engineer (agent-4-finops) | flash | 2 | $0.0045 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($10.68 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-07] v1.7.0 Public Web Launch Readiness (P0)
 
 - **Generated At**: `2026-12-07T03:00:21.139Z`

@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #040] - 2026-12-07 (TWA App Signing SHA-256 `assetlinks.json` OTA Update)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Updated `public/.well-known/assetlinks.json` for `app.pages.project_tandem.twa` and `dev.pages.project_tandem.twa` with Google Play Console's verified App Signing SHA-256 fingerprints (`86:45:6D:05...`, `2C:26:C5:E4...`, `2A:CB:B4:8E...`) and Upload Key SHA-256 (`BA:FC:E0:F6...`).
+  - Synced `docs/PLAY_STORE_LISTING.md` (`Project Tandem — Cashflow`, support email `ibram.tszs@gmail.com`, and refreshed `v1.7.0` store asset checklist).
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash` tier):** `APPROVED` — Validated JSON & 32-byte SHA-256 hex format in `assetlinks.json`, Play Store listing doc alignment, `android-release-key.keystore` untracked status, and `oxlint` (`0` warnings / `0` errors on 79 files).
+  - **Agent 3 (`flash` tier):** `QA APPROVED` — Added direct DAL validation coverage in `scripts/smoke-check-edge.test.js` and `INFRA-05` in `e2e/infra-security.spec.js`; verified **17 Vitest files / 190 tests passed**, **55 Playwright E2E specs passed**, and `npm run check:governance` **passed**.
+  - **Agent 4 (`flash` tier):** `FINOPS ATTENTION` *(cumulative session LLM spend `$10.6807 USD` over `$5.00` session guardrail; `+$1.4300 USD` delta including browser orchestration, `90.5%` cache hit, `0` external runtime API calls in `src/` / `$0.00/mo`, appended to `docs/FINOPS_LEDGER.md`)*.
+
+
 ## [Build Run #039] - 2026-12-07 (v1.7.0 Release: Public Web Launch Readiness — P0)
 - **Branch/Trigger:** `main` / tag `v1.7.0`
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npm run build`, `npm test`, `npm run check:governance`, `npm run finops:report`

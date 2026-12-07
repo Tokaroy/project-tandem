@@ -303,4 +303,47 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
       await new Promise((resolve) => server.close(resolve));
     }
   });
+
+  test('INFRA-05: public and built dist/.well-known/assetlinks.json match, pass Digital Asset Links format, and serve with HTTP 200', async ({ request }) => {
+    const publicAssetLinksPath = path.resolve(ROOT_DIR, 'public', '.well-known', 'assetlinks.json');
+    const distAssetLinksPath = path.resolve(DIST_DIR, '.well-known', 'assetlinks.json');
+
+    expect(fs.existsSync(publicAssetLinksPath)).toBe(true);
+    expect(fs.existsSync(distAssetLinksPath)).toBe(true);
+
+    const publicRaw = fs.readFileSync(publicAssetLinksPath, 'utf8');
+    const distRaw = fs.readFileSync(distAssetLinksPath, 'utf8');
+    expect(distRaw).toBe(publicRaw);
+
+    const blocks = parseHeadersFile(fs.readFileSync(DIST_HEADERS_PATH, 'utf8'));
+    const { server, baseUrl } = await startStaticDistServer(blocks.get('/*'));
+
+    try {
+      const response = await request.get(`${baseUrl}/.well-known/assetlinks.json`);
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toContain('application/json');
+
+      const parsed = await response.json();
+      expect(Array.isArray(parsed)).toBe(true);
+      expect(parsed.map((item) => item?.target?.package_name)).toEqual([
+        'app.pages.project_tandem.twa',
+        'dev.pages.project_tandem.twa'
+      ]);
+
+      const sha256Pattern = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+      for (const entry of parsed) {
+        expect(entry.relation).toEqual(['delegate_permission/common.handle_all_urls']);
+        expect(entry.target.namespace).toBe('android_app');
+        expect(entry.target.sha256_cert_fingerprints.length).toBeGreaterThan(0);
+        for (const fp of entry.target.sha256_cert_fingerprints) {
+          expect(fp).toMatch(sha256Pattern);
+        }
+        expect(new Set(entry.target.sha256_cert_fingerprints).size).toBe(
+          entry.target.sha256_cert_fingerprints.length
+        );
+      }
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
 });

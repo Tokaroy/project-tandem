@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { verifyEdgeDeployment } from './smoke-check-edge.js';
 
@@ -276,6 +278,41 @@ describe('scripts/smoke-check-edge — Cloudflare Edge Deployment Verification',
       expect(resMissingEndpoints.ok).toBe(false);
       expect(resMissingEndpoints.failures).toContain('GET /sw.js returned HTTP 404');
       expect(resMissingEndpoints.failures).toContain('GET /.well-known/assetlinks.json returned HTTP 404');
+    });
+
+    it('validates repository public/.well-known/assetlinks.json against Digital Asset Links format and verifyEdgeDeployment', async () => {
+      const publicAssetLinksPath = path.resolve(process.cwd(), 'public', '.well-known', 'assetlinks.json');
+      const raw = fs.readFileSync(publicAssetLinksPath, 'utf8');
+      const parsed = JSON.parse(raw);
+
+      expect(Array.isArray(parsed)).toBe(true);
+      expect(parsed.length).toBeGreaterThanOrEqual(2);
+
+      const sha256Pattern = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+      const packageNames = parsed.map((entry) => entry?.target?.package_name);
+      expect(packageNames).toContain('app.pages.project_tandem.twa');
+      expect(packageNames).toContain('dev.pages.project_tandem.twa');
+
+      for (const entry of parsed) {
+        expect(entry.relation).toContain('delegate_permission/common.handle_all_urls');
+        expect(entry.target?.namespace).toBe('android_app');
+        expect(Array.isArray(entry.target?.sha256_cert_fingerprints)).toBe(true);
+        expect(entry.target.sha256_cert_fingerprints.length).toBeGreaterThan(0);
+
+        for (const fp of entry.target.sha256_cert_fingerprints) {
+          expect(fp).toMatch(sha256Pattern);
+        }
+        expect(new Set(entry.target.sha256_cert_fingerprints).size).toBe(
+          entry.target.sha256_cert_fingerprints.length
+        );
+      }
+
+      const res = await verifyEdgeDeployment(
+        'https://project-tandem.pages.dev',
+        createMockFetch({ assetlinks: { body: raw } })
+      );
+      expect(res.ok).toBe(true);
+      expect(res.checks).toContain('GET /.well-known/assetlinks.json (valid TWA package link)');
     });
   });
 
