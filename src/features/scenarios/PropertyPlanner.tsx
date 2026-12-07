@@ -1,5 +1,6 @@
 import { useState, useMemo, type ChangeEvent } from 'react';
 import { Building2, ExternalLink, Info, ShieldCheck } from 'lucide-react';
+import { GENERAL_INFO_DISCLAIMER } from '../../config/atoTaxConfig.ts';
 import {
   APRA_SERVICEABILITY_BUFFER_PERCENT,
   AUSTRALIAN_STATES,
@@ -571,6 +572,10 @@ export function PropertyPlanner({
       >
         Apply Purchase as What-If Scenario
       </button>
+
+      <p className="compliance-estimate-note" role="note">
+        {GENERAL_INFO_DISCLAIMER}
+      </p>
     </section>
   );
 }

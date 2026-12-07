@@ -95,7 +95,7 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
       desc: 'Resident tax brackets, 2% Medicare levy & marginal HECS/HELP tiers.'
     },
     {
-      title: 'Super Salary Sacrifice Optimizer',
+      title: 'Super Salary Sacrifice Estimator',
       desc: `Model pre-tax super against the $${capFormatted}/yr concessional cap.`
     },
     {

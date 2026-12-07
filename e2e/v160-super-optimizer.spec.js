@@ -26,14 +26,18 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
     );
     expect(baselineSuperMonthly).toBe(2050);
 
-    // Navigate to Income tab and switch to Super Optimizer view
+    // Navigate to Income tab and switch to Super Estimator view
     await page.locator('.sidebar-nav-item:has-text("Income")').click();
     await page
-      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Estimator")')
       .click();
     const optimizer = page.locator('section.super-optimizer-card');
     await expect(optimizer).toBeVisible();
+    await expect(optimizer.locator('.super-optimizer-title')).toHaveText(
+      'Super Salary Sacrifice Estimator'
+    );
     await expect(optimizer).toContainText('$32,500/yr concessional cap (15% fund tax)');
+    await expect(optimizer.locator('.compliance-estimate-note[role="note"]')).toBeVisible();
 
     // Alex is selected by default with $14,400 employer SG / $32,500 cap (44% used)
     const alexBtn = optimizer.locator('.super-partner-btn:has-text("Alex")');
@@ -76,15 +80,15 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
     await expect(metricBoxes.nth(1)).toContainText('+$850/mo');
     await expect(metricBoxes.nth(2)).toContainText('Net Tax Saved');
     await expect(metricBoxes.nth(2)).toContainText('+$2,040/yr');
-    await expect(metricBoxes.nth(3)).toContainText('5-Yr Super Boost');
+    await expect(metricBoxes.nth(3)).toContainText('5-Yr Illustrative Super');
     await expect(metricBoxes.nth(3)).toContainText('+$57,498');
 
-    // Verify $1,500/mo and Max Cap ($1,508) remain under $32,500 cap, while $2,000/mo triggers Over Cap breach
+    // Verify $1,500/mo and Cap Limit ($1,508) remain under $32,500 cap, while $2,000/mo triggers Over Cap breach
     await optimizer.locator('.super-preset-chip:has-text("$1,500/mo")').click();
     await expect(optimizer.locator('.super-cap-badge')).not.toHaveText('Over Cap');
     await expect(optimizer.locator('.super-cap-sub')).toContainText('Remaining Headroom: $100/yr');
 
-    const maxCapChip = optimizer.locator('.super-preset-chip:has-text("Max Cap ($1,508)")');
+    const maxCapChip = optimizer.locator('.super-preset-chip:has-text("Cap Limit ($1,508)")');
     await maxCapChip.click();
     await expect(maxCapChip).toHaveAttribute('aria-pressed', 'true');
     await expect(optimizer.locator('.super-cap-badge')).toHaveText('100% used');
@@ -145,7 +149,7 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
 
     await page.locator('.sidebar-nav-item:has-text("Income")').click();
     await page
-      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Estimator")')
       .click();
     await expect(optimizer.locator('input[aria-label="Monthly salary sacrifice amount"]')).toHaveValue(
       '1000'
@@ -293,10 +297,10 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
     await page.locator('.modal-footer button:has-text("Got it, Back to App")').click();
     await expect(dialog).toHaveCount(0);
 
-    // 2. Navigate to Income tab on mobile, switch to Super Optimizer, and verify zero overflow
+    // 2. Navigate to Income tab on mobile, switch to Super Estimator, and verify zero overflow
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("Income")').click();
     await page
-      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Estimator")')
       .click();
     const optimizer = page.locator('section.super-optimizer-card');
     await expect(optimizer).toBeVisible();

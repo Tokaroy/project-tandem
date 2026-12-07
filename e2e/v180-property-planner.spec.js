@@ -197,6 +197,7 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
     await expect(planner.locator('.property-planner-title')).toHaveText(
       'Property Purchase & Stamp Duty Planner'
     );
+    await expect(planner.locator('.compliance-estimate-note[role="note"]')).toBeVisible();
 
     const stateGroup = planner.locator('[aria-label="State or territory"]');
     const buyerGroup = planner.locator('[aria-label="Buyer profile"]');
@@ -411,7 +412,7 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
         }
         if (tabLabel === 'Income') {
           await page
-            .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Optimizer")')
+            .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Estimator")')
             .click();
         }
 
@@ -459,7 +460,7 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
             .click();
           await assertMobileBarZeroClipping(page, {
             vp,
-            tabLabel: 'Income (Max Cap active)',
+            tabLabel: 'Income (Cap Limit active)',
             containerSelector: '.super-preset-row[aria-label="Monthly sacrifice presets"]',
             childSelector: '.super-preset-chip',
             minCount: 5

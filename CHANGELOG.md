@@ -5,6 +5,17 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.2] - 2026-12-08
+
+### Added & Changed
+- **Neutral Calculator & Australian Compliance Hardening (ASIC Generic Calculators / TPB Hygiene)**:
+  - Replaced the gamified `"Tax-Smart Super"` milestone in `src/domain/momentum.ts` with a neutral `"Household Setup"` milestone (`id: 'household_setup'`, unlocked via `onboardingCompleted` with `"Personalise in 60s"` CTA) so the app never nudges or gamifies superannuation/tax strategies.
+  - Neutralized prescriptive UI labels across `SuperOptimizer.tsx`, `IncomeSection.tsx`, `HeroDashboard.tsx`, `AboutModal.tsx`, and `App.tsx` (`"Super Optimizer"` → `"Super Estimator"`, `"Boost Super"` → `"Super Cap"`, `"Max Cap"` → `"Cap Limit"`, `"5-Yr Super Boost"` → `"5-Yr Illustrative Super"`, `"Super boost applied"` → `"Super estimate updated"`).
+  - Exported `GENERAL_INFO_DISCLAIMER` from `src/config/atoTaxConfig.ts` and surfaced inline `.compliance-estimate-note` (`role="note"`) general-information / non-advice notices across Calm Home, Income (`Salaries & Tax` + `Super Estimator`), and `PropertyPlanner`, and synced [docs/PLAY_STORE_LISTING.md](docs/PLAY_STORE_LISTING.md) & [docs/LAUNCH_COPY.md](docs/LAUNCH_COPY.md).
+  - Updated `src/domain/momentum.test.ts` and E2E suites (`v160`, `v180`, `v181`, `v190`) to verify the neutral milestone and inline compliance notices (238/238 Vitest + 67/67 Playwright).
+
+---
+
 ## [1.10.1] - 2026-12-07
 
 ### Added & Changed

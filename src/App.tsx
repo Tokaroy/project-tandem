@@ -81,8 +81,8 @@ export default function App() {
       if (nextSacrificeAnnual > prevSacrificeAnnual) {
         const deltaAnnual = Math.round(nextSacrificeAnnual - prevSacrificeAnnual);
         showCelebration(
-          'Super boost applied',
-          `+${formatMoney(deltaAnnual)}/yr pre-tax super locked in.`
+          'Super estimate updated',
+          `+${formatMoney(deltaAnnual)}/yr pre-tax super modelled.`
         );
       }
     },

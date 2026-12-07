@@ -14,6 +14,7 @@ import {
   ChevronDown,
   Wand2
 } from 'lucide-react';
+import { GENERAL_INFO_DISCLAIMER } from '../../config/atoTaxConfig.ts';
 import { formatMoney } from '../../utils/formatters.ts';
 import { summariseExpensesByType } from '../../domain/categories.ts';
 import {
@@ -192,6 +193,7 @@ export function HeroDashboard({
   const momentum = calculateHouseholdMomentum({
     netCashflowMonthly: actualBaselineBuffer,
     savingsTargetMonthly: actualBaselineTarget,
+    onboardingCompleted,
     partners,
     scenarios,
     closedMonths
@@ -214,6 +216,10 @@ export function HeroDashboard({
   const handleMomentumAction = (actionTarget: MomentumActionTarget) => {
     if (actionTarget === 'close_month') {
       handleCloseMonth();
+      return;
+    }
+    if (actionTarget === 'onboarding') {
+      onOpenOnboarding?.();
       return;
     }
     if (actionTarget === 'income') {
@@ -520,7 +526,7 @@ export function HeroDashboard({
             <span className="quick-play-icon" aria-hidden="true">
               <TrendingUp size={14} />
             </span>
-            <span className="quick-play-label">Boost Super</span>
+            <span className="quick-play-label">Super Cap</span>
           </button>
         </div>
 
@@ -754,6 +760,11 @@ export function HeroDashboard({
           </div>
         )}
       </div>
+
+      {/* General Information & Non-Advice Notice */}
+      <p className="compliance-estimate-note" role="note">
+        {GENERAL_INFO_DISCLAIMER}
+      </p>
 
       {/* Rewarding Month Closed Modal Overlay */}
       {isMonthClosed && (

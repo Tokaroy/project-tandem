@@ -51,20 +51,44 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     const pills = momentumCard.locator('[role="listitem"]');
     await expect(pills).toHaveCount(5);
 
-    // 3. Clicking Next-Win CTA navigates directly to the target tab (Income / Super Optimizer)
+    // 3. Clicking Next-Win CTA ("Personalise in 60s") opens 60-second setup and unlocks "Household Setup"
     const nextWinBtn = momentumCard.locator('.momentum-next-btn');
-    await expect(nextWinBtn).toContainText('Open Super Optimizer');
+    await expect(nextWinBtn).toContainText('Personalise in 60s');
     await nextWinBtn.click();
 
-    const superPresetRow = page.locator('.super-preset-row[aria-label="Monthly sacrifice presets"]');
-    await expect(superPresetRow).toBeVisible();
+    const onboardingDialog = page.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]');
+    await expect(onboardingDialog).toBeVisible();
+    await onboardingDialog.locator('button.onboarding-primary-btn:has-text("Continue")').click();
+    await onboardingDialog.locator('button.onboarding-primary-btn:has-text("Continue")').click();
+    await onboardingDialog
+      .locator('button.onboarding-primary-btn:has-text("Reveal my freedom number")')
+      .click();
+    await onboardingDialog.locator('button.onboarding-primary-btn:has-text("Enter Calm Home")').click();
+    await expect(onboardingDialog).toHaveCount(0);
 
-    // Apply a super boost and verify quantified win toast
-    await superPresetRow.locator('.super-preset-chip').nth(1).click();
-    await page.locator('.super-apply-btn').click();
     const toastStatus = page.locator('.celebration-toast-wrap[role="status"]');
     await expect(toastStatus).toBeVisible();
-    await expect(toastStatus).toContainText('Super boost applied');
+    await toastStatus.locator('.celebration-toast-close').click();
+    await expect(toastStatus).toHaveCount(0);
+
+    // Verify "Household Setup" is unlocked (4 / 5 wins, Strong Stride)
+    await expect(momentumCard.locator('.momentum-level-title')).toHaveText('Strong Stride');
+    await expect(momentumCard.locator('.momentum-count-pill')).toHaveText('4 / 5 wins');
+    const setupPill = momentumCard.locator('[role="listitem"]', { hasText: 'Household Setup' });
+    await expect(setupPill).toHaveClass(/momentum-pill-unlocked/);
+    await expect(setupPill).toHaveAttribute('aria-label', 'Household Setup: Unlocked');
+
+    // Navigate to Income -> Super Estimator, apply an estimate, and verify neutral toast copy
+    await page.locator('.sidebar-nav-item:has-text("Income")').click();
+    await page
+      .locator('[role="tablist"][aria-label="Income views"] button[role="tab"]:has-text("Super Estimator")')
+      .click();
+    const superPresetRow = page.locator('.super-preset-row[aria-label="Monthly sacrifice presets"]');
+    await expect(superPresetRow).toBeVisible();
+    await superPresetRow.locator('.super-preset-chip').nth(1).click();
+    await page.locator('.super-apply-btn').click();
+    await expect(toastStatus).toBeVisible();
+    await expect(toastStatus).toContainText('Super estimate updated');
     await toastStatus.locator('.celebration-toast-close').click();
     await expect(toastStatus).toHaveCount(0);
 

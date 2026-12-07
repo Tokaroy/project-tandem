@@ -30,10 +30,10 @@ Key Features:
 - Deducts 2.0% Medicare levy and marginal compulsory HECS/HELP repayments ($69,528+ thresholds).
 - Tracks 12% employer Super Guarantee separately and models pre-tax salary sacrifice against the $32,500 concessional cap.
 
-📊 Hero Cash Flow Dashboard & Super Optimizer
-- Instant view of net monthly household surplus or deficit.
-- Set emergency savings reserve allocations and track post-savings net cash flow.
-- Super Salary Sacrifice Optimizer showing take-home cost, net tax saved, cap headroom, and 5-year compounded wealth impact.
+📊 Calm Home Cash Flow Dashboard & Super Estimator
+- 60-second first-run setup to reveal your monthly freedom number (or skip & explore demo).
+- Breathable 3-layer Calm Home with plain-language summary, interactive savings slider, and 2x2 KPI tiles.
+- Super Salary Sacrifice Estimator illustrating take-home difference, estimated tax difference, cap headroom, and 5-year illustrative projection.
 
 🔀 Live "What-If" Scenario, Property Stamp Duty & Mortgage Stress-Testing
 - Test salary changes, career breaks, or parental leave for either partner.
@@ -50,7 +50,9 @@ Key Features:
 - Export professional CSV financial summary reports.
 - Full JSON backup and restore capabilities for total data ownership.
 
-Built for Australian dual-earner households, couples planning property purchases, and families evaluating life trade-offs. Download Tandem for clear, stress-free household financial planning!
+Built for Australian dual-earner households, couples planning property purchases, and families evaluating life trade-offs.
+
+Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illustrative mathematical estimates for general information only and do not constitute personal financial, superannuation, credit, or tax advice. Consider consulting a licensed financial adviser or registered tax agent.
 ```
 
 ---

@@ -56,5 +56,8 @@ export const ATO_TAX_CONFIG: AtoTaxConfig = {
   ],
 
   disclaimer:
-    'Tax calculations show mathematical cash flow models based on FY 2026–27 ATO individual resident tax rates, 2% Medicare levy, marginal HECS/HELP repayment thresholds, and concessional super contributions. Does not account for tax offsets (e.g. LITO) or private health insurance rebate. This tool provides financial clarity and live stress-testing; it does NOT constitute financial advice.'
+    'All tax, superannuation, and cashflow figures are illustrative mathematical estimates based on FY 2026–27 ATO individual resident tax rates, 2% Medicare levy, marginal HECS/HELP repayment thresholds, and concessional super caps. Does not account for tax offsets (e.g. LITO), Division 293, or private health insurance rebate. General information only — this tool does NOT constitute personal financial, superannuation, credit, or tax advice. Consider consulting a licensed financial adviser or registered tax agent.'
 };
+
+export const GENERAL_INFO_DISCLAIMER =
+  'Illustrative estimate only — general information, not personal financial, superannuation, credit, or tax advice. Consider consulting a licensed financial adviser or registered tax agent.';

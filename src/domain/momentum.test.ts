@@ -154,6 +154,7 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       const locked = calculateHouseholdMomentum({
         netCashflowMonthly: 0,
         savingsTargetMonthly: 1500,
+        onboardingCompleted: false,
         partners: [makePartner({ salarySacrificeAmount: 0 })],
         scenarios: [],
         closedMonths: []
@@ -167,10 +168,14 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       expect(locked.milestones.map((m) => m.id)).toEqual([
         'positive_surplus',
         'target_funded',
-        'super_boosted',
+        'household_setup',
         'stress_tested',
         'first_closeout'
       ]);
+      const setupMilestone = locked.milestones.find((m) => m.id === 'household_setup');
+      expect(setupMilestone?.title).toBe('Household Setup');
+      expect(setupMilestone?.actionLabel).toBe('Personalise in 60s');
+      expect(setupMilestone?.actionTarget).toBe('onboarding');
       expect(locked.milestones.every((m) => !m.unlocked)).toBe(true);
       expect(locked.nextMilestone?.id).toBe('positive_surplus');
       expect(locked.nextMilestone?.actionTarget).toBe('expenses');
@@ -178,9 +183,10 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       const unlocked = calculateHouseholdMomentum({
         netCashflowMonthly: 1500, // exact equality with savingsTargetMonthly unlocks target_funded
         savingsTargetMonthly: 1500,
+        onboardingCompleted: true,
         partners: [
           makePartner({ id: 'p1', salarySacrificeAmount: 0 }),
-          makePartner({ id: 'p2', salarySacrificeAmount: 250 })
+          makePartner({ id: 'p2', salarySacrificeAmount: 0 })
         ],
         scenarios: [makeScenario()],
         closedMonths: [makeClosedMonth('2026-12', true), makeClosedMonth('2027-01', true)]
@@ -212,6 +218,7 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       const two = calculateHouseholdMomentum({
         netCashflowMonthly: 2000,
         savingsTargetMonthly: 1500,
+        onboardingCompleted: false,
         partners: [makePartner()],
         scenarios: [],
         closedMonths: []
@@ -219,13 +226,15 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       expect(two.unlockedCount).toBe(2);
       expect(two.progressPct).toBe(40);
       expect(two.levelLabel).toBe('Building Momentum');
-      expect(two.nextMilestone?.id).toBe('super_boosted');
-      expect(two.nextMilestone?.actionTarget).toBe('income');
+      expect(two.nextMilestone?.id).toBe('household_setup');
+      expect(two.nextMilestone?.actionLabel).toBe('Personalise in 60s');
+      expect(two.nextMilestone?.actionTarget).toBe('onboarding');
 
       // 3 unlocked: + stress_tested -> Building Momentum (60%)
       const three = calculateHouseholdMomentum({
         netCashflowMonthly: 2000,
         savingsTargetMonthly: 1500,
+        onboardingCompleted: false,
         partners: [makePartner()],
         scenarios: [makeScenario()],
         closedMonths: []
@@ -233,13 +242,14 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       expect(three.unlockedCount).toBe(3);
       expect(three.progressPct).toBe(60);
       expect(three.levelLabel).toBe('Building Momentum');
-      expect(three.nextMilestone?.id).toBe('super_boosted');
+      expect(three.nextMilestone?.id).toBe('household_setup');
 
-      // 4 unlocked: + super_boosted -> Strong Stride (80%)
+      // 4 unlocked: + household_setup -> Strong Stride (80%)
       const four = calculateHouseholdMomentum({
         netCashflowMonthly: 2000,
         savingsTargetMonthly: 1500,
-        partners: [makePartner({ salarySacrificeAmount: 300 })],
+        onboardingCompleted: true,
+        partners: [makePartner()],
         scenarios: [makeScenario()],
         closedMonths: []
       });
@@ -253,7 +263,8 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       const five = calculateHouseholdMomentum({
         netCashflowMonthly: 2000,
         savingsTargetMonthly: 1500,
-        partners: [makePartner({ salarySacrificeAmount: 300 })],
+        onboardingCompleted: true,
+        partners: [makePartner()],
         scenarios: [makeScenario()],
         closedMonths: [makeClosedMonth('2026-12', false, 500)]
       });
@@ -282,6 +293,16 @@ describe('domain/momentum — Streaks & Couple Progress Milestones', () => {
       expect(zeroTargetNegative.milestones[0].unlocked).toBe(false);
       expect(zeroTargetNegative.milestones[1].unlocked).toBe(false);
       expect(zeroTargetNegative.unlockedCount).toBe(0);
+
+      // Salary sacrifice alone does not unlock household_setup (neutral non-nudging milestone)
+      const superOnly = calculateHouseholdMomentum({
+        netCashflowMonthly: 0,
+        savingsTargetMonthly: 1500,
+        onboardingCompleted: false,
+        partners: [makePartner({ salarySacrificeAmount: 500 })]
+      });
+      expect(superOnly.milestones.find((m) => m.id === 'household_setup')?.unlocked).toBe(false);
+      expect(superOnly.unlockedCount).toBe(0);
 
       // Negative target clamped to 0, NaN/Infinity guarded safely
       const nonFinite = calculateHouseholdMomentum({

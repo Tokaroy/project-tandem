@@ -2,6 +2,20 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #049] - 2026-12-08 (v1.10.2 Neutral Calculator & Compliance Hardening OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Replaced gamified `super_boosted` ("Tax-Smart Super") milestone in `src/domain/momentum.ts` with neutral `household_setup` ("Household Setup" / "Personalise in 60s" unlocked by `onboardingCompleted`).
+  - Neutralized advisory/prescriptive labels across `SuperOptimizer.tsx`, `IncomeSection.tsx`, `HeroDashboard.tsx`, `AboutModal.tsx`, `App.tsx`, `docs/PLAY_STORE_LISTING.md`, and `docs/LAUNCH_COPY.md`.
+  - Added inline `GENERAL_INFO_DISCLAIMER` (`role="note"`, `.compliance-estimate-note`) notices to Calm Home, Income/Tax, Super Estimator, and Property Planner.
+  - Updated `momentum.test.ts` and `v160`/`v180`/`v181`/`v190` E2E specs to verify neutral copy, `household_setup`, and inline compliance notices.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash`)**: `APPROVED` — verified zero remaining advisory copy across `src/`, `docs/`, and `public/`, valid CSS tokens, and `oxlint` 0 warnings/errors across 93 files.
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — 20 Vitest files / 238 unit tests passed, 67/67 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (92.8% cache hit, `v1.10.2` subagents `$0.3648 USD`).
+
 ## [Build Run #048] - 2026-12-07 (v1.10.1 Lighthouse 100 Polish OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { User, Plus, Trash2, Lock } from 'lucide-react';
 import { formatMoney } from '../../utils/formatters.ts';
-import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
+import { ATO_TAX_CONFIG, GENERAL_INFO_DISCLAIMER } from '../../config/atoTaxConfig.ts';
 import { Tooltip } from '../../ui/Tooltip.tsx';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
 import { SuperOptimizer } from './SuperOptimizer.tsx';
@@ -146,7 +146,7 @@ export function IncomeSection({
           className={`cockpit-switch-btn${currentView === 'super' ? ' active' : ''}`}
           onClick={() => setCurrentView('super')}
         >
-          Super Optimizer
+          Super Estimator
         </button>
       </div>
 
@@ -596,7 +596,7 @@ export function IncomeSection({
         })}
       </div>
 
-      {/* Interactive Partner Comparison Stacked Bar Chart */}
+          {/* Interactive Partner Comparison Stacked Bar Chart */}
           <ErrorBoundary variant="widget" title="Chart unavailable">
             <Suspense
               fallback={<div className="donut-chart-placeholder">Loading tax chart...</div>}
@@ -604,10 +604,14 @@ export function IncomeSection({
               <PartnerTaxBarChart calculatedData={calculatedData} />
             </Suspense>
           </ErrorBoundary>
+
+          <p className="compliance-estimate-note" role="note">
+            {GENERAL_INFO_DISCLAIMER}
+          </p>
         </>
       )}
 
-      {/* Superannuation Salary Sacrifice Optimizer */}
+      {/* Superannuation Salary Sacrifice Estimator */}
       {currentView === 'super' && (
         <SuperOptimizer partners={partners} onApplySacrifice={handleApplySacrifice} />
       )}

@@ -40,6 +40,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await expect(disclosureToggle).toBeVisible();
     await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#calm-intelligence-drawer')).toHaveCount(0);
+    await expect(page.locator('.compliance-estimate-note[role="note"]')).toBeVisible();
 
     // 2. Savings Goal quick chips ($1k, Max) & slider update ring + target input live
     const bufferAmount = parseCurrency(await page.locator('.hero-hero-number').innerText());
@@ -83,30 +84,35 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await expect(page.locator('.ring-pct-number')).toHaveText('100%');
     await expect(page.locator('.hero-target-badge')).toBeVisible();
 
-    // 3. Expand Calm Home drawer -> Couple Momentum "Open Super Optimizer" CTA jumps directly to Income -> Super Optimizer
+    // 3. Expand Calm Home drawer -> Couple Momentum "Personalise in 60s" CTA opens onboarding modal
     await disclosureToggle.click();
     await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'true');
-    await page.locator('.momentum-next-btn:has-text("Open Super Optimizer")').click();
+    await page.locator('.momentum-next-btn:has-text("Personalise in 60s")').click();
+    const onboardingDialog = page.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]');
+    await expect(onboardingDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(onboardingDialog).toHaveCount(0);
+
+    // 4. Income 2-view switcher toggles cleanly between Salaries & Tax and Super Estimator, with compliance notes visible
+    await page.locator('.sidebar-nav-item:has-text("Income")').click();
     const incomeTabs = page.locator('[role="tablist"][aria-label="Income views"]');
     await expect(incomeTabs).toBeVisible();
-    await expect(incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")')).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    await expect(page.locator('section.super-optimizer-card')).toBeVisible();
-    await expect(page.locator('.partners-grid')).toHaveCount(0);
-
-    // 4. Income 2-view switcher toggles cleanly between Super Optimizer and Salaries & Tax
-    await incomeTabs.locator('button[role="tab"]:has-text("Salaries & Tax")').click();
     await expect(incomeTabs.locator('button[role="tab"]:has-text("Salaries & Tax")')).toHaveAttribute(
       'aria-selected',
       'true'
     );
     await expect(page.locator('.partners-grid')).toBeVisible();
     await expect(page.locator('section.super-optimizer-card')).toHaveCount(0);
+    await expect(page.locator('.compliance-estimate-note[role="note"]')).toBeVisible();
 
-    await incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")').click();
+    await incomeTabs.locator('button[role="tab"]:has-text("Super Estimator")').click();
+    await expect(incomeTabs.locator('button[role="tab"]:has-text("Super Estimator")')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
     await expect(page.locator('section.super-optimizer-card')).toBeVisible();
+    await expect(page.locator('.partners-grid')).toHaveCount(0);
+    await expect(page.locator('.compliance-estimate-note[role="note"]')).toBeVisible();
 
     // 5. What-If 3-tool switcher (Life & Income / Rate Hike / Property Planner)
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
@@ -207,6 +213,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await disclosureToggle.click();
     await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#calm-intelligence-drawer')).toHaveCount(0);
+    await expect(page.locator('.compliance-estimate-note[role="note"]')).toBeVisible();
 
     // What-If 3-tool switcher on mobile -> zero overflow across all 3 views
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("What-if")').click();
@@ -230,7 +237,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     const incomeTabs = page.locator('[role="tablist"][aria-label="Income views"]');
     await expect(incomeTabs).toBeVisible();
 
-    for (const label of ['Salaries & Tax', 'Super Optimizer']) {
+    for (const label of ['Salaries & Tax', 'Super Estimator']) {
       await incomeTabs.locator(`button[role="tab"]:has-text("${label}")`).click();
       await expect(incomeTabs.locator(`button[role="tab"]:has-text("${label}")`)).toHaveAttribute(
         'aria-selected',
@@ -298,10 +305,10 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await expect(page.locator('.property-planner-card')).toBeVisible();
 
     await overviewNav.click();
-    await quickPlay.locator('button:has-text("Boost Super")').click();
+    await quickPlay.locator('button:has-text("Super Cap")').click();
     const incomeTabs = page.locator('[role="tablist"][aria-label="Income views"]');
     await expect(
-      incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")')
+      incomeTabs.locator('button[role="tab"]:has-text("Super Estimator")')
     ).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('section.super-optimizer-card')).toBeVisible();
 
@@ -337,22 +344,22 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await overviewNav.click();
     await kpiGrid.locator('button.kpi-tile-btn:has-text("Super building")').click();
     await expect(
-      incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")')
+      incomeTabs.locator('button[role="tab"]:has-text("Super Estimator")')
     ).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('section.super-optimizer-card')).toBeVisible();
 
-    // 4. Expand drawer -> Clickable Couple Momentum milestone pill ("Tax-Smart Super") jumps directly to Super Optimizer
+    // 4. Expand drawer -> Clickable Couple Momentum milestone pill ("Household Setup") opens onboarding modal
     await overviewNav.click();
     await page.locator('button.calm-disclosure-toggle').click();
-    const superMilestonePill = page.locator(
-      '.momentum-milestones-grid button.momentum-pill:has-text("Tax-Smart Super")'
+    const setupMilestonePill = page.locator(
+      '.momentum-milestones-grid button.momentum-pill:has-text("Household Setup")'
     );
-    await expect(superMilestonePill).toBeVisible();
-    await superMilestonePill.click();
-    await expect(
-      incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")')
-    ).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('section.super-optimizer-card')).toBeVisible();
+    await expect(setupMilestonePill).toBeVisible();
+    await setupMilestonePill.click();
+    const onboardingDialog = page.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]');
+    await expect(onboardingDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(onboardingDialog).toHaveCount(0);
 
     const bodyText = await page.innerText('body');
     expect(bodyText).not.toContain('NaN');
@@ -433,14 +440,17 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("Month")').click();
     await page.locator('button.calm-disclosure-toggle').click();
     await page
-      .locator('.momentum-milestones-grid button.momentum-pill:has-text("Tax-Smart Super")')
+      .locator('.momentum-milestones-grid button.momentum-pill:has-text("Household Setup")')
       .click();
-    await expect(page.locator('section.super-optimizer-card')).toBeVisible();
+    const onboardingDialog = page.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]');
+    await expect(onboardingDialog).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth
       )
     ).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(onboardingDialog).toHaveCount(0);
 
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);

@@ -26,8 +26,10 @@
 > 2. **Live "What-If", Property Stamp Duty & Mortgage Stress Testing**: Plan home purchases across all 8 Australian states & territories (FY 2026–27 stamp duty, FHB concessions, LMI/First Home Guarantee & APRA +3% buffer) and test parental leave, single income, or +0.25% to +3.00% rate hikes with real-time delta ($\Delta$) impacts.
 > 3. **100% Local-First Privacy Guarantee**: All calculations happen in your browser. No backend servers, no signup required, no data uploaded anywhere.
 > 4. **Data Portability**: Full CSV report generation and JSON backup & restore.
+>
+> *Disclaimer: Illustrative mathematical estimates for general information only — not personal financial, superannuation, credit, or tax advice.*
 > 
-> Would love your honest feedback! What scenarios or tax features would be most helpful for your household?
+> Would love your honest feedback! What scenarios or cashflow tools would be most helpful for your household?
 
 ---
 

@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect, type ChangeEvent } from 'react';
 import { TrendingUp, AlertTriangle, Info } from 'lucide-react';
-import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
+import { ATO_TAX_CONFIG, GENERAL_INFO_DISCLAIMER } from '../../config/atoTaxConfig.ts';
 import { annualiseAmount, deannualiseToMonthly } from '../../domain/calculator.ts';
 import {
   SUPER_SACRIFICE_PRESET_AMOUNTS,
@@ -126,22 +126,22 @@ export function SuperOptimizer({ partners, onApplySacrifice }: SuperOptimizerPro
   return (
     <section
       className="super-optimizer-card"
-      aria-label="Superannuation Salary Sacrifice Optimizer"
+      aria-label="Superannuation Salary Sacrifice Estimator"
     >
       <div className="super-optimizer-header">
         <div className="super-optimizer-title-group">
           <TrendingUp className="icon-md text-mint inline-icon" aria-hidden="true" />
           <div>
-            <h3 className="super-optimizer-title">Super Salary Sacrifice Optimizer</h3>
+            <h3 className="super-optimizer-title">Super Salary Sacrifice Estimator</h3>
             <p className="super-optimizer-subtitle">
-              Model pre-tax contributions against the FY 2026–27{' '}
+              Illustrate pre-tax contributions against the FY 2026–27{' '}
               {formatMoney(ATO_TAX_CONFIG.superConcessionalCapAnnual)}/yr concessional cap (
               {concessionalTaxPct}% fund tax).
             </p>
           </div>
         </div>
 
-        <div className="super-partner-pills" role="group" aria-label="Partner to optimize">
+        <div className="super-partner-pills" role="group" aria-label="Partner to estimate">
           {safePartners.map((partner, idx) => {
             const isActive = idx === activeIndex;
             return (
@@ -217,7 +217,7 @@ export function SuperOptimizer({ partners, onApplySacrifice }: SuperOptimizerPro
                 setProposedMonthly(sim.maxRecommendedMonthly);
               }}
             >
-              Max Cap ({formatMoney(sim.maxRecommendedMonthly)})
+              Cap Limit ({formatMoney(sim.maxRecommendedMonthly)})
             </button>
           )}
         </div>
@@ -275,7 +275,7 @@ export function SuperOptimizer({ partners, onApplySacrifice }: SuperOptimizerPro
         </div>
 
         <div className="super-metric-box">
-          <span className="super-metric-label">5-Yr Super Boost</span>
+          <span className="super-metric-label">5-Yr Illustrative Super</span>
           <span className="super-metric-value text-mint">
             +{formatMoney(Math.round(sim.fiveYearExtraSuperWealth))}
           </span>
@@ -315,7 +315,7 @@ export function SuperOptimizer({ partners, onApplySacrifice }: SuperOptimizerPro
           <span>
             {formatMoney(Math.round(sim.remainingCapAfterSacrificeAnnual))}/yr remaining under the{' '}
             {formatMoney(sim.concessionalCapAnnual)} concessional cap (
-            {sim.effectiveTaxSavingPercent.toFixed(1)}% net tax arbitrage).
+            {sim.effectiveTaxSavingPercent.toFixed(1)}% estimated tax difference).
           </span>
         </div>
       )}
@@ -330,6 +330,10 @@ export function SuperOptimizer({ partners, onApplySacrifice }: SuperOptimizerPro
           ? 'Applied ✓'
           : `Apply ${formatMoney(Math.round(proposedMonthly))}/mo to ${sim.partnerName}`}
       </button>
+
+      <p className="compliance-estimate-note" role="note">
+        {GENERAL_INFO_DISCLAIMER}
+      </p>
     </section>
   );
 }

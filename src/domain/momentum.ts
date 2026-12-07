@@ -3,11 +3,11 @@ import type { ActiveTab, ClosedMonthRecord, Partner, ScenarioConfig } from './ty
 export type MilestoneId =
   | 'positive_surplus'
   | 'target_funded'
-  | 'super_boosted'
+  | 'household_setup'
   | 'stress_tested'
   | 'first_closeout';
 
-export type MomentumActionTarget = ActiveTab | 'close_month';
+export type MomentumActionTarget = ActiveTab | 'close_month' | 'onboarding';
 
 export interface ProgressMilestone {
   id: MilestoneId;
@@ -21,6 +21,7 @@ export interface ProgressMilestone {
 export interface HouseholdMomentumInput {
   netCashflowMonthly: number;
   savingsTargetMonthly: number;
+  onboardingCompleted?: boolean;
   partners?: Partner[];
   scenarios?: ScenarioConfig[];
   closedMonths?: ClosedMonthRecord[];
@@ -87,7 +88,7 @@ export function calculateOnTargetStreak(closedMonths: ClosedMonthRecord[] = []):
 export function calculateHouseholdMomentum({
   netCashflowMonthly,
   savingsTargetMonthly,
-  partners = [],
+  onboardingCompleted = false,
   scenarios = [],
   closedMonths = []
 }: HouseholdMomentumInput): HouseholdMomentumResult {
@@ -96,12 +97,7 @@ export function calculateHouseholdMomentum({
 
   const hasPositiveSurplus = safeNet > 0;
   const hasFundedTarget = safeTarget > 0 ? safeNet >= safeTarget : safeNet > 0;
-  const hasSuperBoost =
-    Array.isArray(partners) &&
-    partners.some(
-      (p) =>
-        Number.isFinite(Number(p?.salarySacrificeAmount)) && Number(p.salarySacrificeAmount) > 0
-    );
+  const hasCompletedSetup = Boolean(onboardingCompleted);
   const hasSavedScenario = Array.isArray(scenarios) && scenarios.length > 0;
   const hasClosedMonth = Array.isArray(closedMonths) && closedMonths.length > 0;
 
@@ -123,12 +119,12 @@ export function calculateHouseholdMomentum({
       actionTarget: 'overview'
     },
     {
-      id: 'super_boosted',
-      title: 'Tax-Smart Super',
-      summary: 'Boost pre-tax super via salary sacrifice for either partner.',
-      unlocked: hasSuperBoost,
-      actionLabel: 'Open Super Optimizer',
-      actionTarget: 'income'
+      id: 'household_setup',
+      title: 'Household Setup',
+      summary: 'Personalise Tandem in 60 seconds with your names, salaries & savings goal.',
+      unlocked: hasCompletedSetup,
+      actionLabel: 'Personalise in 60s',
+      actionTarget: 'onboarding'
     },
     {
       id: 'stress_tested',

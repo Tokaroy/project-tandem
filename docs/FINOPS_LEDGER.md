@@ -4,6 +4,39 @@
 
 ---
 
+## [2026-12-07] v1.10.2 Neutral Calculator & Compliance Hardening
+
+- **Generated At**: `2026-12-07T13:15:35.570Z`
+- **Session Tokens**: 16,466,947 total (1,178,158 input / 121,984 output / 15,166,805 cached · **92.8% cache hit**)
+- **Estimated LLM Cost**: **$4.1560 USD** (~$6.4418 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~46.4 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-medium` | pro | 118 | 929,007 | 105,701 | 14,392,475 | $4.0173 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 39 | 249,151 | 16,283 | 774,330 | $0.1387 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 77 | $3.0088 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 11 | $0.2432 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.4477 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0144 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0214 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 11 | $0.0422 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 9 | $0.0405 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 14 | $0.3177 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 2 | $0.0066 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- High-tier ('pro') steps account for 75.2% of session steps — keep Agent 4 on 'flash' and reserve 'pro' for high-risk math/security/architecture audits.
+
+---
 ## [2026-12-07] v1.10.1 Lighthouse 100 Polish
 
 - **Generated At**: `2026-12-07T12:54:08.979Z`
