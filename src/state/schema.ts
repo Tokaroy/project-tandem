@@ -159,7 +159,8 @@ export function cloneDefaultAppState(): AppState {
     scenarios: DEFAULT_APP_STATE.scenarios.map((s) =>
       createScenarioSnapshot(s.name, s, DEFAULT_APP_STATE.savingsTargetMonthly)
     ),
-    closedMonths: []
+    closedMonths: [],
+    onboardingCompleted: Boolean(DEFAULT_APP_STATE.onboardingCompleted)
   };
 }
 
@@ -242,6 +243,11 @@ export function migrateAndNormalizeAppState(raw: unknown): AppState {
       ? raw.activeScenarioId
       : scenarios[0]?.id || null;
 
+  // Existing saved states or backups without an explicit flag default to completed
+  // so returning users are never interrupted by first-run onboarding.
+  const onboardingCompleted =
+    typeof raw.onboardingCompleted === 'boolean' ? raw.onboardingCompleted : true;
+
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     partners,
@@ -250,7 +256,8 @@ export function migrateAndNormalizeAppState(raw: unknown): AppState {
     scenarioMode: Boolean(raw.scenarioMode),
     activeScenarioId,
     scenarios,
-    closedMonths: cloneClosedMonths(raw.closedMonths)
+    closedMonths: cloneClosedMonths(raw.closedMonths),
+    onboardingCompleted
   };
 }
 

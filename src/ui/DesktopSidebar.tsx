@@ -5,6 +5,7 @@ export interface DesktopSidebarProps {
   activeTab: ActiveTab;
   onTabChange: (tab: ActiveTab) => void;
   partners: Partner[];
+  onOpenOnboarding?: () => void;
   onOpenExport: () => void;
   onOpenAssumptions: () => void;
   onOpenFeedback: () => void;
@@ -15,6 +16,7 @@ export function DesktopSidebar({
   activeTab,
   onTabChange,
   partners,
+  onOpenOnboarding,
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
@@ -81,6 +83,11 @@ export function DesktopSidebar({
           v{APP_VERSION} · Export &amp; backup
         </button>
         <div className="sidebar-meta-links">
+          {onOpenOnboarding && (
+            <button type="button" className="sidebar-meta-btn" onClick={onOpenOnboarding}>
+              60s Setup
+            </button>
+          )}
           <button type="button" className="sidebar-meta-btn" onClick={onOpenAssumptions}>
             ATO Rates &amp; Math
           </button>

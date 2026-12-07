@@ -8,6 +8,7 @@ import {
 import {
   householdReducer,
   HOUSEHOLD_ACTIONS,
+  type CompleteOnboardingPayload,
   type HouseholdAction
 } from './householdReducer.ts';
 import type { ScenarioSnapshotInput } from '../domain/scenarios.ts';
@@ -51,6 +52,7 @@ export interface HouseholdActions {
   deleteScenario: (id: string) => void;
   selectScenario: (id: string) => void;
   closeMonth: (record: ClosedMonthRecord) => void;
+  completeOnboarding: (payload?: CompleteOnboardingPayload) => void;
   importState: (newState: unknown) => void;
 }
 
@@ -124,6 +126,8 @@ export function useHouseholdStore(): HouseholdStoreResult {
         dispatch({ type: HOUSEHOLD_ACTIONS.SELECT_SCENARIO, payload: id }),
       closeMonth: (record) =>
         dispatch({ type: HOUSEHOLD_ACTIONS.CLOSE_MONTH, payload: record }),
+      completeOnboarding: (payload) =>
+        dispatch({ type: HOUSEHOLD_ACTIONS.COMPLETE_ONBOARDING, payload }),
       importState: (newState) =>
         dispatch({ type: HOUSEHOLD_ACTIONS.IMPORT_STATE, payload: newState })
     }),

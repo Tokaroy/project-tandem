@@ -26,8 +26,14 @@ export const HOUSEHOLD_ACTIONS = Object.freeze({
   DELETE_SCENARIO: 'DELETE_SCENARIO',
   SELECT_SCENARIO: 'SELECT_SCENARIO',
   CLOSE_MONTH: 'CLOSE_MONTH',
+  COMPLETE_ONBOARDING: 'COMPLETE_ONBOARDING',
   IMPORT_STATE: 'IMPORT_STATE'
 } as const);
+
+export interface CompleteOnboardingPayload {
+  partners?: Partner[];
+  savingsTargetMonthly?: number;
+}
 
 export type HouseholdAction =
   | { type: typeof HOUSEHOLD_ACTIONS.UPDATE_PARTNERS; payload: Partner[] }
@@ -45,6 +51,10 @@ export type HouseholdAction =
   | { type: typeof HOUSEHOLD_ACTIONS.DELETE_SCENARIO; payload: string }
   | { type: typeof HOUSEHOLD_ACTIONS.SELECT_SCENARIO; payload: string }
   | { type: typeof HOUSEHOLD_ACTIONS.CLOSE_MONTH; payload: ClosedMonthRecord }
+  | {
+      type: typeof HOUSEHOLD_ACTIONS.COMPLETE_ONBOARDING;
+      payload?: CompleteOnboardingPayload;
+    }
   | { type: typeof HOUSEHOLD_ACTIONS.IMPORT_STATE; payload: unknown };
 
 /**
@@ -127,6 +137,23 @@ export function householdReducer(
       return {
         ...state,
         closedMonths: updated
+      };
+    }
+
+    case HOUSEHOLD_ACTIONS.COMPLETE_ONBOARDING: {
+      const payload = action.payload;
+      const nextPartners =
+        payload && Array.isArray(payload.partners) ? payload.partners : state.partners;
+      const rawTarget = payload?.savingsTargetMonthly;
+      const nextTarget =
+        rawTarget !== undefined && Number.isFinite(Number(rawTarget))
+          ? Math.max(0, Number(rawTarget))
+          : state.savingsTargetMonthly;
+      return {
+        ...state,
+        partners: nextPartners,
+        savingsTargetMonthly: nextTarget,
+        onboardingCompleted: true
       };
     }
 

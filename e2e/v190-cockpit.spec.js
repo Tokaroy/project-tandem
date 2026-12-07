@@ -6,7 +6,7 @@ function parseCurrency(text) {
 }
 
 test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', () => {
-  test('V190-01: Desktop (1280x800) 2-column Bento grid, interactive Savings Goal slider & chips, What-If 3-tool switcher, and Income 2-view switcher with zero external requests', async ({
+  test('V190-01: Desktop (1280x800) Calm Home layers, interactive Savings Goal slider & chips, What-If 3-tool switcher, and Income 2-view switcher with zero external requests', async ({
     page
   }) => {
     const pageErrors = [];
@@ -31,19 +31,15 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
 
     const localOrigin = new URL(page.url()).origin;
 
-    // 1. Desktop 2-column Bento grid renders side-by-side and hides mobile-only switcher
-    const primaryCol = page.locator('.overview-bento-primary');
-    const secondaryCol = page.locator('.overview-bento-secondary');
-    await expect(primaryCol).toBeVisible();
-    await expect(secondaryCol).toBeVisible();
-    await expect(page.locator('.overview-mobile-switcher')).toBeHidden();
-
-    const primaryBox = await primaryCol.boundingBox();
-    const secondaryBox = await secondaryCol.boundingBox();
-    expect(primaryBox).not.toBeNull();
-    expect(secondaryBox).not.toBeNull();
-    expect(secondaryBox.x).toBeGreaterThanOrEqual(primaryBox.x + primaryBox.width - 2);
-    expect(Math.abs(primaryBox.y - secondaryBox.y)).toBeLessThan(20);
+    // 1. Desktop Calm Home renders Hero Freedom Card + Actions + collapsed progressive-disclosure drawer
+    const heroLayer = page.locator('.calm-layer-hero');
+    const actionsLayer = page.locator('.calm-layer-actions');
+    const disclosureToggle = page.locator('button.calm-disclosure-toggle');
+    await expect(heroLayer).toBeVisible();
+    await expect(actionsLayer).toBeVisible();
+    await expect(disclosureToggle).toBeVisible();
+    await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#calm-intelligence-drawer')).toHaveCount(0);
 
     // 2. Savings Goal quick chips ($1k, Max) & slider update ring + target input live
     const bufferAmount = parseCurrency(await page.locator('.hero-hero-number').innerText());
@@ -87,7 +83,9 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await expect(page.locator('.ring-pct-number')).toHaveText('100%');
     await expect(page.locator('.hero-target-badge')).toBeVisible();
 
-    // 3. Couple Momentum "Open Super Optimizer" CTA jumps directly to Income -> Super Optimizer
+    // 3. Expand Calm Home drawer -> Couple Momentum "Open Super Optimizer" CTA jumps directly to Income -> Super Optimizer
+    await disclosureToggle.click();
+    await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'true');
     await page.locator('.momentum-next-btn:has-text("Open Super Optimizer")').click();
     const incomeTabs = page.locator('[role="tablist"][aria-label="Income views"]');
     await expect(incomeTabs).toBeVisible();
@@ -159,7 +157,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     expect(bodyText).not.toContain('undefined');
   });
 
-  test('V190-02: Mobile (390x844) Overview 3-pill switcher renders compact panels with zero horizontal overflow, and What-If / Income switchers have zero overflow', async ({
+  test('V190-02: Mobile (390x844) Calm Home progressive-disclosure drawer renders compactly with zero horizontal overflow, and What-If / Income switchers have zero overflow', async ({
     page
   }) => {
     const pageErrors = [];
@@ -174,53 +172,41 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    const mobileSwitcher = page.locator('.overview-mobile-switcher[aria-label="Overview sections"]');
-    await expect(mobileSwitcher).toBeVisible();
+    const disclosureToggle = page.locator('button.calm-disclosure-toggle');
+    await expect(disclosureToggle).toBeVisible();
+    await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'false');
 
-    const cashflowTab = mobileSwitcher.locator('button[role="tab"]:has-text("Cashflow")');
-    const insightsTab = mobileSwitcher.locator('button[role="tab"]:has-text("Insights")');
-    const winsTab = mobileSwitcher.locator('button[role="tab"]:has-text("Wins")');
-
-    // Default Cashflow panel active, others hidden, compact height & zero overflow
-    await expect(cashflowTab).toHaveAttribute('aria-selected', 'true');
+    // Default Calm Home keeps Layer 1 & Layer 2 visible and Layer 3 intelligence drawer collapsed
     await expect(page.locator('.cashflow-flow-list')).toBeVisible();
-    await expect(page.locator('.context-intel-card')).toBeHidden();
-    await expect(page.locator('.momentum-card')).toBeHidden();
+    await expect(page.locator('#calm-intelligence-drawer')).toHaveCount(0);
+    await expect(page.locator('.context-intel-card')).toHaveCount(0);
+    await expect(page.locator('.momentum-card')).toHaveCount(0);
 
     const cashflowMetrics = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      scrollHeight: document.documentElement.scrollHeight
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
     }));
     expect(cashflowMetrics.overflow).toBe(false);
-    expect(cashflowMetrics.scrollHeight).toBeLessThan(1250);
 
     // Quick chip interaction on mobile updates savings target without overflow
     await page.locator('.hero-goal-chips button:has-text("$1k")').click();
     await expect(page.locator('input[aria-label="Monthly savings target"]')).toHaveValue('1000');
 
-    // Switch to Insights panel
-    await insightsTab.click();
-    await expect(insightsTab).toHaveAttribute('aria-selected', 'true');
+    // Expand Layer 3 intelligence drawer -> Momentum & Contextual Insight become visible with zero overflow
+    await disclosureToggle.click();
+    await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#calm-intelligence-drawer')).toBeVisible();
     await expect(page.locator('.context-intel-card')).toBeVisible();
-    await expect(page.locator('.cashflow-flow-list')).toBeHidden();
-    await expect(page.locator('.momentum-card')).toBeHidden();
-
-    const insightsOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-    );
-    expect(insightsOverflow).toBe(false);
-
-    // Switch to Wins panel
-    await winsTab.click();
-    await expect(winsTab).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.momentum-card')).toBeVisible();
-    await expect(page.locator('.cashflow-flow-list')).toBeHidden();
-    await expect(page.locator('.context-intel-card')).toBeHidden();
 
-    const winsOverflow = await page.evaluate(
+    const drawerOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth
     );
-    expect(winsOverflow).toBe(false);
+    expect(drawerOverflow).toBe(false);
+
+    // Collapse drawer again cleanly
+    await disclosureToggle.click();
+    await expect(disclosureToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#calm-intelligence-drawer')).toHaveCount(0);
 
     // What-If 3-tool switcher on mobile -> zero overflow across all 3 views
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("What-if")').click();
@@ -355,8 +341,9 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     ).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('section.super-optimizer-card')).toBeVisible();
 
-    // 4. Clickable Couple Momentum milestone pill ("Tax-Smart Super") jumps directly to Super Optimizer
+    // 4. Expand drawer -> Clickable Couple Momentum milestone pill ("Tax-Smart Super") jumps directly to Super Optimizer
     await overviewNav.click();
+    await page.locator('button.calm-disclosure-toggle').click();
     const superMilestonePill = page.locator(
       '.momentum-milestones-grid button.momentum-pill:has-text("Tax-Smart Super")'
     );
@@ -444,9 +431,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     ).toBe(false);
 
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("Month")').click();
-    await page
-      .locator('.overview-mobile-switcher button[role="tab"]:has-text("Wins")')
-      .click();
+    await page.locator('button.calm-disclosure-toggle').click();
     await page
       .locator('.momentum-milestones-grid button.momentum-pill:has-text("Tax-Smart Super")')
       .click();

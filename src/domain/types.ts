@@ -86,6 +86,7 @@ export interface AppState {
   activeScenarioId: string | null;
   scenarios: ScenarioConfig[];
   closedMonths: ClosedMonthRecord[];
+  onboardingCompleted: boolean;
 }
 
 export type PartnerInput = Partial<Partner>;

@@ -407,9 +407,7 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
         expect(hasOverflow, `${vp.label} (${vp.width}px) overflow on tab ${tabLabel}`).toBe(false);
 
         if (tabLabel === 'Month') {
-          await page
-            .locator('.overview-mobile-switcher button[role="tab"]:has-text("Insights")')
-            .click();
+          await page.locator('button.calm-disclosure-toggle').click();
         }
         if (tabLabel === 'Income') {
           await page

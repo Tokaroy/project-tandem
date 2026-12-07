@@ -4,6 +4,33 @@
 
 ---
 
+## [2026-12-07] v1.10.0 Calm Home & 60-Second Onboarding
+
+- **Generated At**: `2026-12-07T11:49:51.587Z`
+- **Session Tokens**: 4,477,055 total (517,735 input / 63,253 output / 3,896,067 cached · **88.3% cache hit**)
+- **Estimated LLM Cost**: **$1.7452 USD** (~$2.7051 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~36.3 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-medium` | pro | 51 | 499,175 | 62,912 | 3,882,436 | $1.7384 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 2 | 18,560 | 341 | 13,631 | $0.0068 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 24 | $1.0475 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 11 | $0.2432 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.4477 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 2 | $0.0068 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- High-tier ('pro') steps account for 96.2% of session steps — keep Agent 4 on 'flash' and reserve 'pro' for high-risk math/security/architecture audits.
+
+---
 ## [2026-12-07] v1.9.1: Tactile Craft & Interactive Cockpit Polish
 
 - **Generated At**: `2026-12-07T11:14:37.746Z`

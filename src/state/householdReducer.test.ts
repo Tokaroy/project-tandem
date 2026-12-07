@@ -252,6 +252,54 @@ describe('state/householdReducer â€” Pure State Transitions & Guards', () =
     }
   });
 
+  it('handles COMPLETE_ONBOARDING with custom payload and skip without payload', () => {
+    const initial = cloneDefaultAppState();
+    expect(initial.onboardingCompleted).toBe(false);
+
+    // Skip flow (no payload): preserves partners & savings target, sets onboardingCompleted: true
+    const skipped = householdReducer(initial, {
+      type: HOUSEHOLD_ACTIONS.COMPLETE_ONBOARDING
+    });
+    expect(skipped.onboardingCompleted).toBe(true);
+    expect(skipped.partners).toBe(initial.partners);
+    expect(skipped.savingsTargetMonthly).toBe(initial.savingsTargetMonthly);
+
+    // Complete with custom payload: updates partners, sanitizes savings target, sets onboardingCompleted: true
+    const customPartners = [
+      { ...initial.partners[0], name: 'Maya', initials: 'MA', salary: 140000 },
+      { ...initial.partners[1], name: 'Liam', initials: 'LI', salary: 100000 }
+    ];
+    const completed = householdReducer(initial, {
+      type: HOUSEHOLD_ACTIONS.COMPLETE_ONBOARDING,
+      payload: {
+        partners: customPartners,
+        savingsTargetMonthly: 2200
+      }
+    });
+    expect(completed.onboardingCompleted).toBe(true);
+    expect(completed.partners).toEqual(customPartners);
+    expect(completed.savingsTargetMonthly).toBe(2200);
+
+    // Negative or non-finite savings target in payload is sanitized
+    const negativeTarget = householdReducer(initial, {
+      type: HOUSEHOLD_ACTIONS.COMPLETE_ONBOARDING,
+      payload: {
+        savingsTargetMonthly: -500
+      }
+    });
+    expect(negativeTarget.onboardingCompleted).toBe(true);
+    expect(negativeTarget.savingsTargetMonthly).toBe(0);
+
+    const nanTarget = householdReducer(initial, {
+      type: HOUSEHOLD_ACTIONS.COMPLETE_ONBOARDING,
+      payload: {
+        savingsTargetMonthly: Number.NaN
+      }
+    });
+    expect(nanTarget.onboardingCompleted).toBe(true);
+    expect(nanTarget.savingsTargetMonthly).toBe(initial.savingsTargetMonthly);
+  });
+
   it('returns original state reference on unknown or missing actions', () => {
     const initial = cloneDefaultAppState();
     expect(householdReducer(initial, { type: 'UNKNOWN_ACTION' } as never)).toBe(initial);

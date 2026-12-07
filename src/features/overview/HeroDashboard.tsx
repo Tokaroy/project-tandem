@@ -10,7 +10,9 @@ import {
   ArrowRight,
   TrendingUp,
   Home,
-  SlidersHorizontal
+  SlidersHorizontal,
+  ChevronDown,
+  Wand2
 } from 'lucide-react';
 import { formatMoney } from '../../utils/formatters.ts';
 import { summariseExpensesByType } from '../../domain/categories.ts';
@@ -20,6 +22,7 @@ import {
   getCalendarMonthContext
 } from '../../domain/insights.ts';
 import { calculateHouseholdMomentum, type MomentumActionTarget } from '../../domain/momentum.ts';
+import { buildCalmSummaryText } from '../../domain/onboarding.ts';
 import type {
   ActiveTab,
   ClosedMonthRecord,
@@ -31,11 +34,10 @@ import type {
 } from '../../domain/types.ts';
 import { FinancialCopilot } from './FinancialCopilot.tsx';
 
-export type OverviewMobilePanel = 'cashflow' | 'insights' | 'wins';
-
 export interface HeroDashboardProps {
   data: HouseholdCalculationResult;
   scenarioMode: boolean;
+  onboardingCompleted?: boolean;
   savingsTargetMonthly?: number;
   baselineSavingsTarget?: number;
   onSavingsChange?: (target: number) => void;
@@ -46,6 +48,8 @@ export interface HeroDashboardProps {
   onCloseMonth?: (record: ClosedMonthRecord) => void;
   onModelStressTest?: (insight: ContextualInsight) => void;
   onNavigateTab?: (tab: ActiveTab, subView?: string) => void;
+  onOpenOnboarding?: () => void;
+  onSkipOnboarding?: () => void;
   onOpenExport?: () => void;
   onOpenAssumptions?: () => void;
   onOpenFeedback?: () => void;
@@ -55,6 +59,7 @@ export interface HeroDashboardProps {
 export function HeroDashboard({
   data,
   scenarioMode,
+  onboardingCompleted = true,
   savingsTargetMonthly,
   baselineSavingsTarget,
   onSavingsChange,
@@ -65,6 +70,8 @@ export function HeroDashboard({
   onCloseMonth,
   onModelStressTest,
   onNavigateTab,
+  onOpenOnboarding,
+  onSkipOnboarding,
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
@@ -72,7 +79,7 @@ export function HeroDashboard({
 }: HeroDashboardProps) {
   const [isMonthClosed, setIsMonthClosed] = useState(false);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
-  const [mobilePanel, setMobilePanel] = useState<OverviewMobilePanel>('cashflow');
+  const [isIntelligenceOpen, setIsIntelligenceOpen] = useState(false);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
   const toolsBtnRef = useRef<HTMLButtonElement | null>(null);
   const closeMonthBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -175,6 +182,13 @@ export function HeroDashboard({
   const actualBaselineHitTarget = actualBaselineBuffer >= actualBaselineTarget;
   const isTargetFunded = targetPct >= 100 && buffer > 0;
 
+  const calmSummaryText = buildCalmSummaryText({
+    netCashflowMonthly: buffer,
+    savingsTargetMonthly: target,
+    freeAfterSavings,
+    expenseCount: expenseList.length
+  });
+
   const momentum = calculateHouseholdMomentum({
     netCashflowMonthly: actualBaselineBuffer,
     savingsTargetMonthly: actualBaselineTarget,
@@ -213,7 +227,10 @@ export function HeroDashboard({
     3000,
     Math.ceil(Math.max(buffer, target, 2000) / 500) * 500
   );
-  const sliderFillPct = Math.min(100, Math.max(0, Math.round((Math.min(target, sliderMax) / sliderMax) * 100)));
+  const sliderFillPct = Math.min(
+    100,
+    Math.max(0, Math.round((Math.min(target, sliderMax) / sliderMax) * 100))
+  );
   const maxFundableTarget = Math.max(0, Math.floor(buffer / 50) * 50);
   const quickTargetPresets = [
     { label: '$500', value: 500 },
@@ -223,7 +240,7 @@ export function HeroDashboard({
   ];
 
   return (
-    <section className="hero-dashboard-section" aria-label="Monthly Household Overview">
+    <section className="hero-dashboard-section calm-home-layout" aria-label="Monthly Household Overview">
       {/* Month & Partner Avatar Pill Header */}
       <div className="hero-top-row">
         <div className="month-pill-label">{monthContext.currentMonthName}</div>
@@ -252,6 +269,18 @@ export function HeroDashboard({
 
             {isToolsOpen && (
               <div className="mobile-tools-menu" role="menu">
+                <button
+                  type="button"
+                  className="mobile-tools-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsToolsOpen(false);
+                    onOpenOnboarding?.();
+                  }}
+                >
+                  <Wand2 size={15} />
+                  <span>60-Second Setup</span>
+                </button>
                 <button
                   type="button"
                   className="mobile-tools-item"
@@ -306,368 +335,398 @@ export function HeroDashboard({
         </div>
       </div>
 
-      {/* Tactile Bento Cockpit Grid (2-col on desktop, focused switcher on mobile) */}
-      <div className="overview-bento-grid">
-        <div className="overview-bento-primary">
-          {/* Main Ring & Hero Surplus Display */}
-          <div className="hero-cockpit-card">
-            <div className="hero-main-banner">
-              <div className="ring-container">
-                <svg
-                  width="118"
-                  height="118"
-                  viewBox="0 0 118 118"
-                  className="progress-ring-svg"
-                  aria-hidden="true"
-                >
-                  <circle cx="59" cy="59" r="54" className="ring-bg" />
-                  <circle
-                    cx="59"
-                    cy="59"
-                    r="54"
-                    className={`ring-bar${isTargetFunded ? ' ring-bar-complete' : ''}`}
-                    strokeDasharray="339"
-                    strokeDashoffset={ringOffset}
-                  />
-                </svg>
-                <div className="ring-inner-text">
-                  <div className="ring-pct-number">{targetPct}%</div>
-                  <div className="ring-pct-label">{isTargetFunded ? 'target hit' : 'of target'}</div>
-                </div>
-              </div>
-
-              <div className="hero-number-col">
-                <div className={`hero-hero-number ${buffer < 0 ? 'text-deficit' : 'text-surplus'}`}>
-                  {formatMoney(buffer)}
-                </div>
-                <div className="hero-free-subtext">
-                  left over. <span className="text-mint">{formatMoney(freeAfterSavings)}</span> free after
-                  savings.
-                </div>
-                {isTargetFunded && (
-                  <div className="hero-target-badge" aria-label="Monthly savings target funded">
-                    <Check size={12} aria-hidden="true" />
-                    <span>
-                      {momentum.onTargetStreak >= 2
-                        ? `Goal funded · ${momentum.onTargetStreak}-mo streak`
-                        : 'Savings goal funded'}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Interactive Savings Goal Slider & Quick Chips */}
-            <div className="hero-tactile-goal">
-              <div className="hero-tactile-goal-top">
-                <span className="hero-tactile-label">
-                  {scenarioMode ? 'Scenario savings goal' : 'Monthly savings goal'}
-                </span>
-                <div className="hero-goal-chips" role="group" aria-label="Quick savings goal presets">
-                  {quickTargetPresets.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      aria-pressed={target === preset.value}
-                      className={`hero-goal-chip${target === preset.value ? ' active' : ''}`}
-                      onClick={() => onSavingsChange?.(preset.value)}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={sliderMax}
-                step={50}
-                aria-label="Adjust monthly savings target slider"
-                aria-valuetext={formatMoney(target)}
-                className="hero-goal-slider"
-                style={{ '--slider-fill': `${sliderFillPct}%` } as CSSProperties}
-                value={Math.min(target, sliderMax)}
-                onChange={(e) => {
-                  const parsed = Number(e.target.value);
-                  onSavingsChange?.(Number.isFinite(parsed) ? Math.max(0, parsed) : 0);
-                }}
-              />
-            </div>
-
-            {/* 1-Tap Quick Play Impulse Strip */}
-            <div className="quick-play-strip" role="group" aria-label="Quick play tools">
-              <button
-                type="button"
-                className="quick-play-card"
-                onClick={() => onNavigateTab?.('scenario', 'mortgage')}
-              >
-                <span className="quick-play-icon" aria-hidden="true">
-                  <SlidersHorizontal size={14} />
-                </span>
-                <span className="quick-play-label">Rate Hike</span>
-              </button>
-              <button
-                type="button"
-                className="quick-play-card"
-                onClick={() => onNavigateTab?.('scenario', 'property')}
-              >
-                <span className="quick-play-icon" aria-hidden="true">
-                  <Home size={14} />
-                </span>
-                <span className="quick-play-label">Buy a Home</span>
-              </button>
-              <button
-                type="button"
-                className="quick-play-card"
-                onClick={() => onNavigateTab?.('income', 'super')}
-              >
-                <span className="quick-play-icon" aria-hidden="true">
-                  <TrendingUp size={14} />
-                </span>
-                <span className="quick-play-label">Boost Super</span>
-              </button>
-            </div>
-
-            {/* Segmented Cashflow Proportion Bar */}
-            <div className="segmented-bar-container">
-              <div className="segmented-flow-bar">
-                <div
-                  className="flow-segment segment-fixed"
-                  style={{ width: `${fixedPct}%` }}
-                  title={`Fixed Commitments: ${fixedPct}%`}
-                />
-                <div
-                  className="flow-segment segment-flexible"
-                  style={{ width: `${flexPct}%` }}
-                  title={`Flexible Outgoings: ${flexPct}%`}
-                />
-                <div
-                  className="flow-segment segment-savings"
-                  style={{ width: `${savingsPct}%` }}
-                  title={`Savings Target: ${savingsPct}%`}
-                />
-                <div
-                  className="flow-segment segment-unspoken"
-                  style={{ width: `${freePct}%`, flex: usable > 0 && freePct > 0 ? 1 : 'none' }}
-                  title={`Unspoken For: ${freePct}%`}
-                />
-              </div>
-              <div className="segmented-bar-labels">
-                <span>Fixed {formatMoney(fixedExpensesVal)}</span>
-                <span>Flexible {formatMoney(flexibleExpensesVal)}</span>
-                <span className="text-mint">Yours {formatMoney(freeAfterSavings)}</span>
-              </div>
-            </div>
+      {/* First-Run 60-Second Setup Banner (non-blocking, safely dismissible) */}
+      {!onboardingCompleted && (
+        <div
+          className="onboarding-welcome-banner"
+          role="region"
+          aria-label="60-second personal setup"
+        >
+          <div className="onboarding-welcome-copy">
+            <span className="onboarding-welcome-eyebrow">60-Second Setup</span>
+            <p className="onboarding-welcome-text">
+              Replace the demo numbers with your own names, salaries &amp; savings goal.
+            </p>
           </div>
-
-          {/* Mobile Compact View Switcher */}
-          <div
-            className="overview-mobile-switcher"
-            role="tablist"
-            aria-label="Overview sections"
-          >
+          <div className="onboarding-welcome-actions">
             <button
               type="button"
-              role="tab"
-              aria-selected={mobilePanel === 'cashflow'}
-              className={`cockpit-switch-btn${mobilePanel === 'cashflow' ? ' active' : ''}`}
-              onClick={() => setMobilePanel('cashflow')}
+              className="onboarding-welcome-cta"
+              onClick={onOpenOnboarding}
             >
-              Cashflow
+              <span>Personalise in 60s</span>
+              <ArrowRight size={13} aria-hidden="true" />
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={mobilePanel === 'insights'}
-              className={`cockpit-switch-btn${mobilePanel === 'insights' ? ' active' : ''}`}
-              onClick={() => setMobilePanel('insights')}
+              className="onboarding-welcome-skip"
+              onClick={onSkipOnboarding}
             >
-              Insights
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobilePanel === 'wins'}
-              className={`cockpit-switch-btn${mobilePanel === 'wins' ? ' active' : ''}`}
-              onClick={() => setMobilePanel('wins')}
-            >
-              Wins ({momentum.unlockedCount}/{momentum.totalCount})
-            </button>
-          </div>
-
-          <div
-            className={`overview-panel-block${mobilePanel !== 'cashflow' ? ' overview-mobile-hidden' : ''}`}
-          >
-            {/* Interactive 2x2 KPI Bento Tiles (tappable live navigation) */}
-            <div className="cashflow-flow-list kpi-bento-grid">
-              <button
-                type="button"
-                className="flow-row kpi-tile-btn"
-                onClick={() => onNavigateTab?.('income', 'salaries')}
-              >
-                <div className="kpi-tile-top">
-                  <div className="flow-row-title">Coming in</div>
-                  <ArrowRight size={13} className="kpi-tile-arrow" aria-hidden="true" />
-                </div>
-                <div className="flow-row-amount text-mint">{formatMoney(usable)}</div>
-                <div className="flow-row-sub">
-                  {p1Name} {formatMoney(p1Usable)} · {p2Name} {formatMoney(p2Usable)}
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className="flow-row kpi-tile-btn"
-                onClick={() => onNavigateTab?.('expenses')}
-              >
-                <div className="kpi-tile-top">
-                  <div className="flow-row-title">Going out</div>
-                  <ArrowRight size={13} className="kpi-tile-arrow" aria-hidden="true" />
-                </div>
-                <div className="flow-row-amount text-slate">{formatMoney(expenses)}</div>
-                <div className="flow-row-sub">
-                  {expenseList.length} regular {expenseList.length === 1 ? 'outgoing' : 'outgoings'}
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className="flow-row kpi-tile-btn"
-                onClick={() => onNavigateTab?.('income', 'super')}
-              >
-                <div className="kpi-tile-top">
-                  <div className="flow-row-title">Super building</div>
-                  <ArrowRight size={13} className="kpi-tile-arrow" aria-hidden="true" />
-                </div>
-                <div className="flow-row-amount text-slate">{formatMoney(superMonthly)}</div>
-                <div className="flow-row-sub">{formatMoney(superMonthly * 12)} a year employer SG</div>
-              </button>
-
-              <div className="flow-row savings-target-row kpi-tile-static">
-                <div className="kpi-tile-top">
-                  <div className="flow-row-title">Monthly savings target</div>
-                  <span className="kpi-funded-tag">{targetPct}%</span>
-                </div>
-                <div className="savings-target-control">
-                  <span className="savings-target-prefix" aria-hidden="true">
-                    $
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="100"
-                    aria-label="Monthly savings target"
-                    className="savings-target-input"
-                    value={target}
-                    onChange={(e) => {
-                      const raw = Number(e.target.value);
-                      const parsed = Number.isFinite(raw) ? Math.max(0, raw) : 0;
-                      onSavingsChange?.(parsed);
-                    }}
-                  />
-                </div>
-                <div className="flow-row-sub">
-                  {scenarioMode ? 'Scenario goal' : 'Baseline goal'} · {targetPct}% funded
-                </div>
-              </div>
-            </div>
-
-            {/* Close Out Month Action Button */}
-            <button
-              ref={closeMonthBtnRef}
-              type="button"
-              className={`btn-close-month${closeoutMetrics.isCurrentMonthClosed ? ' btn-close-month-closed' : ''}`}
-              onClick={handleCloseMonth}
-            >
-              {closeoutMetrics.isCurrentMonthClosed
-                ? `${monthContext.currentMonthName} closed out ✓`
-                : `Close out ${monthContext.currentMonthName}`}
+              Skip &amp; explore demo
             </button>
           </div>
         </div>
+      )}
 
-        <div className="overview-bento-secondary">
-          {/* Couple Momentum & Progress Milestones */}
-          <div
-            className={`momentum-card${mobilePanel !== 'wins' ? ' overview-mobile-hidden' : ''}`}
-            aria-label="Couple progress milestones"
-          >
-            <div className="momentum-header">
-              <div className="momentum-title-group">
-                <span className="momentum-eyebrow">Couple Momentum</span>
-                <h3 className="momentum-level-title">{momentum.levelLabel}</h3>
-              </div>
-              <div className="momentum-badges">
-                {momentum.onTargetStreak >= 1 && (
-                  <span className="momentum-streak-pill">
-                    <Flame size={12} aria-hidden="true" />
-                    <span>{momentum.onTargetStreak}-mo streak</span>
-                  </span>
-                )}
-                <span className="momentum-count-pill">
-                  {momentum.unlockedCount} / {momentum.totalCount} wins
-                </span>
-              </div>
-            </div>
-
-            <div
-              className="momentum-progress-track"
-              role="progressbar"
-              aria-valuenow={momentum.progressPct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`Household milestones progress: ${momentum.unlockedCount} of ${momentum.totalCount}`}
+      {/* Layer 1: Hero Freedom Card with Plain-Language Summary */}
+      <div className="hero-cockpit-card calm-layer-hero">
+        <div className="hero-main-banner">
+          <div className="ring-container">
+            <svg
+              width="118"
+              height="118"
+              viewBox="0 0 118 118"
+              className="progress-ring-svg"
+              aria-hidden="true"
             >
-              <div
-                className="momentum-progress-fill"
-                style={{ width: `${momentum.progressPct}%` }}
+              <circle cx="59" cy="59" r="54" className="ring-bg" />
+              <circle
+                cx="59"
+                cy="59"
+                r="54"
+                className={`ring-bar${isTargetFunded ? ' ring-bar-complete' : ''}`}
+                strokeDasharray="339"
+                strokeDashoffset={ringOffset}
               />
+            </svg>
+            <div className="ring-inner-text">
+              <div className="ring-pct-number">{targetPct}%</div>
+              <div className="ring-pct-label">{isTargetFunded ? 'target hit' : 'of target'}</div>
             </div>
+          </div>
 
-            <div className="momentum-milestones-grid" role="list">
-              {momentum.milestones.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="listitem"
-                  aria-label={`${m.title}: ${m.unlocked ? 'Unlocked' : 'Not yet unlocked'}`}
-                  className={`momentum-pill${m.unlocked ? ' momentum-pill-unlocked' : ' momentum-pill-actionable'}`}
-                  title={m.summary}
-                  onClick={() => handleMomentumAction(m.actionTarget)}
-                >
-                  <span className="momentum-pill-marker" aria-hidden="true">
-                    {m.unlocked ? <Check size={11} /> : <span className="momentum-dot" />}
-                  </span>
-                  <span className="momentum-pill-text">{m.title}</span>
-                </button>
-              ))}
+          <div className="hero-number-col">
+            <div className={`hero-hero-number ${buffer < 0 ? 'text-deficit' : 'text-surplus'}`}>
+              {formatMoney(buffer)}
             </div>
-
-            {nextMilestone ? (
-              <div className="momentum-next-row">
-                <span className="momentum-next-copy">
-                  <strong>Next win:</strong> {nextMilestone.summary}
+            <div className="hero-free-subtext">
+              left over. <span className="text-mint">{formatMoney(freeAfterSavings)}</span> free after
+              savings.
+            </div>
+            {isTargetFunded && (
+              <div className="hero-target-badge" aria-label="Monthly savings target funded">
+                <Check size={12} aria-hidden="true" />
+                <span>
+                  {momentum.onTargetStreak >= 2
+                    ? `Goal funded · ${momentum.onTargetStreak}-mo streak`
+                    : 'Savings goal funded'}
                 </span>
-                <button
-                  type="button"
-                  className="momentum-next-btn"
-                  onClick={() => handleMomentumAction(nextMilestone.actionTarget)}
-                >
-                  <span>{nextMilestone.actionLabel}</span>
-                  <ArrowRight size={13} aria-hidden="true" />
-                </button>
-              </div>
-            ) : (
-              <div className="momentum-complete-banner">
-                <Sparkles size={14} aria-hidden="true" />
-                <span>All 5 household clarity milestones unlocked together.</span>
               </div>
             )}
           </div>
+        </div>
 
-          <div
-            className={`overview-panel-block${mobilePanel !== 'insights' ? ' overview-mobile-hidden' : ''}`}
+        {/* Plain-Language Calm Summary */}
+        <p className="hero-calm-summary">{calmSummaryText}</p>
+
+        {/* Interactive Savings Goal Slider & Quick Chips */}
+        <div className="hero-tactile-goal">
+          <div className="hero-tactile-goal-top">
+            <span className="hero-tactile-label">
+              {scenarioMode ? 'Scenario savings goal' : 'Monthly savings goal'}
+            </span>
+            <div className="hero-goal-chips" role="group" aria-label="Quick savings goal presets">
+              {quickTargetPresets.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  aria-pressed={target === preset.value}
+                  className={`hero-goal-chip${target === preset.value ? ' active' : ''}`}
+                  onClick={() => onSavingsChange?.(preset.value)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={sliderMax}
+            step={50}
+            aria-label="Adjust monthly savings target slider"
+            aria-valuetext={formatMoney(target)}
+            className="hero-goal-slider"
+            style={{ '--slider-fill': `${sliderFillPct}%` } as CSSProperties}
+            value={Math.min(target, sliderMax)}
+            onChange={(e) => {
+              const parsed = Number(e.target.value);
+              onSavingsChange?.(Number.isFinite(parsed) ? Math.max(0, parsed) : 0);
+            }}
+          />
+        </div>
+
+        {/* Segmented Cashflow Proportion Bar */}
+        <div className="segmented-bar-container">
+          <div className="segmented-flow-bar">
+            <div
+              className="flow-segment segment-fixed"
+              style={{ width: `${fixedPct}%` }}
+              title={`Fixed Commitments: ${fixedPct}%`}
+            />
+            <div
+              className="flow-segment segment-flexible"
+              style={{ width: `${flexPct}%` }}
+              title={`Flexible Outgoings: ${flexPct}%`}
+            />
+            <div
+              className="flow-segment segment-savings"
+              style={{ width: `${savingsPct}%` }}
+              title={`Savings Target: ${savingsPct}%`}
+            />
+            <div
+              className="flow-segment segment-unspoken"
+              style={{ width: `${freePct}%`, flex: usable > 0 && freePct > 0 ? 1 : 'none' }}
+              title={`Unspoken For: ${freePct}%`}
+            />
+          </div>
+          <div className="segmented-bar-labels">
+            <span>Fixed {formatMoney(fixedExpensesVal)}</span>
+            <span>Flexible {formatMoney(flexibleExpensesVal)}</span>
+            <span className="text-mint">Yours {formatMoney(freeAfterSavings)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Layer 2: Interactive 2x2 KPI Tiles & 1-Tap Quick Play */}
+      <div className="calm-layer-actions">
+        {/* 1-Tap Quick Play Impulse Strip */}
+        <div className="quick-play-strip" role="group" aria-label="Quick play tools">
+          <button
+            type="button"
+            className="quick-play-card"
+            onClick={() => onNavigateTab?.('scenario', 'mortgage')}
           >
+            <span className="quick-play-icon" aria-hidden="true">
+              <SlidersHorizontal size={14} />
+            </span>
+            <span className="quick-play-label">Rate Hike</span>
+          </button>
+          <button
+            type="button"
+            className="quick-play-card"
+            onClick={() => onNavigateTab?.('scenario', 'property')}
+          >
+            <span className="quick-play-icon" aria-hidden="true">
+              <Home size={14} />
+            </span>
+            <span className="quick-play-label">Buy a Home</span>
+          </button>
+          <button
+            type="button"
+            className="quick-play-card"
+            onClick={() => onNavigateTab?.('income', 'super')}
+          >
+            <span className="quick-play-icon" aria-hidden="true">
+              <TrendingUp size={14} />
+            </span>
+            <span className="quick-play-label">Boost Super</span>
+          </button>
+        </div>
+
+        {/* Interactive 2x2 KPI Bento Tiles (tappable live navigation) */}
+        <div className="cashflow-flow-list kpi-bento-grid">
+          <button
+            type="button"
+            className="flow-row kpi-tile-btn"
+            onClick={() => onNavigateTab?.('income', 'salaries')}
+          >
+            <div className="kpi-tile-top">
+              <div className="flow-row-title">Coming in</div>
+              <ArrowRight size={13} className="kpi-tile-arrow" aria-hidden="true" />
+            </div>
+            <div className="flow-row-amount text-mint">{formatMoney(usable)}</div>
+            <div className="flow-row-sub">
+              {p1Name} {formatMoney(p1Usable)} · {p2Name} {formatMoney(p2Usable)}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="flow-row kpi-tile-btn"
+            onClick={() => onNavigateTab?.('expenses')}
+          >
+            <div className="kpi-tile-top">
+              <div className="flow-row-title">Going out</div>
+              <ArrowRight size={13} className="kpi-tile-arrow" aria-hidden="true" />
+            </div>
+            <div className="flow-row-amount text-slate">{formatMoney(expenses)}</div>
+            <div className="flow-row-sub">
+              {expenseList.length} regular {expenseList.length === 1 ? 'outgoing' : 'outgoings'}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="flow-row kpi-tile-btn"
+            onClick={() => onNavigateTab?.('income', 'super')}
+          >
+            <div className="kpi-tile-top">
+              <div className="flow-row-title">Super building</div>
+              <ArrowRight size={13} className="kpi-tile-arrow" aria-hidden="true" />
+            </div>
+            <div className="flow-row-amount text-slate">{formatMoney(superMonthly)}</div>
+            <div className="flow-row-sub">{formatMoney(superMonthly * 12)} a year employer SG</div>
+          </button>
+
+          <div className="flow-row savings-target-row kpi-tile-static">
+            <div className="kpi-tile-top">
+              <div className="flow-row-title">Monthly savings target</div>
+              <span className="kpi-funded-tag">{targetPct}%</span>
+            </div>
+            <div className="savings-target-control">
+              <span className="savings-target-prefix" aria-hidden="true">
+                $
+              </span>
+              <input
+                type="number"
+                min="0"
+                step="100"
+                aria-label="Monthly savings target"
+                className="savings-target-input"
+                value={target}
+                onChange={(e) => {
+                  const raw = Number(e.target.value);
+                  const parsed = Number.isFinite(raw) ? Math.max(0, raw) : 0;
+                  onSavingsChange?.(parsed);
+                }}
+              />
+            </div>
+            <div className="flow-row-sub">
+              {scenarioMode ? 'Scenario goal' : 'Baseline goal'} · {targetPct}% funded
+            </div>
+          </div>
+        </div>
+
+        {/* Close Out Month Action Button */}
+        <button
+          ref={closeMonthBtnRef}
+          type="button"
+          className={`btn-close-month${closeoutMetrics.isCurrentMonthClosed ? ' btn-close-month-closed' : ''}`}
+          onClick={handleCloseMonth}
+        >
+          {closeoutMetrics.isCurrentMonthClosed
+            ? `${monthContext.currentMonthName} closed out ✓`
+            : `Close out ${monthContext.currentMonthName}`}
+        </button>
+      </div>
+
+      {/* Layer 3: Progressive-Disclosure Drawer for Household Intelligence & Couple Momentum */}
+      <div className="calm-disclosure-section">
+        <button
+          type="button"
+          className="calm-disclosure-toggle"
+          aria-expanded={isIntelligenceOpen}
+          aria-controls="calm-intelligence-drawer"
+          onClick={() => setIsIntelligenceOpen((prev) => !prev)}
+        >
+          <div className="calm-disclosure-heading">
+            <span className="calm-disclosure-title">
+              Household Intelligence &amp; Couple Momentum
+            </span>
+            <span className="calm-disclosure-sub">
+              {isIntelligenceOpen
+                ? 'Hide detailed insights & milestones'
+                : 'Tap to inspect tax brackets, 5-yr wealth & milestones'}
+            </span>
+          </div>
+
+          <div className="calm-disclosure-meta">
+            {momentum.onTargetStreak >= 1 && (
+              <span className="momentum-streak-pill">
+                <Flame size={12} aria-hidden="true" />
+                <span>{momentum.onTargetStreak}-mo streak</span>
+              </span>
+            )}
+            <span className="momentum-count-pill">
+              {momentum.unlockedCount} / {momentum.totalCount} wins
+            </span>
+            <span
+              className={`calm-disclosure-chevron${isIntelligenceOpen ? ' open' : ''}`}
+              aria-hidden="true"
+            >
+              <ChevronDown size={16} />
+            </span>
+          </div>
+        </button>
+
+        {isIntelligenceOpen && (
+          <div id="calm-intelligence-drawer" className="calm-disclosure-drawer">
+            {/* Couple Momentum & Progress Milestones */}
+            <div className="momentum-card" aria-label="Couple progress milestones">
+              <div className="momentum-header">
+                <div className="momentum-title-group">
+                  <span className="momentum-eyebrow">Couple Momentum</span>
+                  <h3 className="momentum-level-title">{momentum.levelLabel}</h3>
+                </div>
+                <div className="momentum-badges">
+                  {momentum.onTargetStreak >= 1 && (
+                    <span className="momentum-streak-pill">
+                      <Flame size={12} aria-hidden="true" />
+                      <span>{momentum.onTargetStreak}-mo streak</span>
+                    </span>
+                  )}
+                  <span className="momentum-count-pill">
+                    {momentum.unlockedCount} / {momentum.totalCount} wins
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className="momentum-progress-track"
+                role="progressbar"
+                aria-valuenow={momentum.progressPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Household milestones progress: ${momentum.unlockedCount} of ${momentum.totalCount}`}
+              >
+                <div
+                  className="momentum-progress-fill"
+                  style={{ width: `${momentum.progressPct}%` }}
+                />
+              </div>
+
+              <div className="momentum-milestones-grid" role="list">
+                {momentum.milestones.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="listitem"
+                    aria-label={`${m.title}: ${m.unlocked ? 'Unlocked' : 'Not yet unlocked'}`}
+                    className={`momentum-pill${m.unlocked ? ' momentum-pill-unlocked' : ' momentum-pill-actionable'}`}
+                    title={m.summary}
+                    onClick={() => handleMomentumAction(m.actionTarget)}
+                  >
+                    <span className="momentum-pill-marker" aria-hidden="true">
+                      {m.unlocked ? <Check size={11} /> : <span className="momentum-dot" />}
+                    </span>
+                    <span className="momentum-pill-text">{m.title}</span>
+                  </button>
+                ))}
+              </div>
+
+              {nextMilestone ? (
+                <div className="momentum-next-row">
+                  <span className="momentum-next-copy">
+                    <strong>Next win:</strong> {nextMilestone.summary}
+                  </span>
+                  <button
+                    type="button"
+                    className="momentum-next-btn"
+                    onClick={() => handleMomentumAction(nextMilestone.actionTarget)}
+                  >
+                    <span>{nextMilestone.actionLabel}</span>
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <div className="momentum-complete-banner">
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>All 5 household clarity milestones unlocked together.</span>
+                </div>
+              )}
+            </div>
+
             {/* Contextual Intelligence Banner */}
             <div className="context-intel-card">
               <div className="intel-accent-bar" />
@@ -693,7 +752,7 @@ export function HeroDashboard({
               expenses={expenseList}
             />
           </div>
-        </div>
+        )}
       </div>
 
       {/* Rewarding Month Closed Modal Overlay */}

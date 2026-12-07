@@ -216,6 +216,43 @@ describe('state/schema â€” Migration, Normalization & Backup Validation', (
       });
       expect(nonArrayClosedMonths.closedMonths).toEqual([]);
     });
+
+    it('handles onboardingCompleted defaults and migration: fresh default is false, legacy missing flag is true, explicit boolean is preserved', () => {
+      const fresh = cloneDefaultAppState();
+      expect(fresh.onboardingCompleted).toBe(false);
+
+      // Legacy saved state missing onboardingCompleted defaults to true so returning users are never interrupted
+      const legacyMissing = migrateAndNormalizeAppState({
+        partners: fresh.partners,
+        expenses: fresh.expenses,
+        savingsTargetMonthly: 1500
+      });
+      expect(legacyMissing.onboardingCompleted).toBe(true);
+
+      // Explicit false is preserved
+      const explicitFalse = migrateAndNormalizeAppState({
+        partners: fresh.partners,
+        expenses: fresh.expenses,
+        onboardingCompleted: false
+      });
+      expect(explicitFalse.onboardingCompleted).toBe(false);
+
+      // Explicit true is preserved
+      const explicitTrue = migrateAndNormalizeAppState({
+        partners: fresh.partners,
+        expenses: fresh.expenses,
+        onboardingCompleted: true
+      });
+      expect(explicitTrue.onboardingCompleted).toBe(true);
+
+      // Non-boolean malformed value falls back safely to true
+      const malformed = migrateAndNormalizeAppState({
+        partners: fresh.partners,
+        expenses: fresh.expenses,
+        onboardingCompleted: 'nope' as never
+      });
+      expect(malformed.onboardingCompleted).toBe(true);
+    });
   });
 
   describe('validateBackupPayload', () => {

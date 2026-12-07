@@ -6,6 +6,11 @@ test.describe('Project Tandem v1.3.0 Features', () => {
   });
 
   test('V130-01: Verifies 5-Year Wealth Trajectory card in Financial Copilot', async ({ page }) => {
+    // Expand the v1.10.0 Calm Home progressive-disclosure drawer to access Financial Copilot
+    const disclosureToggle = page.locator('button.calm-disclosure-toggle');
+    await expect(disclosureToggle).toBeVisible();
+    await disclosureToggle.click();
+
     // Locate the 5-Yr Wealth copilot tab button
     const wealthTab = page.locator('.copilot-tab-btn:has-text("5-Yr Wealth")');
     await expect(wealthTab).toBeVisible();

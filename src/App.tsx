@@ -9,6 +9,7 @@ import { DesktopSidebar } from './ui/DesktopSidebar.tsx';
 import { NavTabs } from './ui/NavTabs.tsx';
 import { CelebrationToast, type CelebrationToastData } from './ui/CelebrationToast.tsx';
 import { HeroDashboard } from './features/overview/HeroDashboard.tsx';
+import { OnboardingRevealModal } from './features/onboarding/OnboardingRevealModal.tsx';
 import { IncomeSection, type IncomeSubView } from './features/income/IncomeSection.tsx';
 import { ExpenseSection } from './features/expenses/ExpenseSection.tsx';
 import { ScenarioEngine, type ScenarioToolTab } from './features/scenarios/ScenarioEngine.tsx';
@@ -26,6 +27,7 @@ export default function App() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [celebrationToast, setCelebrationToast] = useState<CelebrationToastData | null>(null);
   const toastCounterRef = useRef(0);
 
@@ -113,6 +115,20 @@ export default function App() {
     [actions, showCelebration]
   );
 
+  const handleCompleteOnboarding = useCallback(
+    (payload: { partners: Partner[]; savingsTargetMonthly: number }) => {
+      actions.completeOnboarding(payload);
+      setIsOnboardingOpen(false);
+      showCelebration('Household personalised', 'Your monthly freedom number is live.');
+    },
+    [actions, showCelebration]
+  );
+
+  const handleSkipOnboarding = useCallback(() => {
+    actions.completeOnboarding();
+    setIsOnboardingOpen(false);
+  }, [actions]);
+
   const handleSavingsTargetChange = useCallback(
     (nextTarget: number) => {
       if (appState.scenarioMode) {
@@ -179,6 +195,7 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         partners={appState.partners}
+        onOpenOnboarding={() => setIsOnboardingOpen(true)}
         onOpenExport={() => setIsExportModalOpen(true)}
         onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
@@ -192,6 +209,7 @@ export default function App() {
           <HeroDashboard
             data={calculatedData}
             scenarioMode={appState.scenarioMode}
+            onboardingCompleted={appState.onboardingCompleted}
             savingsTargetMonthly={dashboardSavingsTarget}
             baselineSavingsTarget={appState.savingsTargetMonthly}
             onSavingsChange={handleSavingsTargetChange}
@@ -202,6 +220,8 @@ export default function App() {
             onCloseMonth={handleCloseMonth}
             onModelStressTest={handleModelStressTest}
             onNavigateTab={handleNavigateTab}
+            onOpenOnboarding={() => setIsOnboardingOpen(true)}
+            onSkipOnboarding={handleSkipOnboarding}
             onOpenExport={() => setIsExportModalOpen(true)}
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
             onOpenFeedback={() => setIsFeedbackModalOpen(true)}
@@ -260,6 +280,14 @@ export default function App() {
       <CelebrationToast toast={celebrationToast} onDismiss={dismissCelebration} />
 
       {/* Modals & Tools */}
+      <OnboardingRevealModal
+        isOpen={isOnboardingOpen}
+        appState={appState}
+        onComplete={handleCompleteOnboarding}
+        onSkip={handleSkipOnboarding}
+        onClose={() => setIsOnboardingOpen(false)}
+      />
+
       <ExportModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}

@@ -101,6 +101,11 @@ test.describe('Project Tandem v1.3.2 Live Overview Intelligence & Closeout Suite
     const baselineBufferText = await page.locator('.hero-hero-number').innerText();
     const baselineBuffer = Number(baselineBufferText.replace(/[^0-9.-]/g, ''));
 
+    // Expand Calm Home progressive-disclosure drawer to inspect contextual insight
+    const disclosureToggle = page.locator('button.calm-disclosure-toggle');
+    await expect(disclosureToggle).toBeVisible();
+    await disclosureToggle.click();
+
     const modelBtn = page.locator('button.intel-link:has-text("Model it →")');
     await expect(modelBtn).toBeVisible();
     await modelBtn.click();

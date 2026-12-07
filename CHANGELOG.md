@@ -5,6 +5,18 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-07
+
+### Added & Changed
+- **3-Step 60-Second First-Run Onboarding Reveal (`src/domain/onboarding.ts`, `src/features/onboarding/OnboardingRevealModal.tsx`, `src/state/schema.ts`, `src/state/householdReducer.ts`, `src/state/useHouseholdStore.ts`)**:
+  - Added a guided 3-step onboarding flow (`Partner names` → `Gross annual salaries` → `Monthly savings goal` → `Freedom-Number Reveal`) with live ATO FY 2026–27 calculations, monogram avatar previews, keyboard focus trapping, and a `"Skip & explore demo"` button on both the non-blocking first-run banner and inside the modal.
+  - Added safe `onboardingCompleted` persistence (`false` on fresh installs, automatically normalized to `true` for existing users & legacy backups so returning households and automated tests are never interrupted) plus anytime re-entry via `"60s Setup"` in the Desktop Sidebar and Mobile Tools menu.
+- **3-Layer Calm Home Dashboard (`src/features/overview/HeroDashboard.tsx`, `src/styles/overview.css`)**:
+  - Decluttered the Month Overview into a breathable, centered 3-layer Editorial Warm Paper layout: **Layer 1** (Hero Freedom Card with plain-language `buildCalmSummaryText()` summary, interactive savings slider/chips, and cashflow proportion bar) → **Layer 2** (1-Tap Quick Play strip, Interactive 2×2 KPI Bento Tiles, and Close Out Month CTA) → **Layer 3** (progressive-disclosure drawer `Household Intelligence & Couple Momentum` collapsed by default with live wins/streak summary pills).
+- **`v1.10.0` Automated Test Coverage (`src/domain/onboarding.test.ts`, `src/state/schema.test.ts`, `src/state/householdReducer.test.ts`, `e2e/v1100-calm-onboarding.spec.js`)**: Added 15 new Vitest unit tests (238/238 total) and 3 new Playwright E2E specs (66/66 total) verifying onboarding completion, skip/legacy persistence, 3-layer Calm Home progressive disclosure, and zero horizontal overflow on desktop & mobile.
+
+---
+
 ## [1.9.1] - 2026-12-07
 
 ### Added & Changed

@@ -32,7 +32,11 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     await expect(targetBadge).toContainText('Savings goal funded');
     await expect(page.locator('.ring-pct-label')).toHaveText('target hit');
 
-    // 2. Couple Momentum card with progressbar and 5 milestone pills
+    // 2. Expand Calm Home progressive-disclosure drawer to inspect Couple Momentum card
+    const disclosureToggle = page.locator('button.calm-disclosure-toggle');
+    await expect(disclosureToggle).toBeVisible();
+    await disclosureToggle.click();
+
     const momentumCard = page.locator('.momentum-card[aria-label="Couple progress milestones"]');
     await expect(momentumCard).toBeVisible();
     await expect(momentumCard.locator('.momentum-level-title')).toHaveText('Building Momentum');
@@ -64,8 +68,9 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     await toastStatus.locator('.celebration-toast-close').click();
     await expect(toastStatus).toHaveCount(0);
 
-    // 4. Return to Month tab and close out the month -> sparkle burst, streak stat, celebration toast
+    // 4. Return to Month tab, expand intelligence drawer, and close out the month -> sparkle burst, streak stat, celebration toast
     await page.locator('.sidebar-nav-item:has-text("Overview")').click();
+    await disclosureToggle.click();
     await expect(momentumCard.locator('.momentum-level-title')).toHaveText('Strong Stride');
     await expect(momentumCard.locator('.momentum-count-pill')).toHaveText('4 / 5 wins');
 
@@ -110,6 +115,7 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     await expect(toastStatus).toContainText('Scenario locked in');
 
     await page.locator('.sidebar-nav-item:has-text("Overview")').click();
+    await disclosureToggle.click();
     const futureProofedPill = momentumCard.locator('[role="listitem"]', {
       hasText: 'Future-Proofed'
     });
@@ -143,8 +149,8 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    // Switch to Wins panel on mobile and verify Couple Momentum card with zero overflow
-    await page.locator('.overview-mobile-switcher button[role="tab"]:has-text("Wins")').click();
+    // Expand Calm Home progressive-disclosure drawer on mobile and verify Couple Momentum card with zero overflow
+    await page.locator('button.calm-disclosure-toggle').click();
     const momentumCard = page.locator('.momentum-card[aria-label="Couple progress milestones"]');
     await expect(momentumCard).toBeVisible();
     await momentumCard.scrollIntoViewIfNeeded();
@@ -159,8 +165,7 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     );
     expect(overviewOverflow).toBe(false);
 
-    // Switch back to Cashflow panel and close out the month on mobile -> verify 3-stat modal + CelebrationToast fit cleanly
-    await page.locator('.overview-mobile-switcher button[role="tab"]:has-text("Cashflow")').click();
+    // Close out the month on mobile (Layer 2 button is always accessible) -> verify 3-stat modal + CelebrationToast fit cleanly
     await page.locator('.btn-close-month').click();
 
     const monthClosedDialog = page.locator('[role="dialog"][aria-labelledby="month-closed-title"]');

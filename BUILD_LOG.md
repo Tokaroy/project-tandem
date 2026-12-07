@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #047] - 2026-12-07 (v1.10.0 Calm Home & 60-Second Onboarding OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Added pure `src/domain/onboarding.ts` (`derivePartnerInitials`, `buildCalmSummaryText`, `buildOnboardingPreview`), safe `onboardingCompleted` schema persistence & `COMPLETE_ONBOARDING` reducer action, and `src/features/onboarding/OnboardingRevealModal.tsx` (3-step names → salaries → savings goal → freedom-number reveal with `"Skip & explore demo"`).
+  - Decluttered `HeroDashboard.tsx` and `src/styles/overview.css` into a breathable 3-layer Calm Home (Hero Freedom Card with plain-language summary → Quick Play & 2×2 KPI Bento Tiles → progressive-disclosure drawer for Household Intelligence & Couple Momentum) while preserving the Editorial Warm Paper palette.
+  - Added `src/domain/onboarding.test.ts` (+13 tests), expanded `schema.test.ts` / `householdReducer.test.ts` (+2 tests), added `e2e/v1100-calm-onboarding.spec.js` (+3 E2E tests), and aligned existing overview E2E specs with the progressive-disclosure drawer.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit`)**: `APPROVED` — split `OnboardingRevealModalContent` to eliminate `set-state-in-effect`, annualised non-annual salary re-entry, added modal keyboard focus trap + focus restoration, used `ATO_TAX_CONFIG.defaultSuperGuaranteeRate`, and preserved reduced-motion chevron rotation; `oxlint` 0 warnings/errors.
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — 20 Vitest files / 238 unit tests passed, 66/66 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (`v1.10.0` total `$1.7452 USD`, 88.3% cache hit).
+
 ## [Build Run #046] - 2026-12-07 (v1.9.1 Tactile Craft & Interactive Cockpit Polish OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
