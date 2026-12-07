@@ -27,13 +27,38 @@ test.describe('Project Tandem — Adversarial & Security Test Suite', () => {
     expect(bodyText).not.toContain('undefined');
   });
 
-  test('ADV-02: 14-Day Paywall Trigger & Lead Capture Security', async ({ page }) => {
-    // Click on the trial status in sidebar
-    const trialPill = page.locator('.sidebar-trial-label');
-    await expect(trialPill).toBeVisible();
+  test('ADV-02: Legacy Trial Keys Never Trigger Paywall Lockout or Dev Override UI', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
 
-    // Verify shell is hydrated correctly
+    // Seed legacy simulated-expired trial keys from pre-v1.7.0 builds
+    await page.evaluate(() => {
+      localStorage.setItem('tandem_trial_simulated_expired', 'true');
+      localStorage.setItem('tandem_trial_installed_at', String(Date.now() - 30 * 24 * 60 * 60 * 1000));
+    });
+    await page.reload();
+
+    // Free & Local-First status pill must be visible and app must never lock out
+    const statusLabel = page.locator('.sidebar-status-label');
+    await expect(statusLabel).toBeVisible();
+    await expect(statusLabel).toHaveText('Free · 100% Local-First');
     await expect(page.locator('.sidebar-brand-title')).toBeVisible();
+    await expect(page.locator('.paywall-modal')).toHaveCount(0);
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+
+    const bodyText = await page.innerText('body');
+    expect(bodyText).not.toContain('Developer / Testing Override');
+    expect(bodyText).not.toContain('Reset 14-Day Trial');
+    expect(bodyText).not.toContain('Trial Expired');
+
+    // Clicking status button opens AboutModal cleanly and allows dismissal
+    await page.locator('.sidebar-status-btn').click();
+    await expect(page.locator('.about-modal')).toBeVisible();
+    const modalText = await page.locator('.about-modal').innerText();
+    expect(modalText).not.toContain('Developer / Testing Override');
+    expect(modalText).not.toContain('Reset 14-Day Trial');
+    expect(modalText).not.toContain('Trial Expired');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.about-modal')).toHaveCount(0);
   });
 
   test('ADV-03: XSS Injection Resistance in Expense Labels & Notes', async ({ page }) => {

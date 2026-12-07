@@ -334,16 +334,6 @@ export interface HouseholdInsights {
   wealth: FiveYearWealthProjection;
 }
 
-export interface TrialState {
-  installedAt: number;
-  daysRemaining: number;
-  totalDays: number;
-  isExpired: boolean;
-  simulatedExpired: boolean;
-  toggleSimulateExpired: (forceState?: boolean) => void;
-  resetTrial: () => void;
-}
-
 export interface BackupParseResult {
   success: boolean;
   state?: AppState;

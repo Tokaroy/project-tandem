@@ -2,6 +2,23 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #039] - 2026-12-07 (v1.7.0 Release: Public Web Launch Readiness — P0)
+- **Branch/Trigger:** `main` / tag `v1.7.0`
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npm run build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Bundle Metrics (`vite build`):**
+  - `dist/index.html`: `3.37 kB` (gzip: `1.22 kB`)
+  - `dist/assets/index-CpQODADy.css`: `44.80 kB` (gzip: `7.98 kB`)
+  - `dist/assets/CashflowDonutChart-MeWcU7Cp.js`: `20.02 kB` (gzip: `6.54 kB`)
+  - `dist/assets/PartnerTaxBarChart-MCq5-OJM.js`: `64.76 kB` (gzip: `17.72 kB`)
+  - `dist/assets/CategoricalChart-DCnhhu2c.js`: `303.03 kB` (gzip: `90.31 kB`)
+  - `dist/assets/index-C56n3zgg.js`: `345.52 kB` (gzip: `101.66 kB`)
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit` tier):** `APPROVED` — Verified removal of `Developer / Testing Override` and 14-day lockout, zero inline scripts in `index.html`/`privacy.html`, `rel="noopener noreferrer"` on external anchors, `cssIntegrity` (7 stylesheets), and applied hygiene fixes (`isMountedRef`/`isOpenRef` guards in `AboutModal.tsx`, `aria-pressed` on `FeedbackModal.tsx` stars, `:focus-visible` on `.btn`/`.btn-icon`, surrogate-pair boundary guard in `feedback.ts`).
+  - **Agent 3 (`inherit` tier):** `QA APPROVED` — Added `src/utils/feedback.test.ts` (12 tests) and `e2e/v170-launch-readiness.spec.js` (5 specs), and updated `ADV-02`, `ARCH-02`, and `V131-01`/`02`/`09`. Verified **17 Vitest files / 189 tests passed**, **54 Playwright E2E tests passed**, `oxlint` `0` warnings / `0` errors across 79 files, `tsc --noEmit` exit `0`, and `npm run check:governance` **passed**.
+  - **Agent 4 (`flash` tier):** `FINOPS ATTENTION` *(cumulative multi-release session LLM spend `$9.2507 USD` over `$5.00` session guardrail; incremental `v1.7.0` delta `+$1.0607 USD` / `90.6%` cache hit, `0` external runtime API calls in `src/` / `$0.00/mo`, appended to `docs/FINOPS_LEDGER.md`)*.
+
+
 ## [Build Run #038] - 2026-12-07 (v1.6.0 Release: Super Salary Sacrifice Optimizer & Dual-Partner Stress Testing)
 - **Branch/Trigger:** `main` / tag `v1.6.0`
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

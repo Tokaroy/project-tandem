@@ -1,38 +1,27 @@
 import { APP_VERSION } from '../config/version.ts';
-import { TRIAL_DURATION_DAYS } from '../state/useTrialState.ts';
 import type { ActiveTab, Partner } from '../domain/types.ts';
 
 export interface DesktopSidebarProps {
   activeTab: ActiveTab;
   onTabChange: (tab: ActiveTab) => void;
   partners: Partner[];
-  trialDaysLeft?: number;
   onOpenExport: () => void;
   onOpenAssumptions: () => void;
   onOpenFeedback: () => void;
-  onOpenPaywall: () => void;
+  onOpenAbout: () => void;
 }
 
 export function DesktopSidebar({
   activeTab,
   onTabChange,
   partners,
-  trialDaysLeft = 14,
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
-  onOpenPaywall
+  onOpenAbout
 }: DesktopSidebarProps) {
   const p1Name = partners?.[0]?.name || 'Alex';
   const p2Name = partners?.[1]?.name || 'Sam';
-  const trialProgressPct = Math.min(
-    100,
-    Math.max(0, Math.round((trialDaysLeft / TRIAL_DURATION_DAYS) * 100))
-  );
-  const trialStatusLabel =
-    trialDaysLeft > 0
-      ? `Trial · ${trialDaysLeft} ${trialDaysLeft === 1 ? 'day' : 'days'} left`
-      : 'Trial Expired';
 
   const navItems: Array<{ id: ActiveTab; label: string }> = [
     { id: 'overview', label: 'Overview' },
@@ -75,17 +64,17 @@ export function DesktopSidebar({
         })}
       </nav>
 
-      {/* Footer Meta & Trial */}
+      {/* Footer Meta & Local-First Status */}
       <div className="sidebar-footer">
         <button
           type="button"
-          className="sidebar-trial-btn"
-          onClick={onOpenPaywall}
-          title="Click to view 14-day access pass details"
+          className="sidebar-status-btn"
+          onClick={onOpenAbout}
+          title="Free & 100% local-first — view privacy, share & roadmap"
         >
-          <span className="sidebar-trial-label">{trialStatusLabel}</span>
-          <span className="sidebar-trial-track">
-            <span className="sidebar-trial-progress" style={{ width: `${trialProgressPct}%` }} />
+          <span className="sidebar-status-label">Free · 100% Local-First</span>
+          <span className="sidebar-status-track">
+            <span className="sidebar-status-bar" />
           </span>
         </button>
         <button type="button" className="sidebar-meta-btn" onClick={onOpenExport}>

@@ -149,27 +149,38 @@ test.describe('Project Tandem — Phase A Architecture & Resilience E2E Suite', 
     expect(errors).toEqual([]);
   });
 
-  test('ARCH-02: Corrupted tandem_trial_installed_at recovers cleanly to 14 days left and overwrites localStorage', async ({ page }) => {
+  test('ARCH-02: Corrupted legacy trial keys neither crash nor trigger a paywall/lockout modal', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
     for (const badValue of ['not-a-number', '-500', 'Infinity']) {
       await page.evaluate((val) => {
         localStorage.setItem('tandem_trial_installed_at', val);
-        localStorage.removeItem('tandem_trial_simulated_expired');
+        localStorage.setItem('tandem_trial_simulated_expired', 'true');
       }, badValue);
 
       await page.reload();
 
-      const trialLabel = page.locator('.sidebar-trial-label');
-      await expect(trialLabel).toHaveText('Trial · 14 days left');
+      const statusLabel = page.locator('.sidebar-status-label');
+      await expect(statusLabel).toBeVisible();
+      await expect(statusLabel).toHaveText('Free · 100% Local-First');
       await expect(page.locator('.paywall-modal')).toHaveCount(0);
+      await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+      await expect(page.locator('.hero-hero-number')).toBeVisible();
 
-      const repairedRaw = await page.evaluate(() => localStorage.getItem('tandem_trial_installed_at'));
-      const repairedNum = Number(repairedRaw);
-      expect(Number.isFinite(repairedNum)).toBe(true);
-      expect(repairedNum).toBeGreaterThan(0);
+      const bodyText = await page.innerText('body');
+      expect(bodyText).not.toContain('NaN');
+      expect(bodyText).not.toContain('Infinity');
+      expect(bodyText).not.toContain('undefined');
     }
+
+    expect(errors).toEqual([]);
   });
 
   test('ARCH-03: ExpenseSection displays exact "$0 / mo" and "0 outgoings" when all expenses are deleted', async ({ page }) => {

@@ -265,13 +265,13 @@ async function main() {
       <div class="glow-right"></div>
 
       <div class="left-col">
-        <div class="badge">🇦🇺 ATO Stage 3 Tax Ready</div>
+        <div class="badge">🇦🇺 FY 2026–27 ATO Tax &amp; Super Ready</div>
         <h1>Project Tandem</h1>
         <p>Shared financial clarity and live what-if scenario stress testing for dual-income couples.</p>
         <div class="pills">
           <div class="pill">🔒 100% Local-First</div>
-          <div class="pill">⚡ Real-Time Recalc</div>
-          <div class="pill">📊 Split Ratio Meters</div>
+          <div class="pill">✨ Free Forever</div>
+          <div class="pill">📈 Super &amp; What-Ifs</div>
         </div>
       </div>
 
@@ -300,6 +300,7 @@ async function main() {
   await featurePage.setContent(featureHtml);
   const featurePath = path.join(outDir, 'feature-graphic-1024x500.png');
   await featurePage.screenshot({ path: featurePath, type: 'png' });
+  fs.copyFileSync(featurePath, path.join(rootDir, 'public', 'screenshots', 'screenshot-desktop.png'));
   await featurePage.close();
 
   // 3. Generate Mobile Screenshots for Play Store Listing
@@ -308,9 +309,11 @@ async function main() {
   await appPage.goto(serverUrl, { waitUntil: 'networkidle' });
 
   // Screenshot 1: Overview Tab
+  const overviewShotPath = path.join(outDir, 'screenshot-1-overview.png');
   await appPage.screenshot({
-    path: path.join(outDir, 'screenshot-1-overview.png')
+    path: overviewShotPath
   });
+  fs.copyFileSync(overviewShotPath, path.join(rootDir, 'public', 'screenshots', 'screenshot-mobile.png'));
 
   // Screenshot 2: Income Tab
   const incomeTab = appPage.locator('.mobile-bottom-nav .mobile-nav-item').nth(1);

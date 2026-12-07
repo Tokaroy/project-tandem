@@ -1,6 +1,6 @@
 # Architecture — Project Tandem (`household-clarity`)
 
-**Project Tandem** is a zero-backend, local-first household financial modeling Progressive Web App tailored to Australian couples (ATO Stage 3 tax brackets, 2% Medicare Levy, HECS/HELP compulsory repayments, Superannuation Guarantee, and what-if scenario planning).
+**Project Tandem** is a zero-backend, local-first household financial modeling Progressive Web App tailored to Australian couples (ATO FY 2026–27 tax brackets, 2% Medicare Levy, marginal HECS/HELP compulsory repayments, 12% Superannuation Guarantee & concessional cap optimizer, and what-if scenario planning).
 
 ---
 
@@ -13,7 +13,7 @@
 
 2. **Pure Domain & State Isolation**:
    - `src/domain/`, `src/config/`, `src/utils/`, and `src/state/` (`defaults.ts`, `schema.ts`, `householdReducer.ts`) have **zero** React, DOM, `window`, or `localStorage` dependencies.
-   - Browser storage (`localStorage` + `matchMedia`) is encapsulated cleanly inside custom hooks (`src/state/useHouseholdStore.ts`, `src/state/useTrialState.ts`) and DOM downloads (`src/services/exporter.ts`).
+   - Browser storage (`localStorage` + `matchMedia`) is encapsulated cleanly inside custom hooks (`src/state/useHouseholdStore.ts`), modals (`AboutModal.tsx`, `FeedbackModal.tsx`), and DOM downloads (`src/services/exporter.ts`).
 
 3. **Versioned State Schema & Deterministic Reducer**:
    - Canonical state schema v2 (`CURRENT_SCHEMA_VERSION = 2`) with automatic migration from legacy v1 payloads via `migrateAndNormalizeAppState`.
@@ -24,10 +24,10 @@
    - UI components are grouped by feature domain rather than flat lists:
      - `src/ui/`: Shared primitives (`DesktopSidebar.tsx`, `NavTabs.tsx`, `Tooltip.tsx`, `ErrorBoundary.tsx`)
      - `src/features/overview/`: `HeroDashboard.tsx`, `FinancialCopilot.tsx`
-     - `src/features/income/`: `IncomeSection.tsx`, `PartnerTaxBarChart.tsx`
+     - `src/features/income/`: `IncomeSection.tsx`, `SuperOptimizer.tsx`, `PartnerTaxBarChart.tsx`
      - `src/features/expenses/`: `ExpenseSection.tsx`, `CashflowDonutChart.tsx`
-     - `src/features/scenarios/`: `ScenarioEngine.tsx`
-     - `src/features/modals/`: `AssumptionsModal.tsx`, `ExportModal.tsx`, `FeedbackModal.tsx`, `PaywallModal.tsx`
+     - `src/features/scenarios/`: `ScenarioEngine.tsx`, `MortgageStressTester.tsx`
+     - `src/features/modals/`: `AboutModal.tsx`, `AssumptionsModal.tsx`, `ExportModal.tsx`, `FeedbackModal.tsx`
    - Heavy Recharts visualizations (`PartnerTaxBarChart.tsx`, `CashflowDonutChart.tsx`) load lazily inside widget-level `<ErrorBoundary>` boundaries.
 
 5. **Modular Nordic Obsidian Design System**:
@@ -51,7 +51,7 @@ src/
 ├── index.css                     # Ordered stylesheet aggregator
 ├── vite-env.d.ts                 # Vite client & asset module types
 ├── config/
-│   ├── atoTaxConfig.ts           # ATO Stage 3, Medicare Levy & HECS brackets
+│   ├── atoTaxConfig.ts           # ATO FY 2026–27 tax, Super cap, Medicare Levy & HELP brackets
 │   └── version.ts                # App version & build metadata
 ├── domain/
 │   ├── types.ts                  # Canonical TypeScript interfaces & unions
@@ -63,11 +63,11 @@ src/
 │   ├── defaults.ts               # Default household & preset state fixtures
 │   ├── schema.ts                 # Schema v2 validation, backup check & migration
 │   ├── householdReducer.ts       # Pure reducer & action constants
-│   ├── useHouseholdStore.ts      # localStorage-backed reducer store hook
-│   └── useTrialState.ts          # 14-day local trial state hook
+│   └── useHouseholdStore.ts      # localStorage-backed reducer store hook
 ├── services/
 │   └── exporter.ts               # JSON/CSV backup export & validation import
 ├── utils/
+│   ├── feedback.ts               # Roadmap options & pre-filled GitHub feedback URL builder
 │   └── formatters.ts             # Currency & percentage formatters
 ├── ui/
 │   ├── DesktopSidebar.tsx        # Desktop navigation & quick actions rail
@@ -76,10 +76,10 @@ src/
 │   └── ErrorBoundary.tsx         # App & widget recovery boundaries
 ├── features/
 │   ├── overview/                 # HeroDashboard.tsx, FinancialCopilot.tsx
-│   ├── income/                   # IncomeSection.tsx, PartnerTaxBarChart.tsx
+│   ├── income/                   # IncomeSection.tsx, SuperOptimizer.tsx, PartnerTaxBarChart.tsx
 │   ├── expenses/                 # ExpenseSection.tsx, CashflowDonutChart.tsx
-│   ├── scenarios/                # ScenarioEngine.tsx
-│   └── modals/                   # Assumptions, Export, Feedback, Paywall
+│   ├── scenarios/                # ScenarioEngine.tsx, MortgageStressTester.tsx
+│   └── modals/                   # About, Assumptions, Export, Feedback
 └── styles/
     ├── tokens.css
     ├── layout.css

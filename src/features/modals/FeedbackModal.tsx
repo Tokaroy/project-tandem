@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef, useCallback, type FormEvent } from 'react';
-import { MessageSquarePlus, X, Check, Copy, Star, Send } from 'lucide-react';
+import { MessageSquarePlus, X, Check, Copy, Star, Send, ExternalLink } from 'lucide-react';
+import { APP_VERSION } from '../../config/version.ts';
+import {
+  ROADMAP_FEATURE_OPTIONS,
+  buildFeedbackSummary,
+  buildGitHubFeedbackUrl
+} from '../../utils/feedback.ts';
 
 export interface FeedbackModalProps {
   isOpen: boolean;
@@ -14,23 +20,28 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleClose = useCallback(() => {
+  const clearCopyTimer = useCallback(() => {
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
       copyTimerRef.current = null;
     }
+  }, []);
+
+  const handleClose = useCallback(() => {
+    clearCopyTimer();
     setCopied(false);
     setSubmitted(false);
+    setSelectedFeatures([]);
+    setUsefulness(5);
+    setComment('');
     onClose();
-  }, [onClose]);
+  }, [clearCopyTimer, onClose]);
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-      }
+      clearCopyTimer();
     };
-  }, []);
+  }, [clearCopyTimer]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,14 +56,6 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
 
   if (!isOpen) return null;
 
-  const featureOptions = [
-    { id: 'rate_hike', label: '🏠 Mortgage Rate Hike Stress-Tester (+0.25% to +3%)' },
-    { id: 'hecs_payoff', label: '🎓 HECS/HELP Indexation & Debt Freedom Countdown' },
-    { id: 'parental_leave', label: '👶 Parental Leave & Single-Income Buffer Calculator' },
-    { id: 'pdf_export', label: '📄 PDF Executive Household Report Exporter' },
-    { id: 'super_co_contrib', label: '💰 Superannuation Salary Sacrifice Optimizer' }
-  ];
-
   const toggleFeature = (id: string) => {
     setSelectedFeatures((prev) =>
       prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
@@ -63,6 +66,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
     e.preventDefault();
     const feedbackPayload = {
       timestamp: new Date().toISOString(),
+      appVersion: APP_VERSION,
       usefulness,
       selectedFeatures,
       comment
@@ -80,13 +84,24 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
     setSubmitted(true);
   };
 
+  const feedbackSummary = buildFeedbackSummary({
+    usefulness,
+    selectedFeatureIds: selectedFeatures,
+    comment,
+    appVersion: APP_VERSION
+  });
+
+  const githubIssueUrl = buildGitHubFeedbackUrl({
+    usefulness,
+    selectedFeatureIds: selectedFeatures,
+    comment,
+    appVersion: APP_VERSION
+  });
+
   const handleCopyFeedback = () => {
-    const text = `Tandem App Feedback:\n- Rating: ${usefulness}/5\n- Desired Features: ${selectedFeatures.join(', ')}\n- Comments: ${comment}`;
-    navigator.clipboard?.writeText(text)?.catch(() => {});
+    navigator.clipboard?.writeText(feedbackSummary)?.catch(() => {});
     setCopied(true);
-    if (copyTimerRef.current) {
-      clearTimeout(copyTimerRef.current);
-    }
+    clearCopyTimer();
     copyTimerRef.current = setTimeout(() => {
       setCopied(false);
       copyTimerRef.current = null;
@@ -136,17 +151,27 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                 <Check size={32} />
               </div>
               <h3 style={{ color: 'var(--text-main)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
-                Thank you for your feedback!
+                Feedback Ready to Send
               </h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-                Your input directly shapes our Project Tandem engineering roadmap.
+              <p className="feedback-local-note">
+                Project Tandem is 100% local-first and never sends data in the background. Open your
+                pre-filled GitHub issue below or copy the summary to share.
               </p>
               <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <a
+                  href={githubIssueUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary feedback-action-link"
+                >
+                  <ExternalLink size={16} />
+                  <span>Send via GitHub Issue</span>
+                </a>
                 <button type="button" className="btn btn-secondary" onClick={handleCopyFeedback}>
                   {copied ? <Check size={16} /> : <Copy size={16} />}
                   {copied ? 'Copied to Clipboard' : 'Copy Feedback Summary'}
                 </button>
-                <button type="button" className="btn btn-primary" onClick={handleClose}>
+                <button type="button" className="btn btn-ghost" onClick={handleClose}>
                   Done
                 </button>
               </div>
@@ -158,7 +183,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   Vote on Features You Want Most:
                 </label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  {featureOptions.map((feat) => {
+                  {ROADMAP_FEATURE_OPTIONS.map((feat) => {
                     const isSelected = selectedFeatures.includes(feat.id);
                     return (
                       <button
@@ -202,6 +227,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                       type="button"
                       key={star}
                       aria-label={`Rate ${star} out of 5 stars`}
+                      aria-pressed={star === usefulness}
                       onClick={() => setUsefulness(star)}
                       style={{
                         background: 'none',
@@ -229,7 +255,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   id="feedback-comment"
                   className="input-field"
                   rows={3}
-                  placeholder="e.g. Would love to model buying an investment property or changing super sacrifice rates..."
+                  placeholder="e.g. Would love to model buying a property, childcare subsidies, or HECS indexation..."
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   style={{ width: '100%', resize: 'vertical' }}
@@ -251,7 +277,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                 </button>
                 <button type="submit" className="btn btn-primary">
                   <Send size={16} />
-                  Submit Feedback
+                  Prepare Feedback
                 </button>
               </div>
             </form>

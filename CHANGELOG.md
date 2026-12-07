@@ -5,6 +5,20 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-07
+
+### Added
+- **Free & Local-First Launch Modal (`src/features/modals/AboutModal.tsx`, `src/styles/primitives.css`)**: Replaced legacy trial-gate modal with an always-dismissible `AboutModal` featuring a Web Share / clipboard fallback CTA, Privacy Policy & GitHub repository links, dynamic FY 2026–27 ATO feature highlights, and a direct handoff button to roadmap feedback voting.
+- **Zero-Backend GitHub Feedback Builder (`src/utils/feedback.ts`, `src/utils/feedback.test.ts`)**: Added pure helpers (`ROADMAP_FEATURE_OPTIONS`, `clampUsefulnessRating`, `buildFeedbackSummary`, `buildGitHubFeedbackUrl`) with a 1,500-character body cap and UTF-16 high-surrogate boundary protection alongside 12 Vitest unit tests.
+- **Social Previews, iOS PWA Polish & Launch Readiness E2E Suite (`index.html`, `e2e/v170-launch-readiness.spec.js`)**: Added Open Graph (`og:*`), Twitter Card (`twitter:*`), `canonical`, `apple-touch-icon`, and `apple-mobile-web-app-title` metadata targeting `https://project-tandem.pages.dev/store-assets/feature-graphic-1024x500.png` with zero inline `<script>` tags, plus 5 Playwright E2E specs verifying metadata, PNG assets, and desktop/mobile `AboutModal` & `FeedbackModal` flows.
+
+### Changed & Removed
+- **Removed 14-Day Trial Lockout & Dev Override Bar (`src/state/useTrialState.ts`, `src/features/modals/PaywallModal.tsx`, `src/domain/types.ts`, `src/App.tsx`, `src/ui/DesktopSidebar.tsx`, `src/features/overview/HeroDashboard.tsx`, `src/styles/layout.css`)**: Deleted trial-lockout hook, paywall modal, and `Developer / Testing Override` UI controls; replaced sidebar status pill with `"Free · 100% Local-First"` (`onOpenAbout`).
+- **Updated Feedback Modal & Roadmap (`src/features/modals/FeedbackModal.tsx`)**: Removed already-shipped features from roadmap options, added `aria-pressed` states on rating stars, persisted optional local history, and added an explicit user-clicked pre-filled GitHub Issue link alongside clipboard copy.
+- **Refreshed Store Graphics, Privacy Policy, Docs & Version (`public/privacy.html`, `scripts/generate-play-store-assets.js`, `public/store-assets/*`, `public/screenshots/*`, `public/manifest.json`, `README.md`, `ARCHITECTURE.md`, `package.json`, `twa-manifest.json`)**: Updated Privacy Policy effective date (`December 7, 2026`) and user-initiated external link disclosure, regenerated Play Store & PWA install screenshots cleanly for `v1.7.0` (`appVersionCode: 6`, `1082x2402` manifest alignment), and updated `ADV-02`, `ARCH-02`, and `V131-01`/`02`/`09` E2E specs.
+
+---
+
 ## [1.6.0] - 2026-12-07
 
 ### Added

@@ -80,18 +80,17 @@ project-tandem/
 │   │   ├── income/             # IncomeSection, PartnerTaxBarChart
 │   │   ├── expenses/           # ExpenseSection, CashflowDonutChart
 │   │   ├── scenarios/          # ScenarioEngine
-│   │   └── modals/             # Assumptions, Export, Feedback, Paywall
+│   │   └── modals/             # About, Assumptions, Export, Feedback
 │   ├── services/
 │   │   └── exporter.ts         # JSON/CSV backup export & validation import
 │   ├── state/
 │   │   ├── defaults.ts         # Initial dual-income sample data state
 │   │   ├── schema.ts           # Schema v2 validation & migrations
 │   │   ├── householdReducer.ts # Pure reducer & action constants
-│   │   ├── useHouseholdStore.ts# Client-side state persistence hook
-│   │   └── useTrialState.ts    # 14-day local trial state hook
+│   │   └── useHouseholdStore.ts# Client-side state persistence hook
 │   ├── styles/                 # Modular Nordic Obsidian CSS stylesheets
 │   ├── ui/                     # DesktopSidebar, NavTabs, Tooltip, ErrorBoundary
-│   └── utils/                  # Currency & percentage formatters
+│   └── utils/                  # Currency/percentage formatters & feedback builder
 ```
 
 ---

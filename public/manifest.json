@@ -41,7 +41,7 @@
   "screenshots": [
     {
       "src": "/screenshots/screenshot-mobile.png",
-      "sizes": "1080x2400",
+      "sizes": "1082x2402",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Tandem Household Net Cashflow Dashboard"

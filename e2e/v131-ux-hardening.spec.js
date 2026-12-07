@@ -42,9 +42,17 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
     await expect(page.locator('.modal-title:has-text("Backup, Export & Restore")')).toBeVisible();
     await page.locator('.export-modal-content button[aria-label="Close modal"]').click();
     await expect(page.locator('.modal-title:has-text("Backup, Export & Restore")')).toHaveCount(0);
+
+    // Open & close Free & Local-First (AboutModal)
+    await toolsBtn.click();
+    await page.locator('.mobile-tools-item:has-text("Free & Local-First")').click();
+    await expect(page.locator('.about-modal')).toBeVisible();
+    await expect(page.locator('#about-modal-title')).toHaveText('Project Tandem');
+    await page.locator('.about-close-btn').click();
+    await expect(page.locator('.about-modal')).toHaveCount(0);
   });
 
-  test('V131-02: Desktop utility modals and Paywall dismissal semantics (active vs expired)', async ({ page }) => {
+  test('V131-02: Desktop utility modals, AboutModal dismissal & Feedback handoff, and legacy expired-trial immunity', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
@@ -58,35 +66,48 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
     await expect(page.locator('.modal-title:has-text("Shape Project Tandem")')).toBeVisible();
     await page.locator('.feedback-modal button[aria-label="Close modal"]').click();
 
-    // Active trial: clicking trial label opens PaywallModal with remaining-days copy and allows X, backdrop, and Escape dismissal
-    await page.locator('.sidebar-trial-label').click();
-    await expect(page.locator('.paywall-modal')).toBeVisible();
-    await expect(page.locator('.paywall-subtitle')).toContainText('days left');
+    // Clicking status label opens AboutModal and allows X, Escape, and backdrop dismissal
+    await page.locator('.sidebar-status-label').click();
+    await expect(page.locator('.about-modal')).toBeVisible();
+    await expect(page.locator('.about-tag')).toHaveText('100% FREE · LOCAL-FIRST');
 
     // Dismiss via X button
-    await page.locator('.paywall-close-btn').click();
-    await expect(page.locator('.paywall-modal')).toHaveCount(0);
+    await page.locator('.about-close-btn').click();
+    await expect(page.locator('.about-modal')).toHaveCount(0);
 
     // Re-open and dismiss via Escape key
-    await page.locator('.sidebar-trial-label').click();
-    await expect(page.locator('.paywall-modal')).toBeVisible();
+    await page.locator('.sidebar-status-label').click();
+    await expect(page.locator('.about-modal')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('.paywall-modal')).toHaveCount(0);
+    await expect(page.locator('.about-modal')).toHaveCount(0);
 
     // Re-open and dismiss via backdrop click
-    await page.locator('.sidebar-trial-label').click();
-    await expect(page.locator('.paywall-modal')).toBeVisible();
-    await page.locator('.paywall-backdrop').click({ position: { x: 10, y: 10 } });
-    await expect(page.locator('.paywall-modal')).toHaveCount(0);
+    await page.locator('.sidebar-status-label').click();
+    await expect(page.locator('.about-modal')).toBeVisible();
+    await page.locator('.about-backdrop').click({ position: { x: 10, y: 10 } });
+    await expect(page.locator('.about-modal')).toHaveCount(0);
 
-    // Expired trial: hard gate omits X close button
+    // Re-open and hand off via "Vote on Next Features" into FeedbackModal
+    await page.locator('.sidebar-status-label').click();
+    await expect(page.locator('.about-modal')).toBeVisible();
+    await page.locator('.about-modal button:has-text("Vote on Next Features")').click();
+    await expect(page.locator('.about-modal')).toHaveCount(0);
+    await expect(page.locator('.feedback-modal')).toBeVisible();
+    await page.locator('.feedback-modal button[aria-label="Close modal"]').click();
+    await expect(page.locator('.feedback-modal')).toHaveCount(0);
+
+    // Legacy simulated-expired trial key must neither lock out the app nor hide dismissal controls
     await page.evaluate(() => {
       localStorage.setItem('tandem_trial_simulated_expired', 'true');
     });
     await page.reload();
-    await expect(page.locator('.paywall-modal')).toBeVisible();
-    await expect(page.locator('.paywall-subtitle')).toContainText('has concluded');
-    await expect(page.locator('.paywall-close-btn')).toHaveCount(0);
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+    await expect(page.locator('.sidebar-status-label')).toHaveText('Free · 100% Local-First');
+    await page.locator('.sidebar-status-label').click();
+    await expect(page.locator('.about-modal')).toBeVisible();
+    await expect(page.locator('.about-close-btn')).toBeVisible();
+    await page.locator('.about-close-btn').click();
+    await expect(page.locator('.about-modal')).toHaveCount(0);
   });
 
   test('V131-03: What-if Save scenario creates, switches, and deletes saved scenario pills', async ({ page }) => {
@@ -315,39 +336,26 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
     await expect(toolsBtn).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('V131-09: DesktopSidebar dynamic trial progress bar reflects remaining days and keyboard Enter opens PaywallModal', async ({ page }) => {
+  test('V131-09: DesktopSidebar Free & Local-First status pill is keyboard focusable and Enter opens AboutModal', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
-    // 7 days elapsed -> 7 days left, 50% width
-    await page.evaluate(() => {
-      const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000 + 1000);
-      localStorage.setItem('tandem_trial_installed_at', String(sevenDaysAgo));
-      localStorage.removeItem('tandem_trial_simulated_expired');
-    });
-    await page.reload();
+    const statusBtn = page.locator('button.sidebar-status-btn');
+    await expect(statusBtn).toBeVisible();
+    await expect(statusBtn.locator('.sidebar-status-label')).toHaveText('Free · 100% Local-First');
+    await expect(statusBtn.locator('.sidebar-status-bar')).toBeVisible();
 
-    const trialBtn = page.locator('button.sidebar-trial-btn');
-    await expect(trialBtn.locator('.sidebar-trial-label')).toHaveText('Trial · 7 days left');
-    await expect(trialBtn.locator('.sidebar-trial-progress')).toHaveAttribute('style', /width:\s*50%/);
-
-    // 13 days elapsed -> 1 day left (singular), 7% width
-    await page.evaluate(() => {
-      const thirteenDaysAgo = Date.now() - (13 * 24 * 60 * 60 * 1000 + 1000);
-      localStorage.setItem('tandem_trial_installed_at', String(thirteenDaysAgo));
-    });
-    await page.reload();
-
-    await expect(trialBtn.locator('.sidebar-trial-label')).toHaveText('Trial · 1 day left');
-    await expect(trialBtn.locator('.sidebar-trial-progress')).toHaveAttribute('style', /width:\s*7%/);
-
-    // Keyboard focus + Enter activates button and opens PaywallModal
-    await trialBtn.focus();
-    await expect(trialBtn).toBeFocused();
+    // Keyboard focus + Enter activates button and opens AboutModal
+    await statusBtn.focus();
+    await expect(statusBtn).toBeFocused();
     await page.keyboard.press('Enter');
 
-    await expect(page.locator('.paywall-modal')).toBeVisible();
-    await expect(page.locator('.paywall-subtitle')).toContainText('1 day left');
+    await expect(page.locator('.about-modal')).toBeVisible();
+    await expect(page.locator('#about-modal-title')).toHaveText('Project Tandem');
+
+    // Back to App dismisses cleanly
+    await page.locator('.about-modal button:has-text("Back to App")').click();
+    await expect(page.locator('.about-modal')).toHaveCount(0);
   });
 
   test('V131-10: ExportModal CSV and JSON downloads trigger cleanly with RFC-4180 quoted currency', async ({ page }) => {

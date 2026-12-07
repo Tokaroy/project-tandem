@@ -122,30 +122,37 @@
     padding-top: 16px;
   }
 
-  .sidebar-trial-btn {
+  .sidebar-status-btn {
     width: 100%;
     background: transparent;
     border: none;
-    padding: 0;
+    padding: 4px 0;
+    border-radius: 6px;
     cursor: pointer;
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
-  .sidebar-trial-btn:hover .sidebar-trial-label {
+  .sidebar-status-btn:hover .sidebar-status-label {
     color: var(--text-main);
   }
 
-  .sidebar-trial-label {
+  .sidebar-status-btn:focus-visible {
+    outline: 2px solid var(--teal-bright);
+    outline-offset: 2px;
+  }
+
+  .sidebar-status-label {
     display: block;
     font-size: 11px;
-    color: var(--text-muted);
+    color: var(--mint);
+    font-weight: 500;
     transition: color 0.15s ease;
   }
 
-  .sidebar-trial-track {
+  .sidebar-status-track {
     display: block;
     width: 100%;
     height: 3px;
@@ -154,8 +161,9 @@
     overflow: hidden;
   }
 
-  .sidebar-trial-progress {
+  .sidebar-status-bar {
     display: block;
+    width: 100%;
     height: 100%;
     border-radius: 2px;
     background: var(--primary);

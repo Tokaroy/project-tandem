@@ -3,7 +3,6 @@ import { calculateHousehold } from './domain/calculator.ts';
 import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scenarios.ts';
 import type { ActiveTab, ContextualInsight } from './domain/types.ts';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
-import { useTrialState } from './state/useTrialState.ts';
 
 import { DesktopSidebar } from './ui/DesktopSidebar.tsx';
 import { NavTabs } from './ui/NavTabs.tsx';
@@ -14,7 +13,7 @@ import { ScenarioEngine } from './features/scenarios/ScenarioEngine.tsx';
 import { AssumptionsModal } from './features/modals/AssumptionsModal.tsx';
 import { ExportModal } from './features/modals/ExportModal.tsx';
 import FeedbackModal from './features/modals/FeedbackModal.tsx';
-import { PaywallModal } from './features/modals/PaywallModal.tsx';
+import { AboutModal } from './features/modals/AboutModal.tsx';
 
 export default function App() {
   const { state: appState, actions } = useHouseholdStore();
@@ -22,14 +21,7 @@ export default function App() {
   const [isAssumptionsModalOpen, setIsAssumptionsModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
-
-  // 14-Day Free Trial State
-  const trialState = useTrialState();
-  const [isPaywallExplicitlyOpen, setIsPaywallExplicitlyOpen] = useState(false);
-  const [dismissedExpiredSession, setDismissedExpiredSession] = useState(false);
-
-  const isPaywallVisible =
-    isPaywallExplicitlyOpen || (trialState.isExpired && !dismissedExpiredSession);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
 
   // Recalculate household calculations live on every state change
   const calculatedData = useMemo(() => {
@@ -111,13 +103,6 @@ export default function App() {
     ]
   );
 
-  const handleClosePaywall = useCallback(() => {
-    setIsPaywallExplicitlyOpen(false);
-    if (trialState.isExpired) {
-      setDismissedExpiredSession(true);
-    }
-  }, [trialState.isExpired]);
-
   return (
     <div className="app-shell">
       {/* Desktop Left Sidebar Rail */}
@@ -125,11 +110,10 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         partners={appState.partners}
-        trialDaysLeft={trialState.daysRemaining}
         onOpenExport={() => setIsExportModalOpen(true)}
         onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
-        onOpenPaywall={() => setIsPaywallExplicitlyOpen(true)}
+        onOpenAbout={() => setIsAboutModalOpen(true)}
       />
 
       {/* Main App Content Area */}
@@ -149,8 +133,7 @@ export default function App() {
             onOpenExport={() => setIsExportModalOpen(true)}
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
             onOpenFeedback={() => setIsFeedbackModalOpen(true)}
-            onOpenPaywall={() => setIsPaywallExplicitlyOpen(true)}
-            trialDaysLeft={trialState.daysRemaining}
+            onOpenAbout={() => setIsAboutModalOpen(true)}
           />
         )}
 
@@ -216,14 +199,14 @@ export default function App() {
         onClose={() => setIsFeedbackModalOpen(false)}
       />
 
-      {isPaywallVisible && (
-        <PaywallModal
-          isOpen={true}
-          onClose={handleClosePaywall}
-          trialState={trialState}
-          allowDismiss={!trialState.isExpired}
-        />
-      )}
+      <AboutModal
+        isOpen={isAboutModalOpen}
+        onClose={() => setIsAboutModalOpen(false)}
+        onOpenFeedback={() => {
+          setIsAboutModalOpen(false);
+          setIsFeedbackModalOpen(true);
+        }}
+      />
     </div>
   );
 }

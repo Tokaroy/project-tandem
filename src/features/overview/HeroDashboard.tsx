@@ -28,8 +28,7 @@ export interface HeroDashboardProps {
   onOpenExport?: () => void;
   onOpenAssumptions?: () => void;
   onOpenFeedback?: () => void;
-  onOpenPaywall?: () => void;
-  trialDaysLeft?: number;
+  onOpenAbout?: () => void;
 }
 
 export function HeroDashboard({
@@ -45,8 +44,7 @@ export function HeroDashboard({
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
-  onOpenPaywall,
-  trialDaysLeft = 14
+  onOpenAbout
 }: HeroDashboardProps) {
   const [isMonthClosed, setIsMonthClosed] = useState(false);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
@@ -235,11 +233,11 @@ export function HeroDashboard({
                   role="menuitem"
                   onClick={() => {
                     setIsToolsOpen(false);
-                    onOpenPaywall?.();
+                    onOpenAbout?.();
                   }}
                 >
                   <Sparkles size={15} />
-                  <span>{trialDaysLeft > 0 ? `Trial · ${trialDaysLeft}d left` : 'Trial Expired'}</span>
+                  <span>Free &amp; Local-First</span>
                 </button>
               </div>
             )}

@@ -4,6 +4,44 @@
 
 ---
 
+## [2026-12-07] v1.7.0 Public Web Launch Readiness (P0)
+
+- **Generated At**: `2026-12-07T03:00:21.139Z`
+- **Session Tokens**: 66,865,601 total (6,239,808 input / 460,231 output / 60,165,562 cached · **90.6% cache hit**)
+- **Estimated LLM Cost**: **$9.2507 USD** (~$14.3386 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~39.4 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-pro-orchestrator-neon` | pro | 58 | 1,265,516 | 99,422 | 10,357,068 | $3.8707 |
+| `gemini-flash-worker-agy` | flash | 178 | 4,065,031 | 204,734 | 36,381,915 | $1.2783 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 123 | 764,910 | 142,195 | 13,081,675 | $4.0133 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 34 | 144,351 | 13,880 | 344,904 | $0.0884 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 180 | $4.9868 |
+| Independent Code Reviewer (agent-2-reviewer) | pro | 34 | $0.9616 |
+| Independent QA Engineer (agent-3-tester) | pro | 30 | $1.0028 |
+| Independent FinOps Engineer (agent-4-finops) | flash | 5 | $0.0153 |
+| Independent Rule Reviewer (agent-2-reviewer) | flash | 5 | $0.0125 |
+| Independent QA Verifier (agent-3-tester) | flash | 9 | $0.0188 |
+| Independent FinOps Auditor (agent-4-finops) | flash | 5 | $0.0122 |
+| Independent v1.6.0 Code Reviewer (agent-2-reviewer) | pro | 26 | $1.0425 |
+| Independent v1.6.0 QA Engineer (agent-3-tester) | pro | 33 | $1.0065 |
+| Independent v1.6.0 FinOps Engineer (agent-4-finops) | flash | 8 | $0.0247 |
+| Independent v1.7.0 Code Reviewer (agent-2-reviewer) | inherit | 27 | $0.0821 |
+| Independent v1.7.0 QA Engineer (agent-3-tester) | inherit | 29 | $0.0802 |
+| Independent v1.7.0 FinOps Engineer (agent-4-finops) | flash | 2 | $0.0049 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($9.25 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-07] v1.6.0 Super Salary Sacrifice Optimizer & Dual-Partner Stress Testing
 
 - **Generated At**: `2026-12-07T02:05:32.719Z`
