@@ -29,12 +29,15 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
 
   const handleAddExpense = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!newLabel.trim() || !newAmount || Number(newAmount) <= 0) return;
+    const parsedAmount = Number(newAmount);
+    if (!newLabel.trim() || !newAmount || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      return;
+    }
 
     const newExpense: Expense = {
       id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       label: newLabel.trim(),
-      amount: Number(newAmount),
+      amount: parsedAmount,
       frequency: newFrequency,
       assignedTo: newAssignedTo,
       category: newCategory.trim() || 'General'
@@ -84,10 +87,11 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
       </ErrorBoundary>
 
       {/* Category Filter Pills */}
-      <div className="category-filter-row">
+      <div className="category-filter-row" role="group" aria-label="Expense category filters">
         <button
           type="button"
           className={`cat-filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'all'}
           onClick={() => setActiveFilter('all')}
         >
           All {expenses.length}
@@ -95,6 +99,7 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
         <button
           type="button"
           className={`cat-filter-btn ${activeFilter === 'fixed' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'fixed'}
           onClick={() => setActiveFilter('fixed')}
         >
           Fixed
@@ -102,6 +107,7 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
         <button
           type="button"
           className={`cat-filter-btn ${activeFilter === 'p1' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'p1'}
           onClick={() => setActiveFilter('p1')}
         >
           {p1Name}
@@ -109,6 +115,7 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
         <button
           type="button"
           className={`cat-filter-btn ${activeFilter === 'p2' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'p2'}
           onClick={() => setActiveFilter('p2')}
         >
           {p2Name}
@@ -120,6 +127,8 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
             <button
               type="button"
               className="cat-filter-btn active"
+              aria-pressed={true}
+              aria-label={`Clear ${activeFilter} filter`}
               onClick={() => setActiveFilter('all')}
             >
               {activeFilter} ✕
@@ -173,11 +182,12 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
 
               <button
                 type="button"
-                className="btn btn-ghost btn-sm text-dim"
+                className="btn btn-ghost btn-sm expense-delete-btn"
                 onClick={() => handleDeleteExpense(exp.id)}
                 title="Delete item"
+                aria-label={`Delete ${exp.label}`}
               >
-                <Trash2 size={15} />
+                <Trash2 size={15} aria-hidden="true" />
               </button>
             </div>
           );
@@ -190,17 +200,13 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
           <input
             type="text"
             className="input-field"
+            aria-label="Expense description"
             value={newLabel}
             onChange={(e) => setNewLabel(e.target.value)}
             placeholder="e.g. Rent, Groceries, Electricity"
             style={{
               flex: '1.5',
-              minWidth: '150px',
-              background: 'var(--bg-input)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '0.55rem 0.75rem',
-              color: 'var(--text-main)'
+              minWidth: '150px'
             }}
             required
           />
@@ -210,30 +216,21 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
             min="0"
             step="10"
             className="input-field"
+            aria-label="Expense amount"
             value={newAmount}
             onChange={(e) => setNewAmount(e.target.value)}
             placeholder="0"
             style={{
-              width: '85px',
-              background: 'var(--bg-input)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '0.55rem 0.75rem',
-              color: 'var(--text-main)'
+              width: '90px'
             }}
             required
           />
 
           <select
+            className="select-field"
+            aria-label="Expense frequency"
             value={newFrequency}
             onChange={(e) => setNewFrequency(e.target.value as Frequency)}
-            style={{
-              background: 'var(--bg-input)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '0.55rem 0.75rem',
-              color: 'var(--text-main)'
-            }}
           >
             <option value="monthly">per month</option>
             <option value="weekly">per week</option>
@@ -242,15 +239,10 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
           </select>
 
           <select
+            className="select-field"
+            aria-label="Expense category"
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value as ExpenseCategory)}
-            style={{
-              background: 'var(--bg-input)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '0.55rem 0.75rem',
-              color: 'var(--text-main)'
-            }}
           >
             {EXPENSE_CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -259,17 +251,8 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
             ))}
           </select>
 
-          <button
-            type="submit"
-            className="btn btn-secondary"
-            style={{
-              background: 'var(--primary)',
-              color: '#eafaf6',
-              border: 'none',
-              padding: '0.55rem 1rem'
-            }}
-          >
-            <Plus size={16} /> Add
+          <button type="submit" className="btn btn-primary">
+            <Plus size={16} aria-hidden="true" /> Add
           </button>
         </div>
       </form>

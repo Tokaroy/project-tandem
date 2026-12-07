@@ -1,48 +1,55 @@
 /* ==========================================================================
-   Project Tandem — Bespoke Luxury FinTech Design System
-   Pixel-Accurate Port of User Redesign Specification
+   Project Tandem — Editorial Warm Paper Design System
+   Mercury × Monarch Money × Financial Times Wealth
    ========================================================================== */
 
 :root {
-  --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* Nordic Obsidian Palette */
-  --bg-main: #0e100f;
-  --bg-sidebar: #121513;
-  --bg-card: #161917;
-  --bg-card-subtle: #191c1a;
-  --bg-card-hover: #1f2321;
-  --bg-input: #1f2321;
-  --bg-keypad: #232725;
+  /* Editorial Warm Paper Palette */
+  --bg-main: #F6F4EF;
+  --bg-sidebar: #EFECE5;
+  --bg-card: #FFFFFF;
+  --bg-card-subtle: #F9F7F3;
+  --bg-card-hover: #F2EFE9;
+  --bg-input: #FFFFFF;
+  --bg-track: #E8E4DA;
 
-  /* Brand Accents */
-  --primary: #0f6e62;
-  --primary-hover: #128575;
-  --primary-light: rgba(61, 191, 168, 0.16);
+  /* Matte Editorial Brand & Semantic Accents */
+  --primary: #165B46;
+  --primary-hover: #104736;
+  --primary-light: rgba(22, 91, 70, 0.08);
 
-  --mint: #7fe3cf;
-  --teal-bright: #3dbfa8;
-  --amber: #c9873f;
-  --amber-light: #e8c9a0;
-  --slate-dim: #4a534e;
+  --mint: #165B46;
+  --teal-bright: #1D7359;
+  --amber: #B45A2D;
+  --amber-light: #9A4720;
+  --amber-soft: rgba(180, 90, 45, 0.09);
+  --slate-dim: #9AA39D;
+  --deficit: #B42338;
+  --deficit-soft: rgba(180, 35, 56, 0.08);
 
-  /* High-Contrast Text Hierarchy */
-  --text-main: #edefec;
-  --text-secondary: #8e958e;
-  --text-muted: #6d746c;
-  --text-dim: #5f665e;
-  --text-mint: #7fe3cf;
-  --text-slate: #c9cfc8;
+  /* Forest-Charcoal Ink Hierarchy */
+  --text-main: #151A17;
+  --text-slate: #2E3732;
+  --text-secondary: #57615B;
+  --text-muted: #636D67;
+  --text-dim: #747E78;
+  --text-mint: #165B46;
 
-  /* Borders & Radii */
-  --border-color: rgba(255, 255, 255, 0.08);
-  --border-subtle: rgba(255, 255, 255, 0.06);
+  /* Borders, Shadows & Architectural Radii */
+  --border-color: rgba(20, 25, 22, 0.08);
+  --border-subtle: rgba(20, 25, 22, 0.06);
+  --border-input: rgba(20, 25, 22, 0.16);
+  --shadow-card: 0 1px 2px rgba(20, 25, 22, 0.04);
+  --shadow-elevated: 0 14px 36px rgba(20, 25, 22, 0.12), 0 2px 6px rgba(20, 25, 22, 0.05);
 
   --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-pill: 28px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
 }
 
 /* Global Reset */
@@ -71,15 +78,14 @@ button, input, select, textarea {
   touch-action: manipulation;
 }
 
-
 /* Helper Utilities */
 .text-mint { color: var(--mint) !important; }
-.text-emerald { color: var(--teal-bright) !important; }
-.text-primary { color: var(--teal-bright) !important; }
-.text-success { color: var(--teal-bright) !important; }
-.text-info { color: var(--mint) !important; }
+.text-emerald { color: var(--primary) !important; }
+.text-primary { color: var(--primary) !important; }
+.text-success { color: var(--primary) !important; }
+.text-info { color: var(--teal-bright) !important; }
 .text-warning { color: var(--amber-light) !important; }
-.text-deficit { color: #fda4af !important; }
+.text-deficit { color: #B42338 !important; }
 .text-slate { color: var(--text-slate) !important; }
 .text-amber { color: var(--amber) !important; }
 .text-surplus { color: var(--text-main) !important; }
@@ -95,7 +101,6 @@ button, input, select, textarea {
 .icon-xs { width: 14px; height: 14px; flex-shrink: 0; }
 .icon-sm { width: 16px; height: 16px; flex-shrink: 0; }
 .icon-md { width: 20px; height: 20px; flex-shrink: 0; }
-
 
 /* Extended Utility Primitives */
 .flex-1 {
@@ -117,5 +122,5 @@ button, input, select, textarea {
 }
 
 .text-muted-row {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }

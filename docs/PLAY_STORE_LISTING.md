@@ -35,8 +35,9 @@ Key Features:
 - Set emergency savings reserve allocations and track post-savings net cash flow.
 - Super Salary Sacrifice Optimizer showing take-home cost, net tax saved, cap headroom, and 5-year compounded wealth impact.
 
-🔀 Live "What-If" Scenario & Mortgage Rate Stress-Testing
+🔀 Live "What-If" Scenario, Property Stamp Duty & Mortgage Stress-Testing
 - Test salary changes, career breaks, or parental leave for either partner.
+- Plan home purchases across all 8 Australian states & territories (FY 2026–27 stamp duty, FHB concessions, deposit readiness, indicative LMI / First Home Guarantee waiver, and APRA +3% serviceability buffer).
 - Model mortgage interest rate hikes (+0.25% to +3.00%) with instant monthly/annual shock metrics.
 - Saved scenario pills with real-time delta (Δ) comparisons against your normal month.
 

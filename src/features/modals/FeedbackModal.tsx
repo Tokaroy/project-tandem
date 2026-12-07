@@ -119,7 +119,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
       >
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <MessageSquarePlus className="text-emerald" size={24} />
+            <MessageSquarePlus className="text-emerald" size={24} aria-hidden="true" />
             <div>
               <h2 id="feedback-modal-title" className="modal-title">
                 Shape Project Tandem
@@ -128,7 +128,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
             </div>
           </div>
           <button type="button" className="btn-icon" onClick={handleClose} aria-label="Close modal">
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -141,16 +141,24 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   height: '56px',
                   borderRadius: '50%',
                   background: 'var(--primary-light)',
-                  color: 'var(--teal-bright)',
+                  color: 'var(--primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   margin: '0 auto 1rem auto'
                 }}
               >
-                <Check size={32} />
+                <Check size={32} aria-hidden="true" />
               </div>
-              <h3 style={{ color: 'var(--text-main)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+              <h3
+                style={{
+                  color: 'var(--text-main)',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.4rem',
+                  fontWeight: 500,
+                  marginBottom: '0.5rem'
+                }}
+              >
                 Feedback Ready to Send
               </h3>
               <p className="feedback-local-note">
@@ -164,11 +172,11 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   rel="noopener noreferrer"
                   className="btn btn-primary feedback-action-link"
                 >
-                  <ExternalLink size={16} />
+                  <ExternalLink size={16} aria-hidden="true" />
                   <span>Send via GitHub Issue</span>
                 </a>
                 <button type="button" className="btn btn-secondary" onClick={handleCopyFeedback}>
-                  {copied ? <Check size={16} /> : <Copy size={16} />}
+                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                   {copied ? 'Copied to Clipboard' : 'Copy Feedback Summary'}
                 </button>
                 <button type="button" className="btn btn-ghost" onClick={handleClose}>
@@ -192,24 +200,10 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                         aria-pressed={isSelected}
                         onClick={() => toggleFeature(feat.id)}
                         className={`chip-button ${isSelected ? 'active' : ''}`}
-                        style={{
-                          textAlign: 'left',
-                          justifyContent: 'flex-start',
-                          padding: '0.65rem 0.9rem',
-                          borderRadius: '8px',
-                          border: isSelected
-                            ? '1px solid var(--teal-bright)'
-                            : '1px solid rgba(255,255,255,0.1)',
-                          background: isSelected
-                            ? 'var(--primary-light)'
-                            : 'rgba(255,255,255,0.03)',
-                          color: isSelected ? 'var(--text-main)' : 'var(--text-secondary)',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          fontSize: '0.875rem'
-                        }}
                       >
-                        <span style={{ marginRight: '0.5rem' }}>{isSelected ? '✓' : '+'}</span>
+                        <span style={{ marginRight: '0.5rem' }} aria-hidden="true">
+                          {isSelected ? '✓' : '+'}
+                        </span>
                         {feat.label}
                       </button>
                     );
@@ -226,18 +220,19 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                     <button
                       type="button"
                       key={star}
+                      className="feedback-star-btn"
                       aria-label={`Rate ${star} out of 5 stars`}
                       aria-pressed={star === usefulness}
                       onClick={() => setUsefulness(star)}
                       style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        color: star <= usefulness ? 'var(--amber)' : 'rgba(255,255,255,0.2)',
-                        transition: 'transform 0.15s ease'
+                        color: star <= usefulness ? 'var(--amber)' : 'rgba(20, 25, 22, 0.25)'
                       }}
                     >
-                      <Star size={24} fill={star <= usefulness ? 'var(--amber)' : 'transparent'} />
+                      <Star
+                        size={24}
+                        fill={star <= usefulness ? 'var(--amber)' : 'transparent'}
+                        aria-hidden="true"
+                      />
                     </button>
                   ))}
                 </div>
@@ -255,7 +250,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   id="feedback-comment"
                   className="input-field"
                   rows={3}
-                  placeholder="e.g. Would love to model buying a property, childcare subsidies, or HECS indexation..."
+                  placeholder="e.g. Would love to model mortgage offset accounts, childcare subsidies, or HECS indexation..."
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   style={{ width: '100%', resize: 'vertical' }}
@@ -265,7 +260,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
               <div
                 className="modal-footer"
                 style={{
-                  borderTop: '1px solid rgba(255,255,255,0.1)',
+                  borderTop: '1px solid var(--border-color)',
                   paddingTop: '1rem',
                   display: 'flex',
                   justifyContent: 'flex-end',
@@ -276,7 +271,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary">
-                  <Send size={16} />
+                  <Send size={16} aria-hidden="true" />
                   Prepare Feedback
                 </button>
               </div>

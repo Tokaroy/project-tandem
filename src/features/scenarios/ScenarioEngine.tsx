@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { formatMoney } from '../../utils/formatters.ts';
+import { buildPropertyScenarioExpenses } from '../../domain/propertyPlanner.ts';
 import type { ScenarioSnapshotInput } from '../../domain/scenarios.ts';
 import type {
   CalculatedScenarioEntry,
@@ -13,6 +14,10 @@ import {
   MortgageStressTester,
   type ApplyMortgageStressPayload
 } from './MortgageStressTester.tsx';
+import {
+  PropertyPlanner,
+  type ApplyPropertyPlanPayload
+} from './PropertyPlanner.tsx';
 
 export interface ScenarioEngineData {
   baseline: HouseholdSnapshot;
@@ -78,7 +83,8 @@ export function ScenarioEngine({
   const partnerCut = 100 - (currentOverrides[targetPartner]?.salaryPercent ?? 100);
 
   const handleCutChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const cut = Number(e.target.value);
+    const rawCut = Number(e.target.value);
+    const cut = Number.isFinite(rawCut) ? Math.min(100, Math.max(0, rawCut)) : 0;
     const newPercent = 100 - cut;
     if (!scenarioMode) onToggleScenario();
 
@@ -220,6 +226,23 @@ export function ScenarioEngine({
     });
   };
 
+  const handleApplyPropertyPlan = (payload: ApplyPropertyPlanPayload) => {
+    onAddScenario(payload.name, {
+      presetKey: 'property_purchase',
+      incomeOverrides: {
+        p1: { salary: null, salaryPercent: 100 },
+        p2: { salary: null, salaryPercent: 100 }
+      },
+      expensesOverride: buildPropertyScenarioExpenses(
+        baselineExpenses,
+        payload.monthlyRepayment,
+        payload.buyerType,
+        payload.expenseLabel
+      ),
+      savingsTargetMonthly: savingsTarget
+    });
+  };
+
   return (
     <section className="section-panel" aria-label="What-If Scenario Stress Test">
       <div className="expenses-title-row">
@@ -315,7 +338,7 @@ export function ScenarioEngine({
         <div
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '0.75rem',
+            fontSize: '0.72rem',
             color: 'var(--text-muted)',
             textTransform: 'uppercase',
             letterSpacing: '0.12em'
@@ -325,10 +348,11 @@ export function ScenarioEngine({
         </div>
         <div
           style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '3.5rem',
-            fontWeight: 600,
-            color: 'var(--mint)',
+            fontFamily: 'var(--font-body)',
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: '3.25rem',
+            fontWeight: 700,
+            color: scenarioBuffer < 0 ? 'var(--deficit)' : 'var(--primary)',
             lineHeight: 1,
             letterSpacing: '-0.035em'
           }}
@@ -349,7 +373,15 @@ export function ScenarioEngine({
           <span style={{ fontSize: '0.9rem', color: 'var(--text-main)', fontWeight: 500 }}>
             {activePartnerName}&apos;s income
           </span>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9rem', color: 'var(--amber-light)' }}>
+          <span
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: '0.95rem',
+              fontWeight: 600,
+              color: 'var(--amber-light)'
+            }}
+          >
             −{partnerCut}%
           </span>
         </div>
@@ -362,7 +394,7 @@ export function ScenarioEngine({
           value={partnerCut}
           onChange={handleCutChange}
           aria-label={`${activePartnerName}'s income reduction percentage`}
-          style={{ width: '100%', accentColor: 'var(--primary)', height: '32px', cursor: 'pointer' }}
+          className="scenario-range-slider"
         />
 
         <div
@@ -371,7 +403,7 @@ export function ScenarioEngine({
             justifyContent: 'space-between',
             fontFamily: 'var(--font-mono)',
             fontSize: '0.75rem',
-            color: 'var(--text-dim)'
+            color: 'var(--text-muted)'
           }}
         >
           <span>no change</span>
@@ -383,13 +415,29 @@ export function ScenarioEngine({
       <div className="cashflow-flow-list" style={{ marginTop: '0.5rem' }}>
         <div className="flow-row">
           <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Coming in</span>
-          <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-main)', fontSize: '0.95rem' }}>
+          <span
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontVariantNumeric: 'tabular-nums',
+              fontWeight: 600,
+              color: 'var(--text-main)',
+              fontSize: '0.95rem'
+            }}
+          >
             {formatMoney(scenarioUsable)}
           </span>
         </div>
         <div className="flow-row">
           <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Going out</span>
-          <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-main)', fontSize: '0.95rem' }}>
+          <span
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontVariantNumeric: 'tabular-nums',
+              fontWeight: 600,
+              color: 'var(--text-main)',
+              fontSize: '0.95rem'
+            }}
+          >
             {formatMoney(scenarioExpenses)}
           </span>
         </div>
@@ -397,8 +445,10 @@ export function ScenarioEngine({
           <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Savings buffer</span>
           <span
             style={{
-              fontFamily: 'var(--font-mono)',
-              color: scenarioBuffer >= savingsTarget ? 'var(--mint)' : 'var(--amber-light)',
+              fontFamily: 'var(--font-body)',
+              fontVariantNumeric: 'tabular-nums',
+              fontWeight: 600,
+              color: scenarioBuffer >= savingsTarget ? 'var(--primary)' : 'var(--amber-light)',
               fontSize: '0.95rem'
             }}
           >
@@ -410,27 +460,18 @@ export function ScenarioEngine({
       </div>
 
       {/* Action Buttons */}
-      <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
+      <div className="scenario-actions-row">
         <button
           type="button"
-          className="btn btn-secondary"
+          className="btn btn-secondary scenario-reset-btn"
           onClick={resetScenario}
-          style={{ flex: 1, height: '48px', borderRadius: 'var(--radius-pill)' }}
         >
           Reset
         </button>
         <button
           type="button"
-          className="btn btn-secondary"
+          className="btn btn-primary scenario-save-btn"
           onClick={openSaveForm}
-          style={{
-            flex: 1.4,
-            height: '48px',
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--primary)',
-            color: '#eafaf6',
-            border: 'none'
-          }}
         >
           {justSaved ? 'Saved ✓' : 'Save scenario'}
         </button>
@@ -475,6 +516,13 @@ export function ScenarioEngine({
         baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
         savingsTargetMonthly={savingsTarget}
         onApplyScenario={handleApplyMortgageStress}
+      />
+
+      <PropertyPlanner
+        baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
+        savingsTargetMonthly={savingsTarget}
+        baselineExpenses={baselineExpenses}
+        onApplyScenario={handleApplyPropertyPlan}
       />
     </section>
   );

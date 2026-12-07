@@ -99,8 +99,8 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
       desc: `Model pre-tax super against the $${capFormatted}/yr concessional cap.`
     },
     {
-      title: 'Live What-If & Mortgage Stress-Tests',
-      desc: 'Simulate rate hikes, parental leave & single-income drops for either partner.'
+      title: 'Live What-If, Mortgage & Property Planner',
+      desc: 'Model FY 2026–27 stamp duty across all 8 states, rate hikes & parental leave.'
     },
     {
       title: 'Private Local Storage & Backups',
@@ -123,12 +123,12 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
           onClick={handleClose}
           aria-label="Close modal"
         >
-          <X size={20} />
+          <X size={20} aria-hidden="true" />
         </button>
 
         <div className="about-header">
           <div className="about-icon-badge">
-            <Sparkles className="about-sparkle-icon" size={28} />
+            <Sparkles className="about-sparkle-icon" size={28} aria-hidden="true" />
           </div>
           <span className="about-tag">100% FREE · LOCAL-FIRST</span>
           <h2 id="about-modal-title" className="about-title">
@@ -154,7 +154,7 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
                 className="btn btn-primary btn-sm about-share-btn"
                 onClick={() => void handleShare()}
               >
-                {isCopied ? <Check size={15} /> : <Share2 size={15} />}
+                {isCopied ? <Check size={15} aria-hidden="true" /> : <Share2 size={15} aria-hidden="true" />}
                 <span>{isCopied ? 'Link Copied!' : 'Share Project Tandem'}</span>
               </button>
             </div>
@@ -166,7 +166,7 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
                 rel="noopener noreferrer"
                 className="link-external about-link"
               >
-                Privacy Policy <ExternalLink className="icon-xs inline-icon" />
+                Privacy Policy <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
               </a>
               <a
                 href={GITHUB_REPO_URL}
@@ -174,7 +174,7 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
                 rel="noopener noreferrer"
                 className="link-external about-link"
               >
-                Open Source on GitHub <ExternalLink className="icon-xs inline-icon" />
+                Open Source on GitHub <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -185,7 +185,7 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
               {includedFeatures.map((feat) => (
                 <div key={feat.title} className="about-feature-item">
                   <div className="about-feature-check">
-                    <Check size={14} />
+                    <Check size={14} aria-hidden="true" />
                   </div>
                   <div>
                     <strong className="about-feature-title">{feat.title}</strong>
@@ -197,7 +197,7 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
           </div>
 
           <div className="about-safety-note">
-            <ShieldCheck size={18} className="text-emerald" />
+            <ShieldCheck size={18} className="text-emerald" aria-hidden="true" />
             <span>
               All salaries, expenses, and scenarios stay 100% on your device — never uploaded to a
               server.
@@ -214,7 +214,7 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
                 onOpenFeedback();
               }}
             >
-              <MessageSquarePlus size={16} />
+              <MessageSquarePlus size={16} aria-hidden="true" />
               <span>Vote on Next Features</span>
             </button>
             <button type="button" className="btn btn-primary" onClick={handleClose}>

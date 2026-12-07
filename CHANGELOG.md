@@ -5,6 +5,20 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-07
+
+### Added
+- **Australian Property Purchase & Stamp Duty Planner (`src/config/stampDutyConfig.ts`, `src/domain/propertyPlanner.ts`, `src/features/scenarios/PropertyPlanner.tsx`, `src/domain/types.ts`)**: Interactive property acquisition modeler inside What-If Scenarios covering all **8 Australian states & territories** (`NSW`, `VIC`, `QLD`, `WA`, `SA`, `TAS`, `ACT`, `NT`) for **FY 2026–27** across **First Home Buyer**, **Owner-Occupier**, and **Investor** profiles and **Established**, **New Home**, and **Vacant Land** property types:
+  - Isolated statutory duty scales, owner-occupier concessions (`VIC` PPR `<= $550k`, `QLD` Home Concession, `ACT` Owner-Occupier), and FHB exemptions/tapers (`NSW` FHBAS `$800k/$1M` & vacant land `$350k/$450k`, `VIC` `$600k/$750k`, `QLD` established `$700k/$800k` rebate + uncapped new-home/land exemption, `WA` post-7 May 2026 FHOR `$600k/$800k` & land `$450k/$550k`, `SA` uncapped new-home/land relief, `ACT` uncapped HBCS, `NT` quadratic + flat tiers, `TAS` general + `$20k` FHOG note).
+  - Deposit readiness, indicative LMI tiers above `80%` LVR, conditional **First Home Guarantee (LMI Waiver)** toggle up to `95%` LVR, APRA `+3.0%` serviceability stress repayment, upfront cash gap & estimated months-to-save projection, and 1-click **Apply Purchase as What-If Scenario** (replacing existing rent/mortgage while keeping utilities for owner-occupiers/FHB, or adding investment debt for investors).
+- **`v1.8.0` Automated Test Coverage (`src/domain/propertyPlanner.test.ts`, `e2e/v180-property-planner.spec.js`)**: Added 23 Vitest unit tests verifying all 8 statutory jurisdictions, exact boundaries, LMI/FHG waivers, APRA buffer, replaced housing math, and adversarial inputs, plus 2 Playwright E2E specs verifying Desktop (`1280×800`) and Mobile (`390×844` & `412×915`) flows.
+
+### Changed & Improved
+- **Editorial Warm Paper UI & Mobile-First Optimization (`index.html`, `src/styles/*.css`, `public/manifest.json`, `twa-manifest.json`, `CashflowDonutChart.tsx`, `PartnerTaxBarChart.tsx`, `PropertyPlanner.tsx`, `IncomeSection.tsx`, `ExpenseSection.tsx`, `ScenarioEngine.tsx`, `FinancialCopilot.tsx`)**: Replaced dark neon-on-obsidian styling with an Editorial Warm Paper (`#F6F4EF` canvas / `#FFFFFF` ledger cards / `#151A17` ink / `#165B46` forest accent) system pairing `Newsreader` display headings with `Plus Jakarta Sans` tabular numerals, accessible `>= 4.5:1` muted ink & disabled CTA contrast, complete `:focus-visible` keyboard coverage, and mobile-optimized grids (`2×4` state keypad, `3`-way segmented controls, scrollable single-row tab/preset strips, `44px` tap inputs, `$12k` Y-axis ticks, and `2`-column donut legends).
+- **Dynamic Stamp Duty & Roadmap Updates (`AssumptionsModal.tsx`, `AboutModal.tsx`, `FeedbackModal.tsx`, `feedback.ts`, `version.ts`, `package.json`, `twa-manifest.json`, docs)**: Added Section 5 with all 8 Revenue Office verification links in `AssumptionsModal`, updated `AboutModal`, swapped shipped `property_planner` for `offset_redraw` in `ROADMAP_FEATURE_OPTIONS` with `APP_VERSION` (`1.8.0`) fallback, and bumped Android TWA to `1.8.0` (`appVersionCode: 7`).
+
+---
+
 ## [1.7.0] - 2026-12-07
 
 ### Added

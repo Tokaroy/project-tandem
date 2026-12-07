@@ -1,3 +1,5 @@
+import { APP_VERSION } from '../config/version.ts';
+
 export const GITHUB_ISSUES_NEW_URL = 'https://github.com/ibram-saleeb/project-tandem/issues/new';
 
 export interface RoadmapFeatureOption {
@@ -8,7 +10,7 @@ export interface RoadmapFeatureOption {
 export const ROADMAP_FEATURE_OPTIONS: readonly RoadmapFeatureOption[] = [
   { id: 'hecs_payoff', label: '🎓 HECS/HELP Indexation & Debt Freedom Countdown' },
   { id: 'pdf_export', label: '📄 PDF Bank-Ready Household Report Exporter' },
-  { id: 'property_planner', label: '🏡 Property Purchase & Stamp Duty Planner' },
+  { id: 'offset_redraw', label: '🏦 Mortgage Offset & Extra Repayment Simulator' },
   { id: 'childcare_ccs', label: '🧸 Childcare Subsidy (CCS) & Return-to-Work Modeler' },
   { id: 'couples_sync', label: '🔄 Encrypted Couples Sync (Zero-Knowledge)' }
 ] as const;
@@ -51,7 +53,7 @@ export function buildFeedbackSummary({
 
   const featureSummary = selectedLabels.length > 0 ? selectedLabels.join(', ') : 'None selected';
   const trimmedComment = typeof comment === 'string' && comment.trim() ? comment.trim() : 'None';
-  const cleanVersion = typeof appVersion === 'string' && appVersion.trim() ? appVersion.trim() : '1.7.0';
+  const cleanVersion = typeof appVersion === 'string' && appVersion.trim() ? appVersion.trim() : APP_VERSION;
 
   return [
     `Tandem App Feedback (v${cleanVersion}):`,
@@ -67,7 +69,7 @@ export function buildFeedbackSummary({
 export function buildGitHubFeedbackUrl(input: FeedbackSummaryInput): string {
   const rating = clampUsefulnessRating(input.usefulness);
   const cleanVersion =
-    typeof input.appVersion === 'string' && input.appVersion.trim() ? input.appVersion.trim() : '1.7.0';
+    typeof input.appVersion === 'string' && input.appVersion.trim() ? input.appVersion.trim() : APP_VERSION;
 
   let body = buildFeedbackSummary(input);
   if (body.length > MAX_ISSUE_BODY_CHARS) {

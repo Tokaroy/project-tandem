@@ -1,6 +1,16 @@
 import { useEffect } from 'react';
 import { X, ExternalLink, ShieldCheck, Info } from 'lucide-react';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
+import {
+  APRA_SERVICEABILITY_BUFFER_PERCENT,
+  AUSTRALIAN_STATES,
+  FIRST_HOME_GUARANTEE_MAX_LVR_PERCENT,
+  INDICATIVE_LMI_TIERS,
+  STAMP_DUTY_FY_LABEL,
+  STAMP_DUTY_LAST_VERIFIED,
+  STANDARD_LVR_NO_LMI_PERCENT,
+  STATE_STAMP_DUTY_CONFIGS
+} from '../../config/stampDutyConfig.ts';
 import type { HecsBracket, TaxBracket } from '../../domain/types.ts';
 
 export interface AssumptionsModalProps {
@@ -70,7 +80,7 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
       >
         <div className="modal-header">
           <div className="modal-title-group">
-            <ShieldCheck className="icon-md text-success inline-icon" />
+            <ShieldCheck className="icon-md text-success inline-icon" aria-hidden="true" />
             <h2 id="assumptions-modal-title" className="modal-title">
               ATO Tax Rates &amp; Financial Assumptions
             </h2>
@@ -81,13 +91,13 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
             onClick={onClose}
             aria-label="Close modal"
           >
-            <X className="icon-sm" />
+            <X className="icon-sm" aria-hidden="true" />
           </button>
         </div>
 
         <div className="modal-body">
           <div className="modal-alert modal-alert-info">
-            <Info className="icon-sm inline-icon text-info" />
+            <Info className="icon-sm inline-icon text-info" aria-hidden="true" />
             <div>
               <strong>Source Citation &amp; Effective Date:</strong>
               <p>
@@ -188,6 +198,47 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
             </li>
           </ul>
 
+          <h3 className="modal-section-title">
+            5. Australian Property Stamp Duty &amp; LVR Assumptions ({STAMP_DUTY_FY_LABEL})
+          </h3>
+          <p className="text-xs text-muted" style={{ marginBottom: '0.5rem' }}>
+            Transfer duty schedules across all 8 Australian states &amp; territories (verified{' '}
+            {STAMP_DUTY_LAST_VERIFIED}), indicative LMI above {STANDARD_LVR_NO_LMI_PERCENT}% LVR (up
+            to{' '}
+            <code>
+              {(
+                INDICATIVE_LMI_TIERS.find(
+                  (t) =>
+                    Number.isFinite(t.maxLvrPercent) &&
+                    t.maxLvrPercent === FIRST_HOME_GUARANTEE_MAX_LVR_PERCENT
+                )?.ratePercentOfLoan ?? 0
+              ).toFixed(2)}
+              %
+            </code>{' '}
+            at {FIRST_HOME_GUARANTEE_MAX_LVR_PERCENT}% LVR unless waived under the First Home
+            Guarantee), and APRA{' '}
+            <code>+{APRA_SERVICEABILITY_BUFFER_PERCENT.toFixed(1)}%</code> serviceability buffer:
+          </p>
+          <ul className="modal-list">
+            {AUSTRALIAN_STATES.map((code) => {
+              const cfg = STATE_STAMP_DUTY_CONFIGS[code];
+              return (
+                <li key={code}>
+                  <strong>{cfg.code}</strong> ({cfg.effectiveLabel}):{' '}
+                  <a
+                    href={cfg.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-external"
+                  >
+                    {cfg.revenueOfficeName}{' '}
+                    <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
           <div className="modal-alert modal-alert-warning">
             <strong>Important Disclaimer:</strong>
             <p>{ATO_TAX_CONFIG.disclaimer}</p>
@@ -200,7 +251,8 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
               rel="noopener noreferrer"
               className="link-external"
             >
-              Verify tax rates on official ATO website <ExternalLink className="icon-xs inline-icon" />
+              Verify tax rates on official ATO website{' '}
+              <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
             </a>
             <a
               href={ATO_TAX_CONFIG.hecsSourceUrl}
@@ -209,7 +261,7 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
               className="link-external"
             >
               Verify HELP repayment thresholds on ATO website{' '}
-              <ExternalLink className="icon-xs inline-icon" />
+              <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
             </a>
             <a
               href={ATO_TAX_CONFIG.superCapSourceUrl}
@@ -218,7 +270,7 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
               className="link-external"
             >
               Verify super concessional cap on ATO website{' '}
-              <ExternalLink className="icon-xs inline-icon" />
+              <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
             </a>
           </div>
         </div>

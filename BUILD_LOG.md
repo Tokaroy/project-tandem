@@ -2,6 +2,23 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #041] - 2026-12-07 (v1.8.0 Release: 8-State Property Stamp Duty Planner & Editorial Warm Paper Mobile-First UI)
+- **Branch/Trigger:** `main` / tag `v1.8.0`
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Bundle Metrics (`vite build`):**
+  - `dist/index.html`: `3.44 kB` (gzip: `1.27 kB`)
+  - `dist/assets/index-Bz6QFCZJ.css`: `63.41 kB` (gzip: `9.69 kB`)
+  - `dist/assets/CashflowDonutChart-CMhwJ3uZ.js`: `20.16 kB` (gzip: `6.61 kB`)
+  - `dist/assets/PartnerTaxBarChart-ZTqvLmtj.js`: `71.98 kB` (gzip: `19.42 kB`)
+  - `dist/assets/CategoricalChart-ldFacOIj.js`: `304.13 kB` (gzip: `90.71 kB`)
+  - `dist/assets/index-zCEGA0mm.js`: `375.68 kB` (gzip: `108.81 kB`)
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`pro` + `inherit` tiers):** `APPROVED` — Verified FY 2026–27 8-state stamp duty & LMI/APRA isolation in `stampDutyConfig.ts`, fixed NT exact `$3M`/`$5M` boundary condition in `propertyPlanner.ts`, hardened WCAG AA `--text-muted` (`5.37:1`) & `--btn:disabled` legibility, expanded `:focus-visible` & ARIA tablist/pressed coverage across all components, verified zero inline scripts, zero external runtime APIs, CSS integrity (7 stylesheets), untracked `android-release-key.keystore`, and `oxlint` (`0` warnings / `0` errors on 82 files).
+  - **Agent 3 (`pro` tier):** `QA APPROVED` — Created `src/domain/propertyPlanner.test.ts` (23 Vitest tests across all 8 states, FHB concessions, LMI/FHG, APRA buffer, and adversarial inputs) and `e2e/v180-property-planner.spec.js` (Desktop `1280×800` & Mobile `390×844` / `412×915`), updated `feedback.test.ts` and `V170-03`; verified **18 Vitest files / 213 tests passed**, **57 Playwright E2E specs passed**, `oxlint` (`84` files, `0` warnings / `0` errors), `tsc --noEmit` exit `0`, and `npm run check:governance` **passed**.
+  - **Agent 4 (`flash` tier):** `FINOPS ATTENTION` *(cumulative session LLM spend `$11.5083 USD` / `~$17.84 AUD` over `$5.00` advisory session guardrail across `70,024,774` tokens, `88.4%` cache hit, `0` external runtime API calls in `src/` / `$0.00/mo`, appended to `docs/FINOPS_LEDGER.md`)*.
+
+
 ## [Build Run #040] - 2026-12-07 (TWA App Signing SHA-256 `assetlinks.json` OTA Update)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:governance`, `npm run finops:report`

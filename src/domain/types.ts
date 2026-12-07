@@ -379,3 +379,143 @@ export interface SuperSacrificeSimulationResult {
   fiveYearExtraSuperWealth: number;
   effectiveTaxSavingPercent: number;
 }
+
+export type AustralianState = 'NSW' | 'VIC' | 'QLD' | 'WA' | 'SA' | 'TAS' | 'ACT' | 'NT';
+
+export type PropertyBuyerType = 'first_home' | 'owner_occupier' | 'investor';
+
+export type PropertyType = 'established' | 'new_home' | 'vacant_land';
+
+export interface StampDutyBracket {
+  min: number;
+  max: number;
+  baseDuty: number;
+  ratePer100: number;
+  mode?: 'marginal' | 'total';
+}
+
+export type FhbConcessionMode =
+  | 'none'
+  | 'full_exempt'
+  | 'taper_duties_act'
+  | 'taper_proportional'
+  | 'qld_rebate'
+  | 'wa_concessional_rate';
+
+export interface FhbConcessionRule {
+  mode: FhbConcessionMode;
+  exemptionCap?: number;
+  concessionCap?: number;
+  concessionalRatePer100?: number;
+  maxRebate?: number;
+  label: string;
+  note?: string;
+}
+
+export interface NtStampDutyFlatTier {
+  min: number;
+  max: number;
+  ratePercent: number;
+}
+
+export interface NtStampDutyFormula {
+  maxValue: number;
+  quadCoeff: number;
+  linearCoeff: number;
+  flatTiers: NtStampDutyFlatTier[];
+}
+
+export interface StateStampDutyConfig {
+  code: AustralianState;
+  name: string;
+  revenueOfficeName: string;
+  sourceUrl: string;
+  effectiveLabel: string;
+  roundingUnit: 1 | 100;
+  minDuty: number;
+  generalBrackets: StampDutyBracket[];
+  ownerOccupierBrackets?: StampDutyBracket[];
+  ownerOccupierMaxValue?: number;
+  ownerOccupierLabel?: string;
+  ownerOccupierAppliesToVacantLand?: boolean;
+  fhbRules: Record<PropertyType, FhbConcessionRule>;
+  ntFormula?: NtStampDutyFormula;
+}
+
+export interface StampDutyInput {
+  state: AustralianState;
+  propertyPrice: number;
+  buyerType: PropertyBuyerType;
+  propertyType: PropertyType;
+}
+
+export interface StampDutyResult {
+  state: AustralianState;
+  propertyPrice: number;
+  buyerType: PropertyBuyerType;
+  propertyType: PropertyType;
+  generalDuty: number;
+  dutyPayable: number;
+  concessionSavings: number;
+  effectiveDutyRatePercent: number;
+  isFullExemption: boolean;
+  concessionLabel: string;
+  informationalNote: string | null;
+  revenueOfficeName: string;
+  sourceUrl: string;
+}
+
+export interface IndicativeLmiTier {
+  maxLvrPercent: number;
+  ratePercentOfLoan: number;
+  exceedsMaxLvr?: boolean;
+}
+
+export interface PropertyPurchaseInput {
+  state: AustralianState;
+  buyerType: PropertyBuyerType;
+  propertyType: PropertyType;
+  propertyPrice: number;
+  depositPercent: number;
+  cashSaved: number;
+  interestRatePercent: number;
+  loanTermYears: number;
+  upfrontPurchaseCosts: number;
+  useFirstHomeGuarantee: boolean;
+  baselineNetCashflowMonthly: number;
+  savingsTargetMonthly: number;
+  baselineExpenses: Expense[];
+}
+
+export interface PropertyPurchasePlanResult {
+  state: AustralianState;
+  buyerType: PropertyBuyerType;
+  propertyType: PropertyType;
+  propertyPrice: number;
+  depositPercent: number;
+  depositAmount: number;
+  baseLoanAmount: number;
+  lvrPercent: number;
+  estimatedLmi: number;
+  lmiWaived: boolean;
+  exceedsMaxLvr: boolean;
+  totalLoanAmount: number;
+  stampDuty: StampDutyResult;
+  upfrontPurchaseCosts: number;
+  totalUpfrontCashNeeded: number;
+  cashSaved: number;
+  cashGap: number;
+  cashBufferRemaining: number;
+  monthsToSaveGap: number | null;
+  interestRatePercent: number;
+  loanTermYears: number;
+  monthlyRepayment: number;
+  apraStressedRatePercent: number;
+  apraStressedMonthlyRepayment: number;
+  replacedHousingMonthly: number;
+  monthlyHousingDelta: number;
+  projectedNetCashflowMonthly: number;
+  apraStressedNetCashflowMonthly: number;
+  clearsSavingsTarget: boolean;
+  shortfallMonthly: number;
+}

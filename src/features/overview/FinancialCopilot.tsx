@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, PieChart, Scale, ShieldCheck, Users, TrendingUp, type LucideIcon } from 'lucide-react';
+import { PieChart, Scale, ShieldCheck, Users, TrendingUp, type LucideIcon } from 'lucide-react';
 import { formatMoney } from '../../utils/formatters.ts';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
 import { calculateHouseholdInsights } from '../../domain/insights.ts';
@@ -71,13 +71,11 @@ export function FinancialCopilot({
     <div className="financial-copilot-card">
       <div className="copilot-card-header">
         <div className="copilot-badge-group">
-          <span className="copilot-glow-badge">
-            <Sparkles size={14} className="text-primary inline-icon" /> Household Intelligence
-          </span>
+          <span className="copilot-glow-badge">Household Intelligence</span>
         </div>
 
         {/* Insight Tabs Header */}
-        <div className="copilot-tabs-bar">
+        <div className="copilot-tabs-bar" role="tablist" aria-label="Household intelligence views">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeCopilotTab === tab.id;
@@ -85,10 +83,12 @@ export function FinancialCopilot({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 className={`copilot-tab-btn ${isActive ? 'active' : ''}`}
                 onClick={() => setActiveCopilotTab(tab.id)}
               >
-                <Icon size={14} />
+                <Icon size={14} aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );

@@ -17,6 +17,11 @@ export interface IncomeSectionProps {
   calculatedData: HouseholdCalculationResult;
 }
 
+function parseNonNegativeFinite(rawValue: string): number {
+  const num = Number(rawValue);
+  return Number.isFinite(num) ? Math.max(0, num) : 0;
+}
+
 export function IncomeSection({ partners, onUpdatePartner, calculatedData }: IncomeSectionProps) {
   const p1Calc = calculatedData?.baseline?.p1;
   const p2Calc = calculatedData?.baseline?.p2;
@@ -98,7 +103,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
       <div className="section-header">
         <div>
           <h2 className="section-title">
-            <User className="icon-md text-primary inline-icon" /> Partner Incomes &amp; ATO Tax Picture
+            <User className="icon-md text-primary inline-icon" aria-hidden="true" /> Partner Incomes &amp; ATO Tax Picture
           </h2>
           <p className="app-subtitle">
             Enter each partner&apos;s gross salary, super guarantee, and extra income. ATO income
@@ -111,17 +116,22 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
         {partners.map((partner, index) => {
           const calc = index === 0 ? p1Calc : p2Calc;
           const glowClass = index === 0 ? 'metric-card-primary' : 'metric-card-warning';
+          const partnerDisplayName = partner.name || `Partner ${index + 1}`;
 
           return (
             <div key={partner.id || index} className={`partner-card ${glowClass}`}>
               {/* Partner Header */}
               <div className="partner-header">
-                <span className={`partner-avatar ${index === 0 ? 'avatar-p1' : 'avatar-p2'}`}>
+                <span
+                  className={`partner-avatar ${index === 0 ? 'avatar-p1' : 'avatar-p2'}`}
+                  aria-hidden="true"
+                >
                   {partner.initials || `P${index + 1}`}
                 </span>
                 <input
                   type="text"
                   className="partner-title-input"
+                  aria-label={`Partner ${index + 1} name`}
                   value={partner.name}
                   onChange={(e) => handlePartnerChange(index, 'name', e.target.value)}
                   placeholder={`Partner ${index + 1}`}
@@ -133,21 +143,25 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                 <label className="form-label">Primary Gross Salary (excluding super)</label>
                 <div className="form-input-row">
                   <div className="input-prefix-wrapper flex-2">
-                    <span className="input-prefix">$</span>
+                    <span className="input-prefix" aria-hidden="true">
+                      $
+                    </span>
                     <input
                       type="number"
                       min="0"
                       step="1000"
                       className="input-field"
+                      aria-label={`${partnerDisplayName} primary gross salary`}
                       value={partner.salary}
                       onChange={(e) =>
-                        handlePartnerChange(index, 'salary', Math.max(0, Number(e.target.value) || 0))
+                        handlePartnerChange(index, 'salary', parseNonNegativeFinite(e.target.value))
                       }
                       placeholder="0"
                     />
                   </div>
                   <select
                     className="select-field flex-1"
+                    aria-label={`${partnerDisplayName} salary frequency`}
                     value={partner.salaryFrequency || 'annual'}
                     onChange={(e) => handlePartnerChange(index, 'salaryFrequency', e.target.value)}
                   >
@@ -163,9 +177,13 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
               <div className="super-config-box">
                 <div className="super-header">
                   <span className="form-label">
-                    <Lock className="icon-xs inline-icon text-info" /> Super Guarantee
+                    <Lock className="icon-xs inline-icon text-info" aria-hidden="true" /> Super Guarantee
                   </span>
-                  <div className="super-pill-toggle">
+                  <div
+                    className="super-pill-toggle"
+                    role="group"
+                    aria-label={`${partnerDisplayName} super guarantee mode`}
+                  >
                     <button
                       type="button"
                       className={`pill-option ${partner.superMode !== 'fixed' ? 'active' : ''}`}
@@ -188,23 +206,27 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                 {partner.superMode === 'fixed' ? (
                   <div className="form-input-row">
                     <div className="input-prefix-wrapper flex-2">
-                      <span className="input-prefix">$</span>
+                      <span className="input-prefix" aria-hidden="true">
+                        $
+                      </span>
                       <input
                         type="number"
                         min="0"
                         className="input-field"
+                        aria-label={`${partnerDisplayName} fixed super amount`}
                         value={partner.superFixedAmount || 0}
                         onChange={(e) =>
                           handlePartnerChange(
                             index,
                             'superFixedAmount',
-                            Math.max(0, Number(e.target.value) || 0)
+                            parseNonNegativeFinite(e.target.value)
                           )
                         }
                       />
                     </div>
                     <select
                       className="select-field flex-1"
+                      aria-label={`${partnerDisplayName} fixed super frequency`}
                       value={partner.superFixedFrequency || 'annual'}
                       onChange={(e) =>
                         handlePartnerChange(index, 'superFixedFrequency', e.target.value)
@@ -223,16 +245,19 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                         min="0"
                         max="100"
                         className="input-field"
+                        aria-label={`${partnerDisplayName} super guarantee rate percent`}
                         value={partner.superRate || ATO_TAX_CONFIG.defaultSuperGuaranteeRate}
                         onChange={(e) =>
                           handlePartnerChange(
                             index,
                             'superRate',
-                            Math.max(0, Number(e.target.value) || 0)
+                            parseNonNegativeFinite(e.target.value)
                           )
                         }
                       />
-                      <span className="input-suffix">%</span>
+                      <span className="input-suffix" aria-hidden="true">
+                        %
+                      </span>
                     </div>
                     <span className="super-calc-badge">
                       = {formatMoney(calc?.superMonthly || 0)} /mo wealth
@@ -250,7 +275,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                     className="btn btn-ghost btn-sm"
                     onClick={() => handleAddExtraIncome(index)}
                   >
-                    <Plus className="icon-xs inline-icon" /> Add Line
+                    <Plus className="icon-xs inline-icon" aria-hidden="true" /> Add Line
                   </button>
                 </div>
 
@@ -262,6 +287,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                           <input
                             type="text"
                             className="input-field extra-label-input"
+                            aria-label={`${partnerDisplayName} extra income label`}
                             value={extra.label}
                             onChange={(e) =>
                               handleUpdateExtraIncome(index, extra.id, 'label', e.target.value)
@@ -273,31 +299,36 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                             className="btn-icon-danger"
                             onClick={() => handleRemoveExtraIncome(index, extra.id)}
                             title="Remove extra income line"
+                            aria-label={`Remove ${extra.label || 'extra income'} line`}
                           >
-                            <Trash2 className="icon-xs" />
+                            <Trash2 className="icon-xs" aria-hidden="true" />
                           </button>
                         </div>
 
                         <div className="extra-income-bottom">
                           <div className="input-prefix-wrapper flex-2">
-                            <span className="input-prefix">$</span>
+                            <span className="input-prefix" aria-hidden="true">
+                              $
+                            </span>
                             <input
                               type="number"
                               min="0"
                               className="input-field"
+                              aria-label={`${partnerDisplayName} ${extra.label || 'extra income'} amount`}
                               value={extra.amount}
                               onChange={(e) =>
                                 handleUpdateExtraIncome(
                                   index,
                                   extra.id,
                                   'amount',
-                                  Math.max(0, Number(e.target.value) || 0)
+                                  parseNonNegativeFinite(e.target.value)
                                 )
                               }
                             />
                           </div>
                           <select
                             className="select-field flex-1"
+                            aria-label={`${partnerDisplayName} ${extra.label || 'extra income'} frequency`}
                             value={extra.frequency}
                             onChange={(e) =>
                               handleUpdateExtraIncome(index, extra.id, 'frequency', e.target.value)
@@ -321,7 +352,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
               </div>
 
               {/* Pre-Tax Salary Sacrifice & Deductions Box */}
-              <div className="super-config-box" style={{ marginTop: '0.75rem' }}>
+              <div className="super-config-box">
                 <div className="super-header">
                   <span className="form-label">Pre-Tax Salary Sacrifice &amp; Deductions</span>
                 </div>
@@ -335,17 +366,20 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                   </span>
                   <div className="form-input-row">
                     <div className="input-prefix-wrapper flex-2">
-                      <span className="input-prefix">$</span>
+                      <span className="input-prefix" aria-hidden="true">
+                        $
+                      </span>
                       <input
                         type="number"
                         min="0"
                         className="input-field"
+                        aria-label={`${partnerDisplayName} salary sacrifice amount`}
                         value={partner.salarySacrificeAmount || ''}
                         onChange={(e) =>
                           handlePartnerChange(
                             index,
                             'salarySacrificeAmount',
-                            Math.max(0, Number(e.target.value) || 0)
+                            parseNonNegativeFinite(e.target.value)
                           )
                         }
                         placeholder="0"
@@ -353,6 +387,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                     </div>
                     <select
                       className="select-field flex-1"
+                      aria-label={`${partnerDisplayName} salary sacrifice frequency`}
                       value={partner.salarySacrificeFrequency || 'monthly'}
                       onChange={(e) =>
                         handlePartnerChange(index, 'salarySacrificeFrequency', e.target.value)
@@ -372,35 +407,36 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                     Work Tax Deductions (Annual claimable outgoings):
                   </span>
                   <div className="input-prefix-wrapper">
-                    <span className="input-prefix">$</span>
+                    <span className="input-prefix" aria-hidden="true">
+                      $
+                    </span>
                     <input
                       type="number"
                       min="0"
                       className="input-field"
+                      aria-label={`${partnerDisplayName} annual work tax deductions`}
                       value={partner.taxDeductionsAnnual || ''}
                       onChange={(e) =>
                         handlePartnerChange(
                           index,
                           'taxDeductionsAnnual',
-                          Math.max(0, Number(e.target.value) || 0)
+                          parseNonNegativeFinite(e.target.value)
                         )
                       }
                       placeholder="0 (e.g. WFH, courses, memberships)"
                     />
-                    <span className="input-suffix">/yr</span>
+                    <span className="input-suffix" aria-hidden="true">
+                      /yr
+                    </span>
                   </div>
                 </div>
               </div>
 
               {/* ATO HECS/HELP Student Debt Toggle */}
               <div
-                className="super-config-box"
-                style={{
-                  marginTop: '0.75rem',
-                  background: partner.hasHecsHelpDebt
-                    ? 'rgba(245, 158, 11, 0.08)'
-                    : 'transparent'
-                }}
+                className={`super-config-box ${
+                  partner.hasHecsHelpDebt ? 'super-config-box-hecs-active' : ''
+                }`}
               >
                 <div className="super-header">
                   <span className="form-label">ATO HECS / HELP Student Loan Debt</span>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Income Section & Partner Tax Bar Styles
+   Income Section & Partner Tax Bar Styles — Editorial Warm Paper
    ========================================================================== */
 
 .section-header {
@@ -14,8 +14,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--text-main);
   margin-bottom: 4px;
 }
@@ -23,7 +26,7 @@
 .app-subtitle {
   font-size: 13px;
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .partners-grid {
@@ -36,18 +39,19 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .metric-card-primary {
-  border-top: 2px solid var(--teal-bright);
+  border-color: var(--border-color);
 }
 
 .metric-card-warning {
-  border-top: 2px solid var(--amber);
+  border-color: var(--border-color);
 }
 
 .partner-header {
@@ -63,18 +67,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
   flex-shrink: 0;
 }
 
 .avatar-p1 {
-  background: rgba(61, 191, 168, 0.2);
-  color: var(--mint);
+  background: var(--primary-light);
+  border: 1px solid rgba(22, 91, 70, 0.18);
+  color: var(--primary);
 }
 
 .avatar-p2 {
-  background: rgba(201, 135, 63, 0.22);
+  background: var(--amber-soft);
+  border: 1px solid rgba(180, 90, 45, 0.22);
   color: var(--amber-light);
 }
 
@@ -86,8 +93,10 @@
   border-bottom-color: var(--border-color);
   border-radius: var(--radius-sm);
   padding: 6px 8px;
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--text-main);
   outline: none;
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -95,17 +104,27 @@
 
 .partner-title-input:focus {
   background: var(--bg-input);
-  border-color: var(--teal-bright);
+  border-color: var(--primary);
+}
+
+.partner-title-input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 
 .super-config-box {
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
   background: var(--bg-card-subtle);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.super-config-box-hecs-active {
+  background: var(--amber-soft);
+  border-color: rgba(180, 90, 45, 0.25);
 }
 
 .super-header {
@@ -116,12 +135,14 @@
   flex-wrap: wrap;
 }
 
+/* Segmented Track */
 .super-pill-toggle {
   display: inline-flex;
-  background: var(--bg-main);
-  padding: 2px;
-  border-radius: var(--radius-sm);
+  background: var(--bg-sidebar);
+  padding: 3px;
+  border-radius: 8px;
   border: 1px solid var(--border-subtle);
+  gap: 2px;
 }
 
 .pill-option {
@@ -133,12 +154,19 @@
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pill-option.active {
-  background: var(--primary);
-  color: #eafaf6;
+  background: var(--bg-card);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.pill-option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .super-rate-row {
@@ -149,8 +177,10 @@
 
 .super-calc-badge {
   font-size: 12px;
-  font-family: var(--font-mono);
-  color: var(--mint);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--primary);
   white-space: nowrap;
 }
 
@@ -203,7 +233,7 @@
 .no-extra-incomes {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border: 1px dashed var(--border-color);
+  border: 1px dashed var(--border-input);
   font-size: 12px;
   color: var(--text-muted);
   line-height: 1.45;
@@ -211,8 +241,8 @@
 
 .partner-calc-summary {
   margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-subtle);
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -231,8 +261,9 @@
 }
 
 .summary-value {
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   color: var(--text-main);
 }
 
@@ -251,8 +282,8 @@
 }
 
 .summary-usable-row {
-  padding-top: 8px;
-  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
 }
 
 .summary-label-highlight {
@@ -262,8 +293,9 @@
 }
 
 .summary-value-highlight {
-  font-family: var(--font-mono);
-  font-size: 15px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -281,7 +313,8 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -304,8 +337,10 @@
 }
 
 .super-optimizer-title {
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--text-main);
   margin-bottom: 2px;
 }
@@ -316,27 +351,28 @@
   line-height: 1.45;
 }
 
+/* Segmented Track */
 .super-partner-pills {
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
-  gap: 6px;
-  background: var(--bg-card-subtle);
+  gap: 3px;
+  background: var(--bg-sidebar);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-  padding: 4px;
+  border-radius: 10px;
+  padding: 3px;
 }
 
 .super-partner-btn {
   padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: 7px;
   background: transparent;
   border: none;
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .super-partner-btn:hover {
@@ -344,12 +380,14 @@
 }
 
 .super-partner-btn.active {
-  background: var(--primary);
-  color: #eafaf6;
+  background: var(--bg-card);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
 }
 
 .super-partner-btn:focus-visible {
-  outline: 2px solid var(--teal-bright);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -357,7 +395,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
   background: var(--bg-card-subtle);
   border: 1px solid var(--border-subtle);
@@ -380,15 +418,17 @@
 .super-cap-badge {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(61, 191, 168, 0.14);
-  color: var(--mint);
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--primary-light);
+  border: 1px solid rgba(22, 91, 70, 0.18);
+  color: var(--primary);
 }
 
 .super-cap-badge.over {
-  background: rgba(201, 135, 63, 0.2);
+  background: var(--amber-soft);
+  border-color: rgba(180, 90, 45, 0.25);
   color: var(--amber-light);
 }
 
@@ -396,7 +436,7 @@
   display: flex;
   height: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-track);
   overflow: hidden;
 }
 
@@ -408,7 +448,7 @@
 
 .super-cap-sac {
   height: 100%;
-  background: var(--teal-bright);
+  background: var(--primary);
   transition: width 0.25s ease;
 }
 
@@ -439,30 +479,33 @@
 
 .super-preset-chip {
   padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: 8px;
   background: var(--bg-card-subtle);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-color);
   color: var(--text-slate);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .super-preset-chip:hover {
-  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--bg-card-hover);
+  border-color: rgba(20, 25, 22, 0.2);
   color: var(--text-main);
 }
 
 .super-preset-chip.active {
-  background: rgba(15, 110, 98, 0.28);
-  border-color: var(--teal-bright);
-  color: var(--mint);
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .super-preset-chip:focus-visible {
-  outline: 2px solid var(--teal-bright);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -491,6 +534,12 @@
   cursor: pointer;
 }
 
+.super-range-slider:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 .super-metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
@@ -513,8 +562,9 @@
 }
 
 .super-metric-value {
-  font-family: var(--font-mono);
-  font-size: 14.5px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -523,36 +573,102 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 12.5px;
   line-height: 1.45;
 }
 
 .super-note-info {
-  background: rgba(61, 191, 168, 0.1);
-  border: 1px solid rgba(127, 227, 207, 0.28);
-  color: var(--mint);
+  background: rgba(22, 91, 70, 0.05);
+  border: 1px solid rgba(22, 91, 70, 0.16);
+  border-left: 3px solid var(--primary);
+  color: var(--text-slate);
 }
 
 .super-note-warning {
-  background: rgba(201, 135, 63, 0.12);
-  border: 1px solid rgba(201, 135, 63, 0.35);
+  background: rgba(180, 90, 45, 0.06);
+  border: 1px solid rgba(180, 90, 45, 0.22);
+  border-left: 3px solid var(--amber);
   color: var(--amber-light);
 }
 
 .super-apply-btn {
   width: 100%;
   height: 44px;
-  border-radius: var(--radius-pill);
+  border-radius: 10px;
 }
 
 .super-apply-btn:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 .super-apply-btn:disabled {
-  opacity: 0.45;
+  background: var(--bg-sidebar);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  opacity: 1;
   cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Income Mobile Polish (< 640px)
+   ========================================================================== */
+
+@media (max-width: 639px) {
+  .partners-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .partner-card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .partner-card .super-config-box,
+  .partner-card .extra-income-item-card {
+    padding: 12px 0;
+    background: transparent;
+    border: none;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0;
+  }
+
+  .partner-card .super-config-box-hecs-active {
+    background: transparent;
+    border-top: 1px solid rgba(180, 90, 45, 0.35);
+  }
+
+  .super-rate-row {
+    flex-wrap: wrap;
+  }
+
+  .super-optimizer-card {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .super-preset-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .super-preset-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .super-preset-chip {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .super-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 }

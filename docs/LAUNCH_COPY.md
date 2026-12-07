@@ -23,7 +23,7 @@
 > 
 > ### Key Features:
 > 1. **ATO Tax Engine (FY 2026–27)**: Computes true spendable take-home pay for both partners after resident income tax (15% second bracket), 2.0% Medicare levy, marginal HECS/HELP repayments ($69,528+ thresholds), 12% employer Super Guarantee, and pre-tax salary sacrifice against the $32,500 concessional cap.
-> 2. **Live "What-If" & Mortgage Stress Testing**: Test scenarios side-by-side for either partner (parental leave, single income, or +0.25% to +3.00% mortgage rate hikes) with real-time delta ($\Delta$) impacts.
+> 2. **Live "What-If", Property Stamp Duty & Mortgage Stress Testing**: Plan home purchases across all 8 Australian states & territories (FY 2026–27 stamp duty, FHB concessions, LMI/First Home Guarantee & APRA +3% buffer) and test parental leave, single income, or +0.25% to +3.00% rate hikes with real-time delta ($\Delta$) impacts.
 > 3. **100% Local-First Privacy Guarantee**: All calculations happen in your browser. No backend servers, no signup required, no data uploaded anywhere.
 > 4. **Data Portability**: Full CSV report generation and JSON backup & restore.
 > 

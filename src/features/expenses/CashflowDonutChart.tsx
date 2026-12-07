@@ -4,14 +4,14 @@ import { annualiseAmount, deannualiseToMonthly } from '../../domain/calculator.t
 import type { Expense } from '../../domain/types.ts';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  Housing: '#0f6e62',
-  Living: '#3dbfa8',
-  Transport: '#7fe3cf',
-  Insurance: '#c9873f',
-  Personal: '#e8c9a0',
-  Debt: '#f43f5e',
-  Childcare: '#a78bfa',
-  General: '#6d746c'
+  Housing: '#165B46',
+  Living: '#3D8B74',
+  Transport: '#4A6B82',
+  Insurance: '#C2653A',
+  Personal: '#C9963B',
+  Debt: '#A93849',
+  Childcare: '#6D597A',
+  General: '#7F8882'
 };
 
 interface DonutSliceData {
@@ -39,11 +39,14 @@ function CustomDonutTooltip({ active, payload, totalMonthlySpend }: CustomDonutT
     const pct = totalMonthlySpend > 0 ? Math.round((val / totalMonthlySpend) * 100) : 0;
     return (
       <div className="custom-chart-tooltip">
-        <div className="tooltip-cat-title" style={{ color: item.payload?.color }}>
-          ● {item.name}
+        <div className="tooltip-cat-title" style={{ color: 'var(--text-main)' }}>
+          <span style={{ color: item.payload?.color }} aria-hidden="true">
+            ●{' '}
+          </span>
+          {item.name}
         </div>
         <div className="tooltip-cat-value">{formatMoney(val)} /mo</div>
-        <div className="tooltip-row" style={{ color: 'var(--text-muted)' }}>
+        <div className="tooltip-row" style={{ color: 'var(--text-secondary)' }}>
           <span>Share of spending:</span>
           <strong>{pct}%</strong>
         </div>
@@ -79,7 +82,7 @@ export function CashflowDonutChart({
     .map((cat) => ({
       name: cat,
       value: Math.round(categoryTotals[cat]),
-      color: CATEGORY_COLORS[cat] || '#6d746c'
+      color: CATEGORY_COLORS[cat] || '#7F8882'
     }))
     .filter((item) => item.value > 0);
 
@@ -108,7 +111,8 @@ export function CashflowDonutChart({
               outerRadius={82}
               paddingAngle={3}
               dataKey="value"
-              stroke="none"
+              stroke="#FFFFFF"
+              strokeWidth={2}
               onClick={handleSliceClick}
               cursor="pointer"
             >
@@ -147,10 +151,11 @@ export function CashflowDonutChart({
               key={item.name}
               type="button"
               className={`legend-item ${isActive ? 'active' : ''}`}
+              aria-pressed={isActive}
               onClick={() => onSelectCategory && onSelectCategory(item.name)}
               title={`Filter by ${item.name}`}
             >
-              <span className="legend-dot" style={{ backgroundColor: item.color }} />
+              <span className="legend-dot" style={{ backgroundColor: item.color }} aria-hidden="true" />
               <span className="legend-name">{item.name}</span>
               <span className="legend-val">{formatMoney(item.value)}</span>
             </button>

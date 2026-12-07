@@ -213,17 +213,18 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
     expect(feedbackText).not.toContain('RBA Rate Hike');
     expect(feedbackText).not.toContain('Super Co-Contribution');
     expect(feedbackText).not.toContain('Parental Leave');
+    expect(feedbackText).not.toContain('Property Purchase');
 
     // 4. Vote on 2 roadmap features and verify aria-pressed states
     const hecsChip = feedbackModal.locator('.chip-button:has-text("HECS/HELP Indexation")');
-    const propertyChip = feedbackModal.locator('.chip-button:has-text("Property Purchase")');
+    const offsetChip = feedbackModal.locator('.chip-button:has-text("Mortgage Offset")');
     const pdfChip = feedbackModal.locator('.chip-button:has-text("PDF Bank-Ready")');
 
     await expect(hecsChip).toHaveAttribute('aria-pressed', 'false');
     await hecsChip.click();
-    await propertyChip.click();
+    await offsetChip.click();
     await expect(hecsChip).toHaveAttribute('aria-pressed', 'true');
-    await expect(propertyChip).toHaveAttribute('aria-pressed', 'true');
+    await expect(offsetChip).toHaveAttribute('aria-pressed', 'true');
     await expect(pdfChip).toHaveAttribute('aria-pressed', 'false');
 
     // 5. Select star rating 4/5 and verify aria-pressed
@@ -257,7 +258,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
     expect(issueBody).toContain(`Tandem App Feedback (v${APP_VERSION}):`);
     expect(issueBody).toContain('- Rating: 4/5');
     expect(issueBody).toContain('HECS/HELP Indexation & Debt Freedom Countdown');
-    expect(issueBody).toContain('Property Purchase & Stamp Duty Planner');
+    expect(issueBody).toContain('Mortgage Offset & Extra Repayment Simulator');
     expect(issueBody).toContain('Love the FY 2026-27 math and zero-account privacy.');
 
     // 8. Copy Feedback Summary to clipboard

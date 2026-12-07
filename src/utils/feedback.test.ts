@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { APP_VERSION } from '../config/version.ts';
 import {
   GITHUB_ISSUES_NEW_URL,
   ROADMAP_FEATURE_OPTIONS,
@@ -35,11 +36,12 @@ describe('feedback utility unit tests', () => {
       expect(ids).not.toContain('rate_hike');
       expect(ids).not.toContain('super_co_contrib');
       expect(ids).not.toContain('parental_leave');
+      expect(ids).not.toContain('property_planner');
 
       expect(ids).toEqual([
         'hecs_payoff',
         'pdf_export',
-        'property_planner',
+        'offset_redraw',
         'childcare_ccs',
         'couples_sync'
       ]);
@@ -74,16 +76,16 @@ describe('feedback utility unit tests', () => {
     it('formats rating, resolved feature labels, trimmed comment, and version', () => {
       const summary = buildFeedbackSummary({
         usefulness: 4,
-        selectedFeatureIds: ['hecs_payoff', 'property_planner'],
+        selectedFeatureIds: ['hecs_payoff', 'offset_redraw'],
         comment: '  Love the FY 2026-27 math!  ',
-        appVersion: '1.7.0'
+        appVersion: '1.8.0'
       });
 
       expect(summary).toBe(
         [
-          'Tandem App Feedback (v1.7.0):',
+          'Tandem App Feedback (v1.8.0):',
           '- Rating: 4/5',
-          '- Desired Features: 🎓 HECS/HELP Indexation & Debt Freedom Countdown, 🏡 Property Purchase & Stamp Duty Planner',
+          '- Desired Features: 🎓 HECS/HELP Indexation & Debt Freedom Countdown, 🏦 Mortgage Offset & Extra Repayment Simulator',
           '- Comments: Love the FY 2026-27 math!'
         ].join('\n')
       );
@@ -113,7 +115,7 @@ describe('feedback utility unit tests', () => {
 
       expect(summary).toBe(
         [
-          'Tandem App Feedback (v1.7.0):',
+          `Tandem App Feedback (v${APP_VERSION}):`,
           '- Rating: 1/5',
           '- Desired Features: None selected',
           '- Comments: None'
@@ -129,7 +131,7 @@ describe('feedback utility unit tests', () => {
         appVersion: ''
       });
 
-      expect(summary).toContain('Tandem App Feedback (v1.7.0):');
+      expect(summary).toContain(`Tandem App Feedback (v${APP_VERSION}):`);
       expect(summary).toContain('- Rating: 5/5');
       expect(summary).toContain('- Desired Features: None selected');
       expect(summary).toContain('- Comments: None');
@@ -159,7 +161,7 @@ describe('feedback utility unit tests', () => {
       );
     });
 
-    it('uses clamped rating and 1.7.0 fallback version in URL title when inputs are invalid', () => {
+    it('uses clamped rating and APP_VERSION fallback version in URL title when inputs are invalid', () => {
       const urlString = buildGitHubFeedbackUrl({
         usefulness: 9,
         selectedFeatureIds: [],
@@ -168,7 +170,7 @@ describe('feedback utility unit tests', () => {
       });
 
       const parsed = new URL(urlString);
-      expect(parsed.searchParams.get('title')).toBe('[Feedback] 5/5 — Project Tandem v1.7.0');
+      expect(parsed.searchParams.get('title')).toBe(`[Feedback] 5/5 — Project Tandem v${APP_VERSION}`);
     });
 
     it('does not truncate a body of exact 1500 characters and truncates at 1501+ characters', () => {

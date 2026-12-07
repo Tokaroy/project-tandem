@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Expenses Section (Spending View)
+   Expenses Section (Spending View) — Editorial Warm Paper
    ========================================================================== */
 
 .section-panel {
@@ -12,14 +12,16 @@
 .expenses-title-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .expenses-main-title {
-  font-size: 30px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 500;
   color: var(--text-main);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .expenses-sub-row {
@@ -29,18 +31,19 @@
 }
 
 .expenses-total-amt {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-slate);
 }
 
 .expenses-count-tag {
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
-/* Category Filter Pills */
+/* Category Filter Chips */
 .category-filter-row {
   display: flex;
   gap: 8px;
@@ -49,21 +52,32 @@
 }
 
 .cat-filter-btn {
-  padding: 8px 14px;
-  border-radius: 18px;
-  background: var(--bg-card-subtle);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #9aa19a;
+  padding: 7px 13px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cat-filter-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(20, 25, 22, 0.18);
+  color: var(--text-main);
 }
 
 .cat-filter-btn.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #eafaf6;
+  color: #FFFFFF;
+}
+
+.cat-filter-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Expense Cards */
@@ -77,10 +91,11 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px;
+  padding: 15px 16px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
 }
 
 .expense-card-main {
@@ -88,39 +103,43 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .expense-label-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .expense-card-name {
-  font-size: 15.5px;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--text-main);
 }
 
 .expense-assignee-tag {
   padding: 2px 7px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
-  color: #9aa19a;
+  color: var(--text-secondary);
   text-transform: uppercase;
 }
 
 .expense-card-meta {
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .expense-card-progress {
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg-track);
   margin-top: 2px;
   overflow: hidden;
 }
@@ -135,22 +154,22 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 3px;
 }
 
 .expense-card-amount {
-  font-family: var(--font-mono);
-  font-size: 17px;
-  font-weight: 500;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 16.5px;
+  font-weight: 600;
   color: var(--text-main);
 }
 
 .expense-card-pct {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
-
 
 /* Donut Chart Wrapper & Legend */
 .donut-chart-wrapper {
@@ -160,11 +179,12 @@
   padding: 18px 16px;
   margin-bottom: 1.25rem;
   position: relative;
+  box-shadow: var(--shadow-card);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .donut-chart-wrapper:hover {
-  border-color: rgba(61, 191, 168, 0.2);
+  border-color: rgba(20, 25, 22, 0.14);
 }
 
 .donut-chart-placeholder {
@@ -173,7 +193,7 @@
   color: var(--text-muted);
   font-size: 13px;
   background: var(--bg-card);
-  border: 1px dashed var(--border-color);
+  border: 1px dashed var(--border-input);
   border-radius: var(--radius-md);
   margin-bottom: 1.25rem;
 }
@@ -188,17 +208,19 @@
 }
 
 .donut-center-label {
-  font-size: 10.5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
   font-weight: 500;
 }
 
 .donut-center-value {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--text-main);
   line-height: 1.2;
 }
@@ -207,7 +229,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 14px;
+  gap: 8px 10px;
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--border-subtle);
@@ -218,23 +240,28 @@
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid transparent;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
   user-select: none;
 }
 
 .legend-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--bg-card-hover);
+  border-color: rgba(20, 25, 22, 0.16);
 }
 
 .legend-item.active {
-  background: rgba(61, 191, 168, 0.15);
-  border-color: var(--teal-bright);
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+
+.legend-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .legend-dot {
@@ -246,19 +273,92 @@
 
 .legend-name {
   color: var(--text-slate);
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .legend-val {
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
-
 .add-expense-box {
-  padding: 12px 14px;
+  padding: 14px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
   border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+}
+
+.expense-delete-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.expense-delete-btn:hover {
+  background: var(--deficit-soft);
+  color: var(--deficit);
+}
+
+/* ==========================================================================
+   Expenses Mobile Polish (< 768px & < 640px)
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .add-expense-box .btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 639px) {
+  .donut-chart-wrapper {
+    padding: 16px 12px;
+  }
+
+  .donut-legend-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .legend-item {
+    width: 100%;
+    justify-content: space-between;
+    padding: 7px 9px;
+    min-width: 0;
+  }
+
+  .legend-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: auto;
+  }
+
+  .category-filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .category-filter-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-filter-btn {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .expense-card-item {
+    padding: 14px;
+    gap: 10px;
+  }
 }

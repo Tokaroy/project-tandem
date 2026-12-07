@@ -1,4 +1,13 @@
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend
+} from 'recharts';
 import { formatMoney } from '../../utils/formatters.ts';
 import type { HouseholdCalculationResult } from '../../domain/types.ts';
 
@@ -20,9 +29,18 @@ function CustomBarTooltip({ active, payload, label }: CustomBarTooltipProps) {
       <div className="custom-chart-tooltip">
         <div className="tooltip-cat-title">{label} Monthly Distribution</div>
         {payload.map((entry, idx) => (
-          <div key={idx} className="tooltip-row" style={{ color: entry.color }}>
-            <span>{entry.name}:</span>
-            <strong>{formatMoney(entry.value ?? 0)} /mo</strong>
+          <div key={idx} className="tooltip-row" style={{ color: 'var(--text-slate)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span
+                className="legend-dot"
+                style={{ backgroundColor: entry.color || 'var(--primary)' }}
+                aria-hidden="true"
+              />
+              {entry.name}:
+            </span>
+            <strong style={{ color: 'var(--text-main)' }}>
+              {formatMoney(entry.value ?? 0)} /mo
+            </strong>
           </div>
         ))}
       </div>
@@ -61,17 +79,32 @@ export function PartnerTaxBarChart({ calculatedData }: PartnerTaxBarChartProps) 
       className="partner-bar-chart-card"
       aria-label="Partner Income & Tax Distribution Comparison"
     >
-      <h3 className="chart-card-title">🤝 Partner Income &amp; Tax Distribution Comparison</h3>
+      <h3 className="chart-card-title">Partner Income &amp; Tax Distribution Comparison</h3>
       <div style={{ width: '100%', height: 260 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 15, right: 15, left: -10, bottom: 5 }}>
-            <XAxis dataKey="name" stroke="#8e958e" fontSize={12} tickLine={false} />
-            <YAxis stroke="#8e958e" fontSize={11} tickFormatter={(v) => `$${v}`} tickLine={false} />
+            <CartesianGrid stroke="rgba(20, 25, 22, 0.08)" strokeDasharray="3 3" vertical={false} />
+            <XAxis
+              dataKey="name"
+              stroke="#57615B"
+              tick={{ fill: '#57615B', fontSize: 12 }}
+              axisLine={{ stroke: 'rgba(20, 25, 22, 0.14)' }}
+              tickLine={false}
+            />
+            <YAxis
+              stroke="#57615B"
+              tick={{ fill: '#57615B', fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v) =>
+                Math.abs(v) >= 1000 ? `$${Math.round(v / 1000)}k` : `$${v}`
+              }
+            />
             <Tooltip content={<CustomBarTooltip />} />
-            <Legend wrapperStyle={{ fontSize: '11.5px', paddingTop: '10px' }} />
-            <Bar dataKey="Spendable Take-Home" stackId="a" fill="#7fe3cf" radius={[0, 0, 0, 0]} />
-            <Bar dataKey="ATO Tax & Medicare" stackId="a" fill="#f43f5e" radius={[0, 0, 0, 0]} />
-            <Bar dataKey="Super Guarantee" stackId="a" fill="#3dbfa8" radius={[4, 4, 0, 0]} />
+            <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: '#2E3732' }} />
+            <Bar dataKey="Spendable Take-Home" stackId="a" fill="#165B46" radius={[0, 0, 0, 0]} />
+            <Bar dataKey="ATO Tax & Medicare" stackId="a" fill="#C2653A" radius={[0, 0, 0, 0]} />
+            <Bar dataKey="Super Guarantee" stackId="a" fill="#7AA698" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

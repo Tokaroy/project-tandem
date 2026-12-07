@@ -26,7 +26,7 @@
      - `src/features/overview/`: `HeroDashboard.tsx`, `FinancialCopilot.tsx`
      - `src/features/income/`: `IncomeSection.tsx`, `SuperOptimizer.tsx`, `PartnerTaxBarChart.tsx`
      - `src/features/expenses/`: `ExpenseSection.tsx`, `CashflowDonutChart.tsx`
-     - `src/features/scenarios/`: `ScenarioEngine.tsx`, `MortgageStressTester.tsx`
+     - `src/features/scenarios/`: `ScenarioEngine.tsx`, `MortgageStressTester.tsx`, `PropertyPlanner.tsx`
      - `src/features/modals/`: `AboutModal.tsx`, `AssumptionsModal.tsx`, `ExportModal.tsx`, `FeedbackModal.tsx`
    - Heavy Recharts visualizations (`PartnerTaxBarChart.tsx`, `CashflowDonutChart.tsx`) load lazily inside widget-level `<ErrorBoundary>` boundaries.
 
@@ -51,14 +51,18 @@ src/
 ├── index.css                     # Ordered stylesheet aggregator
 ├── vite-env.d.ts                 # Vite client & asset module types
 ├── config/
-│   ├── atoTaxConfig.ts           # ATO FY 2026–27 tax, Super cap, Medicare Levy & HELP brackets
+│   ├── atoTaxConfig.ts           # Isolated ATO FY 2026–27 tax, Super cap, Medicare Levy & HELP brackets
+│   ├── stampDutyConfig.ts        # Isolated FY 2026–27 8-state stamp duty, LMI & APRA buffer config
 │   └── version.ts                # App version & build metadata
 ├── domain/
 │   ├── types.ts                  # Canonical TypeScript interfaces & unions
 │   ├── calculator.ts             # Household & partner tax/cashflow math
 │   ├── categories.ts             # Fixed vs. flexible expense classification
 │   ├── insights.ts               # Bracket runway, parity & 5-yr wealth math
-│   └── scenarios.ts              # Snapshot creation, clamping & resolver
+│   ├── mortgage.ts               # P&I amortization & rate hike stress math
+│   ├── propertyPlanner.ts        # 8-state stamp duty, FHB concessions, LMI & deposit planner
+│   ├── scenarios.ts              # Snapshot creation, clamping & resolver
+│   └── superOptimizer.ts         # Super salary sacrifice & concessional cap optimizer
 ├── state/
 │   ├── defaults.ts               # Default household & preset state fixtures
 │   ├── schema.ts                 # Schema v2 validation, backup check & migration
@@ -78,7 +82,7 @@ src/
 │   ├── overview/                 # HeroDashboard.tsx, FinancialCopilot.tsx
 │   ├── income/                   # IncomeSection.tsx, SuperOptimizer.tsx, PartnerTaxBarChart.tsx
 │   ├── expenses/                 # ExpenseSection.tsx, CashflowDonutChart.tsx
-│   ├── scenarios/                # ScenarioEngine.tsx, MortgageStressTester.tsx
+│   ├── scenarios/                # ScenarioEngine.tsx, MortgageStressTester.tsx, PropertyPlanner.tsx
 │   └── modals/                   # About, Assumptions, Export, Feedback
 └── styles/
     ├── tokens.css

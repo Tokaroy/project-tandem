@@ -18,7 +18,7 @@ Budgeting applications historically look backward at past line-item transactions
 
 1. **Combined True Position**: Computes true spendable income for both partners after ATO resident income tax (FY 2026–27 rates) and 2% Medicare levy. Excludes superannuation from spendable cash (treating it strictly as retirement wealth accumulation).
 2. **Hero Cash Flow Indicator**: Leads immediately with the real net monthly cash flow (Surplus or Deficit), alongside optional emergency fund/savings allocations.
-3. **Live What-If Stress Testing**: Allows couples to run live scenario simulations (salary changes, parental leave, mortgage repayments) and compare Baseline vs. Scenario side-by-side with instant delta calculations ($\Delta$).
+3. **Live What-If & Property Planning**: Allows couples to run live scenario simulations (salary changes, parental leave, mortgage rate hikes, and an 8-state Australian Property Purchase & Stamp Duty Planner) and compare Baseline vs. Scenario side-by-side with instant delta calculations ($\Delta$).
 
 ---
 
@@ -68,18 +68,22 @@ project-tandem/
 │   ├── index.css               # Ordered stylesheet aggregator
 │   ├── config/
 │   │   ├── atoTaxConfig.ts     # Isolated ATO tax brackets & citations
+│   │   ├── stampDutyConfig.ts  # Isolated FY 2026–27 8-state stamp duty & LMI config
 │   │   └── version.ts          # App version & build metadata
 │   ├── domain/
 │   │   ├── types.ts            # Canonical strict TypeScript domain types
 │   │   ├── calculator.ts       # Pure financial calculation engine (testable)
 │   │   ├── categories.ts       # Fixed vs. flexible expense classifier
 │   │   ├── insights.ts         # Runway, parity, contextual insight & close-out math
-│   │   └── scenarios.ts        # Snapshot cloning & canonical scenario resolver
+│   │   ├── mortgage.ts         # P&I mortgage amortization & rate hike stress math
+│   │   ├── propertyPlanner.ts  # 8-state stamp duty, FHB concessions & deposit planner
+│   │   ├── scenarios.ts        # Snapshot cloning & canonical scenario resolver
+│   │   └── superOptimizer.ts   # Super salary sacrifice & concessional cap optimizer
 │   ├── features/
 │   │   ├── overview/           # HeroDashboard, FinancialCopilot
-│   │   ├── income/             # IncomeSection, PartnerTaxBarChart
+│   │   ├── income/             # IncomeSection, SuperOptimizer, PartnerTaxBarChart
 │   │   ├── expenses/           # ExpenseSection, CashflowDonutChart
-│   │   ├── scenarios/          # ScenarioEngine
+│   │   ├── scenarios/          # ScenarioEngine, MortgageStressTester, PropertyPlanner
 │   │   └── modals/             # About, Assumptions, Export, Feedback
 │   ├── services/
 │   │   └── exporter.ts         # JSON/CSV backup export & validation import

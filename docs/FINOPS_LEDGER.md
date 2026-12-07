@@ -4,6 +4,39 @@
 
 ---
 
+## [2026-12-07] v1.8.0 Property Stamp Duty Planner & Mobile-Optimized Editorial UI
+
+- **Generated At**: `2026-12-07T05:37:21.412Z`
+- **Session Tokens**: 70,024,774 total (8,092,578 input / 449,335 output / 61,482,861 cached · **88.4% cache hit**)
+- **Estimated LLM Cost**: **$11.5083 USD** (~$17.8379 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~40.3 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-pro-orchestrator-neon` | pro | 56 | 520,806 | 93,279 | 16,194,681 | $3.6081 |
+| `gemini-flash-worker-agy` | flash | 199 | 6,429,282 | 153,410 | 20,511,185 | $1.3641 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 131 | 1,130,450 | 202,179 | 24,770,013 | $6.5311 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 2 | 12,040 | 467 | 6,982 | $0.0050 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 99 | $4.3621 |
+| Independent v1.8.0 Code Reviewer (agent-2-reviewer) | pro | 27 | $1.0224 |
+| Local App Preview (browser) | inherit | 58 | $0.2561 |
+| Editorial UI Design Engineer (ui-designer) | pro | 72 | $4.2001 |
+| Bitwarden Vault Setup (browser) | inherit | 64 | $0.1645 |
+| Independent UI & Mobile Reviewer (agent-2-reviewer) | inherit | 34 | $0.1896 |
+| Independent v1.8.0 QA Engineer (agent-3-tester) | pro | 32 | $1.3086 |
+| Independent v1.8.0 FinOps Engineer (agent-4-finops) | flash | 2 | $0.0050 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($11.51 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-07] TWA App Signing assetlinks.json OTA Update
 
 - **Generated At**: `2026-12-07T03:49:13.185Z`

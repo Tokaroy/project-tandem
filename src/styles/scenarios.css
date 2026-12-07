@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Saved Scenarios Switcher Strip & Inline Save Form
+   Saved Scenarios Switcher Strip & Inline Save Form — Editorial Warm Paper
    ========================================================================== */
 
 .saved-scenarios-strip {
@@ -12,16 +12,17 @@
 .saved-scenario-pill {
   display: inline-flex;
   align-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--bg-card-subtle);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .saved-scenario-pill.active {
-  background: rgba(15, 110, 98, 0.28);
-  border-color: var(--teal-bright);
+  background: var(--primary-light);
+  border-color: var(--primary);
 }
 
 .saved-scenario-select {
@@ -35,13 +36,20 @@
 }
 
 .saved-scenario-pill.active .saved-scenario-select {
-  color: var(--mint);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.saved-scenario-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: 7px;
 }
 
 .saved-scenario-delete {
   background: transparent;
   border: none;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid var(--border-color);
   color: var(--text-muted);
   font-size: 14px;
   line-height: 1;
@@ -51,8 +59,13 @@
 }
 
 .saved-scenario-delete:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--deficit);
+  background: var(--deficit-soft);
+}
+
+.saved-scenario-delete:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .scenario-save-form {
@@ -63,6 +76,7 @@
   padding: 12px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
   border-radius: var(--radius-md);
 }
 
@@ -76,17 +90,35 @@
   gap: 8px;
 }
 
+.scenario-actions-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.scenario-reset-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+}
+
+.scenario-save-btn {
+  flex: 1.4;
+  height: 46px;
+  border-radius: 10px;
+}
 
 /* ==========================================================================
    Mortgage Rate Hike Stress-Tester (+0.25% to +3.00%)
    ========================================================================== */
 
 .mortgage-stress-card {
-  margin-top: 20px;
-  padding: 18px;
+  margin-top: 12px;
+  padding: 20px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
   border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -108,8 +140,10 @@
 }
 
 .mortgage-stress-title {
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--text-main);
   margin-bottom: 2px;
 }
@@ -121,13 +155,13 @@
 }
 
 .mortgage-rate-pill {
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(201, 135, 63, 0.16);
-  border: 1px solid rgba(201, 135, 63, 0.35);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(180, 90, 45, 0.25);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--amber-light);
   white-space: nowrap;
 }
@@ -161,18 +195,26 @@
   width: 100%;
   min-width: 0;
   background: var(--bg-input);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   color: var(--text-main);
   padding: 9px 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 13.5px;
+  font-weight: 500;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .mortgage-number-input:focus {
-  border-color: var(--teal-bright);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 91, 70, 0.1);
+}
+
+.mortgage-number-input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 
 .mortgage-number-input.has-prefix {
@@ -213,37 +255,54 @@
 }
 
 .mortgage-hike-chip {
-  padding: 6px 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
   background: var(--bg-card-subtle);
   color: var(--text-slate);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .mortgage-hike-chip:hover {
-  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--bg-card-hover);
+  border-color: rgba(20, 25, 22, 0.2);
   color: var(--text-main);
 }
 
 .mortgage-hike-chip.active {
-  background: rgba(15, 110, 98, 0.3);
-  border-color: var(--teal-bright);
-  color: var(--mint);
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .mortgage-hike-chip:focus-visible {
-  outline: 2px solid var(--teal-bright);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 .mortgage-hike-slider {
   width: 100%;
   accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.mortgage-hike-slider:focus-visible,
+.scenario-range-slider:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.scenario-range-slider {
+  width: 100%;
+  accent-color: var(--primary);
+  height: 32px;
   cursor: pointer;
 }
 
@@ -270,8 +329,9 @@
 }
 
 .mortgage-metric-value {
-  font-family: var(--font-mono);
-  font-size: 14.5px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -281,43 +341,48 @@
 }
 
 .mortgage-buffer-banner {
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .mortgage-buffer-ok {
-  background: rgba(61, 191, 168, 0.1);
-  border: 1px solid rgba(127, 227, 207, 0.28);
-  color: var(--mint);
+  background: rgba(22, 91, 70, 0.05);
+  border: 1px solid rgba(22, 91, 70, 0.16);
+  border-left: 3px solid var(--primary);
+  color: var(--primary);
 }
 
 .mortgage-buffer-shortfall {
-  background: rgba(201, 135, 63, 0.12);
-  border: 1px solid rgba(201, 135, 63, 0.35);
+  background: rgba(180, 90, 45, 0.06);
+  border: 1px solid rgba(180, 90, 45, 0.22);
+  border-left: 3px solid var(--amber);
   color: var(--amber-light);
 }
 
 .mortgage-apply-btn {
   width: 100%;
   height: 44px;
-  border-radius: var(--radius-pill);
+  border-radius: 10px;
 }
 
 .mortgage-apply-btn:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 .mortgage-apply-btn:disabled {
-  opacity: 0.45;
+  background: var(--bg-sidebar);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  opacity: 1;
   cursor: not-allowed;
 }
 
 /* ==========================================================================
-   Dual-Partner Toggle for What-If Scenarios
+   Dual-Partner Segmented Track for What-If Scenarios
    ========================================================================== */
 
 .scenario-partner-toggle {
@@ -325,23 +390,23 @@
   flex-wrap: wrap;
   max-width: 100%;
   align-self: flex-start;
-  gap: 6px;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-card-subtle);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-sidebar);
   border: 1px solid var(--border-subtle);
 }
 
 .scenario-partner-btn {
   padding: 6px 14px;
-  border-radius: var(--radius-pill);
+  border-radius: 7px;
   background: transparent;
   border: none;
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .scenario-partner-btn:hover {
@@ -349,11 +414,509 @@
 }
 
 .scenario-partner-btn.active {
-  background: var(--primary);
-  color: #eafaf6;
+  background: var(--bg-card);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
 }
 
 .scenario-partner-btn:focus-visible {
-  outline: 2px solid var(--teal-bright);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Australian Property Purchase & Stamp Duty Planner (FY 2026–27)
+   ========================================================================== */
+
+.property-planner-card {
+  margin-top: 12px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.property-planner-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.property-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.property-planner-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.property-planner-subtitle {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.property-state-badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--primary-light);
+  border: 1px solid rgba(22, 91, 70, 0.22);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.property-toggles-row,
+.property-presets-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+
+.property-control-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.property-control-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.property-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.property-state-grid,
+.property-price-grid,
+.property-deposit-grid {
+  width: 100%;
+}
+
+.property-segmented-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  width: 100%;
+}
+
+.property-segmented-3 .property-pill-btn {
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.15;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.property-segmented-3 .property-pill-btn:hover {
+  background: transparent;
+  color: var(--text-main);
+}
+
+.property-segmented-3 .property-pill-btn.active {
+  background: var(--bg-card);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.property-pill-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-subtle);
+  color: var(--text-slate);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.property-pill-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(20, 25, 22, 0.2);
+  color: var(--text-main);
+}
+
+.property-pill-btn.active {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.property-pill-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.property-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+}
+
+.property-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.property-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.property-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.property-number-input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  padding: 9px 12px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.property-number-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 91, 70, 0.1);
+}
+
+.property-number-input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.property-number-input.has-prefix {
+  padding-left: 24px;
+}
+
+.property-number-input.has-suffix {
+  padding-right: 60px;
+}
+
+.property-input-prefix,
+.property-input-suffix {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.property-input-prefix {
+  left: 10px;
+}
+
+.property-input-suffix {
+  right: 10px;
+}
+
+.property-fhg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(22, 91, 70, 0.05);
+  border: 1px solid rgba(22, 91, 70, 0.18);
+}
+
+.property-fhg-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-slate);
+  line-height: 1.4;
+  flex: 1;
+  min-width: 180px;
+}
+
+.property-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 10px;
+}
+
+.property-metric-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.property-metric-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.property-metric-value {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.property-metric-mint {
+  color: var(--primary);
+}
+
+.property-metric-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.property-concession-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.property-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.property-source-link:hover {
+  text-decoration: underline;
+}
+
+.property-source-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.property-info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--slate-dim);
+  font-size: 12px;
+  color: var(--text-slate);
+  line-height: 1.45;
+}
+
+.property-banner {
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.property-banner-ok {
+  background: rgba(22, 91, 70, 0.05);
+  border: 1px solid rgba(22, 91, 70, 0.16);
+  border-left: 3px solid var(--primary);
+  color: var(--primary);
+}
+
+.property-banner-shortfall {
+  background: rgba(180, 90, 45, 0.06);
+  border: 1px solid rgba(180, 90, 45, 0.22);
+  border-left: 3px solid var(--amber);
+  color: var(--amber-light);
+}
+
+.property-apply-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.property-apply-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.property-apply-btn:disabled {
+  background: var(--bg-sidebar);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   What-If, Mortgage & Property Mobile Polish (< 768px & < 640px)
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .mortgage-number-input,
+  .property-number-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  .mortgage-stress-card,
+  .property-planner-card {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .mortgage-stress-header,
+  .property-planner-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .mortgage-inputs-grid,
+  .mortgage-metrics-grid,
+  .property-inputs-grid,
+  .property-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mortgage-number-input.has-suffix,
+  .property-number-input.has-suffix {
+    padding-right: 52px;
+  }
+
+  .mortgage-hike-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .mortgage-hike-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mortgage-hike-chip {
+    flex: none;
+    white-space: nowrap;
+    min-height: 36px;
+  }
+
+  .property-state-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .property-state-grid .property-pill-btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 4px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .property-segmented-3 .property-pill-btn {
+    font-size: 11.5px;
+    padding: 4px;
+  }
+
+  .property-price-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .property-price-grid .property-pill-btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 2px;
+    font-size: 12px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .property-deposit-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .property-deposit-grid .property-pill-btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 2px;
+    font-size: 12px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
