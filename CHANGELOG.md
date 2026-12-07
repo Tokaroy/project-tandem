@@ -5,6 +5,15 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.1] - 2026-12-07
+
+### Added & Changed
+- **Valid `robots.txt` (`public/robots.txt`)**: Added canonical `User-agent: *` / `Allow: /` so Cloudflare Pages serves a valid `robots.txt` instead of falling back to `index.html`, lifting Lighthouse SEO from 92 to 100.
+- **CSP-Safe Non-Blocking Google Fonts (`index.html`, `src/main.tsx`)**: Deferred the Google Fonts stylesheet via `media="print"` (with `<noscript>` fallback) and activated it in `src/main.tsx` with zero inline scripts/event handlers—eliminating ~1,089 ms of mobile render-blocking time while keeping strict `script-src 'self'` CSP intact.
+- **Infrastructure E2E Coverage (`e2e/infra-security.spec.js`)**: Added `INFRA-06` verifying `GET /robots.txt` returns non-HTML HTTP 200 and `#google-fonts-stylesheet` loads non-blockingly without inline `onload` handlers (67/67 Playwright E2E + 238/238 Vitest).
+
+---
+
 ## [1.10.0] - 2026-12-07
 
 ### Added & Changed

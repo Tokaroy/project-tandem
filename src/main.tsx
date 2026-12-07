@@ -4,6 +4,18 @@ import './index.css';
 import App from './App.tsx';
 import { ErrorBoundary } from './ui/ErrorBoundary.tsx';
 
+const fontsLink = document.getElementById('google-fonts-stylesheet');
+if (fontsLink instanceof HTMLLinkElement && fontsLink.media === 'print') {
+  const activateFonts = () => {
+    fontsLink.media = 'all';
+  };
+  if (fontsLink.sheet) {
+    activateFonts();
+  } else {
+    fontsLink.addEventListener('load', activateFonts, { once: true });
+  }
+}
+
 const rootElement = document.getElementById('root');
 if (rootElement) {
   createRoot(rootElement).render(

@@ -346,4 +346,22 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
       await new Promise((resolve) => server.close(resolve));
     }
   });
+
+  test('INFRA-06: GET /robots.txt returns HTTP 200 non-HTML directives and index.html loads non-blocking Google Fonts without inline onload', async ({ request }) => {
+    const robotsRes = await request.get('/robots.txt');
+    expect(robotsRes.status()).toBe(200);
+    const robotsContentType = robotsRes.headers()['content-type'] || '';
+    expect(robotsContentType).not.toContain('text/html');
+
+    const robotsBody = await robotsRes.text();
+    expect(robotsBody).toContain('User-agent: *');
+    expect(robotsBody).toContain('Allow: /');
+    expect(robotsBody).not.toMatch(/<!doctype\s+html|<html/i);
+
+    const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+    const fontsLinkMatch = indexHtml.match(/<link\b[^>]*\bid=["']google-fonts-stylesheet["'][^>]*>/i);
+    expect(fontsLinkMatch).not.toBeNull();
+    expect(fontsLinkMatch[0]).toMatch(/\bmedia=["']print["']/i);
+    expect(fontsLinkMatch[0]).not.toMatch(/\bonload\s*=/i);
+  });
 });

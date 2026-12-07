@@ -4,6 +4,36 @@
 
 ---
 
+## [2026-12-07] v1.10.1 Lighthouse 100 Polish
+
+- **Generated At**: `2026-12-07T12:54:08.979Z`
+- **Session Tokens**: 9,661,620 total (918,375 input / 86,552 output / 8,656,693 cached · **90.4% cache hit**)
+- **Estimated LLM Cost**: **$2.8316 USD** (~$4.3890 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~41.2 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-medium` | pro | 78 | 759,366 | 77,005 | 8,221,945 | $2.7470 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 25 | 159,009 | 9,547 | 434,748 | $0.0846 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 51 | $2.0561 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 11 | $0.2432 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.4477 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0144 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0214 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 11 | $0.0422 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 2 | $0.0067 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- High-tier ('pro') steps account for 75.7% of session steps — keep Agent 4 on 'flash' and reserve 'pro' for high-risk math/security/architecture audits.
+
+---
 ## [2026-12-07] v1.10.0 Calm Home & 60-Second Onboarding
 
 - **Generated At**: `2026-12-07T11:49:51.587Z`
