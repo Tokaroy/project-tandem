@@ -4,6 +4,41 @@
 
 ---
 
+## [2026-12-07] v1.6.0 Super Salary Sacrifice Optimizer & Dual-Partner Stress Testing
+
+- **Generated At**: `2026-12-07T02:05:32.719Z`
+- **Session Tokens**: 50,248,420 total (5,254,364 input / 334,630 output / 44,659,426 cached · **89.5% cache hit**)
+- **Estimated LLM Cost**: **$8.1900 USD** (~$12.6946 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~38.2 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-pro-orchestrator-neon` | pro | 43 | 1,070,486 | 75,265 | 9,018,663 | $3.2181 |
+| `gemini-flash-worker-agy` | flash | 82 | 3,309,796 | 108,039 | 22,332,797 | $0.8963 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 123 | 764,910 | 142,195 | 13,081,675 | $4.0133 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 25 | 109,172 | 9,131 | 226,291 | $0.0624 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 125 | $4.1144 |
+| Independent Code Reviewer (agent-2-reviewer) | pro | 34 | $0.9616 |
+| Independent QA Engineer (agent-3-tester) | pro | 30 | $1.0028 |
+| Independent FinOps Engineer (agent-4-finops) | flash | 5 | $0.0153 |
+| Independent Rule Reviewer (agent-2-reviewer) | flash | 5 | $0.0125 |
+| Independent QA Verifier (agent-3-tester) | flash | 9 | $0.0188 |
+| Independent FinOps Auditor (agent-4-finops) | flash | 5 | $0.0122 |
+| Independent v1.6.0 Code Reviewer (agent-2-reviewer) | pro | 26 | $1.0425 |
+| Independent v1.6.0 QA Engineer (agent-3-tester) | pro | 33 | $1.0065 |
+| Independent v1.6.0 FinOps Engineer (agent-4-finops) | flash | 1 | $0.0036 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($8.19 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-07] chore(agents): persist autonomous release, push & deploy rules
 
 - **Generated At**: `2026-12-07T01:02:06.050Z`

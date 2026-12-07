@@ -4,6 +4,7 @@ import { formatMoney } from '../../utils/formatters.ts';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
 import { Tooltip } from '../../ui/Tooltip.tsx';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
+import { SuperOptimizer } from './SuperOptimizer.tsx';
 import type { ExtraIncome, HouseholdCalculationResult, Partner } from '../../domain/types.ts';
 
 const PartnerTaxBarChart = lazy(() =>
@@ -76,6 +77,18 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
     updated[partnerIndex] = {
       ...targetPartner,
       extraIncomes: (targetPartner.extraIncomes || []).filter((item) => item.id !== extraId)
+    };
+    onUpdatePartner(updated);
+  };
+
+  const handleApplySacrifice = (partnerIndex: number, monthlyAmount: number) => {
+    const updated = [...partners];
+    if (!updated[partnerIndex]) return;
+    const safeMonthly = Number.isFinite(monthlyAmount) ? Math.max(0, monthlyAmount) : 0;
+    updated[partnerIndex] = {
+      ...updated[partnerIndex],
+      salarySacrificeAmount: safeMonthly,
+      salarySacrificeFrequency: 'monthly'
     };
     onUpdatePartner(updated);
   };
@@ -506,6 +519,9 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
           );
         })}
       </div>
+
+      {/* Superannuation Salary Sacrifice Optimizer */}
+      <SuperOptimizer partners={partners} onApplySacrifice={handleApplySacrifice} />
 
       {/* Interactive Partner Comparison Stacked Bar Chart */}
       <ErrorBoundary variant="widget" title="Chart unavailable">

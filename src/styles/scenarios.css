@@ -315,3 +315,45 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* ==========================================================================
+   Dual-Partner Toggle for What-If Scenarios
+   ========================================================================== */
+
+.scenario-partner-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.scenario-partner-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.scenario-partner-btn:hover {
+  color: var(--text-main);
+}
+
+.scenario-partner-btn.active {
+  background: var(--primary);
+  color: #eafaf6;
+}
+
+.scenario-partner-btn:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}

@@ -2,6 +2,23 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #038] - 2026-12-07 (v1.6.0 Release: Super Salary Sacrifice Optimizer & Dual-Partner Stress Testing)
+- **Branch/Trigger:** `main` / tag `v1.6.0`
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Bundle Metrics (`vite build`):**
+  - `dist/index.html`: `1.79 kB` (gzip: `0.87 kB`)
+  - `dist/assets/index-C4xsHY8J.css`: `44.68 kB` (gzip: `7.99 kB`)
+  - `dist/assets/CashflowDonutChart-dFlUSe4d.js`: `20.02 kB` (gzip: `6.54 kB`)
+  - `dist/assets/PartnerTaxBarChart-BUkdZdSI.js`: `64.76 kB` (gzip: `17.72 kB`)
+  - `dist/assets/CategoricalChart-BGUoEXM6.js`: `303.03 kB` (gzip: `90.31 kB`)
+  - `dist/assets/index-Cb9G-K-t.js`: `346.19 kB` (gzip: `101.76 kB`)
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`pro` tier):** `APPROVED` — Verified `$32,500` concessional cap isolation in `atoTaxConfig.ts`, pure `superOptimizer.ts` math, `Number.isFinite` calculator guards, CSS integrity (7 stylesheets), timer cleanups, `:focus-visible` outlines, and `android-release-key.keystore` untracked status.
+  - **Agent 3 (`pro` tier):** `QA APPROVED` — Created `src/domain/superOptimizer.test.ts` (19 tests), expanded `calculator.test.ts` (31 tests), and added `e2e/v160-super-optimizer.spec.js` (3 specs). Verified **16 Vitest files / 177 tests passed**, **49 Playwright E2E tests passed**, `oxlint` `0` warnings / `0` errors across 77 files, and `npm run check:governance` **passed**.
+  - **Agent 4 (`flash` tier):** `FINOPS ATTENTION` *(cumulative multi-release session LLM spend `$8.1900 USD` over `$5.00` session threshold; incremental `v1.6.0` delta `+$3.3535 USD`, `89.5%` cache hit, `0` external runtime API calls in `src/` / `$0.00/mo`, appended to `docs/FINOPS_LEDGER.md`)*.
+
+
 ## [Build Run #037] - 2026-12-07 (v1.5.0 Release: FY 2026–27 ATO Tax & Marginal HELP Engine + Dependency Updates)
 - **Branch/Trigger:** `main` / tag `v1.5.0`
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

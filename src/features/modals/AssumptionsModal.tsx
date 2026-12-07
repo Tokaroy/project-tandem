@@ -165,7 +165,10 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
             <li>
               <strong>Salary Sacrifice to Super:</strong> Pre-tax contributions reduce gross taxable
               income while entering your super fund net of{' '}
-              {Math.round(ATO_TAX_CONFIG.superConcessionalTaxRate * 100)}% fund concessional tax.
+              {Math.round(ATO_TAX_CONFIG.superConcessionalTaxRate * 100)}% fund concessional tax,
+              subject to the{' '}
+              <code>${ATO_TAX_CONFIG.superConcessionalCapAnnual.toLocaleString()}/yr</code>{' '}
+              concessional contributions cap (including employer SG).
             </li>
           </ul>
 
@@ -206,6 +209,15 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
               className="link-external"
             >
               Verify HELP repayment thresholds on ATO website{' '}
+              <ExternalLink className="icon-xs inline-icon" />
+            </a>
+            <a
+              href={ATO_TAX_CONFIG.superCapSourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-external"
+            >
+              Verify super concessional cap on ATO website{' '}
               <ExternalLink className="icon-xs inline-icon" />
             </a>
           </div>

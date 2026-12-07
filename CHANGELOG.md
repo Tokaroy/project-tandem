@@ -5,6 +5,19 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-07
+
+### Added
+- **Superannuation Salary Sacrifice Optimizer (`src/domain/superOptimizer.ts`, `src/features/income/SuperOptimizer.tsx`, `src/styles/income.css`)**: Interactive pre-tax contribution simulator modeled against the FY 2026–27 ATO `$32,500/yr` concessional cap (`ATO_TAX_CONFIG.superConcessionalCapAnnual`), showing SG vs. sacrifice cap meter, `Max Cap` & preset chips, take-home cost, net super added after 15% fund tax, annual net tax saved, 5-year compounded super wealth boost, reportable-super HECS/HELP invariance notice, cap breach warnings, and 1-click Apply to either partner.
+- **Dual-Partner Stress-Test Toggle (`src/features/scenarios/ScenarioEngine.tsx`, `src/styles/scenarios.css`)**: Added partner switcher (`p1` / `p2`, defaulting to `p2`) so couples can stress-test salary drops, parental leave, or single-income scenarios for either partner.
+- **`v1.6.0` Automated Test Coverage**: Created `src/domain/superOptimizer.test.ts` (19 Vitest unit tests), expanded `src/domain/calculator.test.ts` (31 unit tests total), and added `e2e/v160-super-optimizer.spec.js` (3 desktop & `390×844` mobile Playwright E2E specs).
+
+### Changed & Hardened
+- **ATO Concessional Cap Config & Math Guards (`src/config/atoTaxConfig.ts`, `src/domain/calculator.ts`, `src/features/modals/AssumptionsModal.tsx`)**: Added `superConcessionalCapAnnual: 32500` and `superCapSourceUrl` to `ATO_TAX_CONFIG`, surfaced the cap & verification link in `AssumptionsModal`, and added `Number.isFinite` input guards across `annualiseAmount`, `deannualiseToMonthly`, `calculateTaxAndLevy`, `calculateHecsHelpRepayment`, and `calculatePartnerPosition`.
+- **GTM Launch & Store Docs (`docs/PLAY_STORE_LISTING.md`, `docs/LAUNCH_COPY.md`)**: Updated Play Store listing and community launch copy to FY 2026–27 tax/super features and live `https://project-tandem.pages.dev` links.
+
+---
+
 ## [1.5.0] - 2026-12-07
 
 ### Changed

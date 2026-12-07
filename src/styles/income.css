@@ -272,3 +272,287 @@
   color: var(--text-muted);
   text-align: right;
 }
+
+/* ==========================================================================
+   Superannuation Salary Sacrifice Optimizer
+   ========================================================================== */
+
+.super-optimizer-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.super-optimizer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.super-optimizer-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.super-optimizer-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.super-optimizer-subtitle {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.super-partner-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 6px;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+}
+
+.super-partner-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.super-partner-btn:hover {
+  color: var(--text-main);
+}
+
+.super-partner-btn.active {
+  background: var(--primary);
+  color: #eafaf6;
+}
+
+.super-partner-btn:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+.super-cap-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.super-cap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.super-cap-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-slate);
+}
+
+.super-cap-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(61, 191, 168, 0.14);
+  color: var(--mint);
+}
+
+.super-cap-badge.over {
+  background: rgba(201, 135, 63, 0.2);
+  color: var(--amber-light);
+}
+
+.super-cap-track {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.super-cap-sg {
+  height: 100%;
+  background: var(--slate-dim);
+  transition: width 0.25s ease;
+}
+
+.super-cap-sac {
+  height: 100%;
+  background: var(--teal-bright);
+  transition: width 0.25s ease;
+}
+
+.super-cap-bar-over {
+  background: var(--amber);
+}
+
+.super-cap-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.super-controls-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.super-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.super-preset-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-subtle);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-slate);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.super-preset-chip:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-main);
+}
+
+.super-preset-chip.active {
+  background: rgba(15, 110, 98, 0.28);
+  border-color: var(--teal-bright);
+  color: var(--mint);
+}
+
+.super-preset-chip:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+.super-input-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.super-number-wrap {
+  flex: 0 1 150px;
+  min-width: 130px;
+}
+
+.super-number-wrap .input-field {
+  padding-right: 40px;
+}
+
+.super-range-slider {
+  flex: 1 1 200px;
+  min-width: 140px;
+  width: 100%;
+  accent-color: var(--primary);
+  height: 30px;
+  cursor: pointer;
+}
+
+.super-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 10px;
+}
+
+.super-metric-box {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.super-metric-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.super-metric-value {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.super-note-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.super-note-info {
+  background: rgba(61, 191, 168, 0.1);
+  border: 1px solid rgba(127, 227, 207, 0.28);
+  color: var(--mint);
+}
+
+.super-note-warning {
+  background: rgba(201, 135, 63, 0.12);
+  border: 1px solid rgba(201, 135, 63, 0.35);
+  color: var(--amber-light);
+}
+
+.super-apply-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+
+.super-apply-btn:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.super-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

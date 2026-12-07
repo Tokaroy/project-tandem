@@ -25,20 +25,20 @@ Traditional budgeting apps look backward at line-item transactions or force you 
 
 Key Features:
 
-🇦🇺 ATO Tax Calculation Engine (Stage 3 Tax Cuts)
-- Accurately computes resident income tax across all FY 2024–26 Stage 3 brackets.
-- Deducts 2.0% Medicare levy and optional compulsory HECS/HELP repayments.
-- Isolates 12% employer Super Guarantee as retirement wealth accumulation, strictly keeping it out of spendable monthly cash flow.
+🇦🇺 ATO Tax Calculation Engine (FY 2026–27)
+- Accurately computes resident income tax across FY 2026–27 brackets (including the 15% second bracket).
+- Deducts 2.0% Medicare levy and marginal compulsory HECS/HELP repayments ($69,528+ thresholds).
+- Tracks 12% employer Super Guarantee separately and models pre-tax salary sacrifice against the $32,500 concessional cap.
 
-📊 Hero Cash Flow Dashboard
+📊 Hero Cash Flow Dashboard & Super Optimizer
 - Instant view of net monthly household surplus or deficit.
 - Set emergency savings reserve allocations and track post-savings net cash flow.
-- Partner split meters showing personal vs. shared outgoings.
+- Super Salary Sacrifice Optimizer showing take-home cost, net tax saved, cap headroom, and 5-year compounded wealth impact.
 
-🔀 Live "What-If" Scenario Stress Testing
-- Test salary changes, career breaks, parental leave, or mortgage rate increases.
-- Side-by-side Baseline vs. Scenario comparison cards with real-time delta (Δ) metrics.
-- Preset scenario chips for quick percentage simulations.
+🔀 Live "What-If" Scenario & Mortgage Rate Stress-Testing
+- Test salary changes, career breaks, or parental leave for either partner.
+- Model mortgage interest rate hikes (+0.25% to +3.00%) with instant monthly/annual shock metrics.
+- Saved scenario pills with real-time delta (Δ) comparisons against your normal month.
 
 🔒 100% Local-First Privacy Guarantee
 - All calculations execute 100% locally in your device's browser engine.

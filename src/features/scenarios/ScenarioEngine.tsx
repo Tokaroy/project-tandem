@@ -45,6 +45,7 @@ export function ScenarioEngine({
   partners,
   baselineExpenses
 }: ScenarioEngineProps) {
+  const [targetPartner, setTargetPartner] = useState<'p1' | 'p2'>('p2');
   const [isNamingSave, setIsNamingSave] = useState(false);
   const [saveNameInput, setSaveNameInput] = useState('');
   const [justSaved, setJustSaved] = useState(false);
@@ -60,6 +61,8 @@ export function ScenarioEngine({
 
   const p1Name = partners?.[0]?.name || 'Alex';
   const p2Name = partners?.[1]?.name || 'Sam';
+  const activePartnerName = targetPartner === 'p1' ? p1Name : p2Name;
+  const otherPartnerName = targetPartner === 'p1' ? p2Name : p1Name;
 
   const multiScenarios = scenarioData?.multiScenarios || [];
   const activeScenarioId = scenarioData?.activeScenarioId;
@@ -72,7 +75,7 @@ export function ScenarioEngine({
     p2: { salary: null, salaryPercent: 100 }
   };
 
-  const p2Cut = 100 - (currentOverrides.p2?.salaryPercent ?? 100);
+  const partnerCut = 100 - (currentOverrides[targetPartner]?.salaryPercent ?? 100);
 
   const handleCutChange = (e: ChangeEvent<HTMLInputElement>) => {
     const cut = Number(e.target.value);
@@ -81,10 +84,10 @@ export function ScenarioEngine({
 
     onUpdateScenario({
       ...activeRaw,
-      name: `${p2Name} −${cut}% Income`,
+      name: `${activePartnerName} −${cut}% Income`,
       incomeOverrides: {
         ...currentOverrides,
-        p2: { salaryPercent: newPercent, salary: null }
+        [targetPartner]: { salaryPercent: newPercent, salary: null }
       }
     });
   };
@@ -95,21 +98,33 @@ export function ScenarioEngine({
     if (type === 'parental_leave') {
       onUpdateScenario({
         ...activeRaw,
-        name: `${p2Name} Parental Leave`,
+        name: `${activePartnerName} Parental Leave`,
         presetKey: 'parental_leave',
         incomeOverrides: {
-          p1: { salary: null, salaryPercent: 100 },
-          p2: { salaryPercent: 50, salary: null }
+          p1:
+            targetPartner === 'p1'
+              ? { salaryPercent: 50, salary: null }
+              : { salary: null, salaryPercent: 100 },
+          p2:
+            targetPartner === 'p2'
+              ? { salaryPercent: 50, salary: null }
+              : { salary: null, salaryPercent: 100 }
         }
       });
     } else if (type === 'single_income') {
       onUpdateScenario({
         ...activeRaw,
-        name: `Single Income (${p1Name} only)`,
+        name: `Single Income (${otherPartnerName} only)`,
         presetKey: 'single_income',
         incomeOverrides: {
-          p1: { salary: null, salaryPercent: 100 },
-          p2: { salaryPercent: 0, salary: null }
+          p1:
+            targetPartner === 'p1'
+              ? { salaryPercent: 0, salary: null }
+              : { salary: null, salaryPercent: 100 },
+          p2:
+            targetPartner === 'p2'
+              ? { salaryPercent: 0, salary: null }
+              : { salary: null, salaryPercent: 100 }
         }
       });
     } else if (type === 'mortgage_rise') {
@@ -156,7 +171,7 @@ export function ScenarioEngine({
     scenResult?.savingsTargetMonthly ?? activeRaw?.savingsTargetMonthly ?? 1500;
 
   const openSaveForm = () => {
-    const defaultName = activeRaw?.name || `${p2Name} −${p2Cut}% Income`;
+    const defaultName = activeRaw?.name || `${activePartnerName} −${partnerCut}% Income`;
     setSaveNameInput(defaultName);
     setIsNamingSave(true);
   };
@@ -208,7 +223,7 @@ export function ScenarioEngine({
   return (
     <section className="section-panel" aria-label="What-If Scenario Stress Test">
       <div className="expenses-title-row">
-        <h2 className="expenses-main-title">What if {p2Name} earned less?</h2>
+        <h2 className="expenses-main-title">What if {activePartnerName} earned less?</h2>
         <div className="expenses-sub-row">
           <span className="expenses-count-tag">
             Nothing here affects your real data. Drag to stress-test.
@@ -249,6 +264,26 @@ export function ScenarioEngine({
           })}
         </div>
       )}
+
+      {/* Partner Selector Toggle */}
+      <div className="scenario-partner-toggle" role="group" aria-label="Partner to stress-test">
+        <button
+          type="button"
+          className={`scenario-partner-btn ${targetPartner === 'p1' ? 'active' : ''}`}
+          aria-pressed={targetPartner === 'p1'}
+          onClick={() => setTargetPartner('p1')}
+        >
+          {p1Name}
+        </button>
+        <button
+          type="button"
+          className={`scenario-partner-btn ${targetPartner === 'p2' ? 'active' : ''}`}
+          aria-pressed={targetPartner === 'p2'}
+          onClick={() => setTargetPartner('p2')}
+        >
+          {p2Name}
+        </button>
+      </div>
 
       {/* Preset Scenario Pills */}
       <div className="category-filter-row">
@@ -312,10 +347,10 @@ export function ScenarioEngine({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span style={{ fontSize: '0.9rem', color: 'var(--text-main)', fontWeight: 500 }}>
-            {p2Name}&apos;s income
+            {activePartnerName}&apos;s income
           </span>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9rem', color: 'var(--amber-light)' }}>
-            −{p2Cut}%
+            −{partnerCut}%
           </span>
         </div>
 
@@ -324,9 +359,9 @@ export function ScenarioEngine({
           min="0"
           max="100"
           step="5"
-          value={p2Cut}
+          value={partnerCut}
           onChange={handleCutChange}
-          aria-label={`${p2Name}'s income reduction percentage`}
+          aria-label={`${activePartnerName}'s income reduction percentage`}
           style={{ width: '100%', accentColor: 'var(--primary)', height: '32px', cursor: 'pointer' }}
         />
 

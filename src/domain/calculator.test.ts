@@ -549,4 +549,103 @@ describe('Calculator â€” Mathematical & Financial Unit Tests', () => {
       expect(baseExpenses[0].amount).toBe(3000);
     });
   });
+
+  describe('Infinity & -Infinity Guard Resilience', () => {
+    it('guards Infinity and -Infinity inputs on annualiseAmount and deannualiseToMonthly', () => {
+      for (const freq of ['weekly', 'fortnightly', 'monthly', 'annual']) {
+        expect(annualiseAmount(Infinity, freq)).toBe(0);
+        expect(annualiseAmount(-Infinity, freq)).toBe(0);
+        expect(Number.isFinite(annualiseAmount(Infinity, freq))).toBe(true);
+        expect(Number.isFinite(annualiseAmount(-Infinity, freq))).toBe(true);
+      }
+
+      expect(deannualiseToMonthly(Infinity)).toBe(0);
+      expect(deannualiseToMonthly(-Infinity)).toBe(0);
+      expect(Number.isFinite(deannualiseToMonthly(Infinity))).toBe(true);
+      expect(Number.isFinite(deannualiseToMonthly(-Infinity))).toBe(true);
+    });
+
+    it('guards Infinity and -Infinity inputs on calculateTaxAndLevy and calculateHecsHelpRepayment', () => {
+      const zeroTax = {
+        incomeTax: 0,
+        medicareLevy: 0,
+        totalTaxAndLevy: 0,
+        effectiveTaxRate: 0
+      };
+      expect(calculateTaxAndLevy(Infinity)).toEqual(zeroTax);
+      expect(calculateTaxAndLevy(-Infinity)).toEqual(zeroTax);
+
+      const zeroHecs = {
+        repaymentAnnual: 0,
+        ratePercent: 0,
+        marginalRatePercent: 0
+      };
+      expect(calculateHecsHelpRepayment(Infinity)).toEqual(zeroHecs);
+      expect(calculateHecsHelpRepayment(-Infinity)).toEqual(zeroHecs);
+    });
+
+    it('returns finite values (zero NaN/Infinity) when calculatePartnerPosition receives Infinity or -Infinity fields', () => {
+      const cases = [
+        calculatePartnerPosition({
+          id: 'p-inf',
+          name: 'InfPartner',
+          salary: Infinity,
+          salaryFrequency: 'annual',
+          superMode: 'rate',
+          superRate: Infinity,
+          salarySacrificeAmount: Infinity,
+          salarySacrificeFrequency: 'monthly',
+          taxDeductionsAnnual: Infinity,
+          hasHecsHelpDebt: true,
+          extraIncomes: [{ id: 'e1', label: 'InfExtra', amount: Infinity, frequency: 'monthly' }]
+        }),
+        calculatePartnerPosition({
+          id: 'p-neg-inf',
+          name: 'NegInfPartner',
+          salary: -Infinity,
+          salaryFrequency: 'weekly',
+          superMode: 'fixed',
+          superFixedAmount: -Infinity,
+          superFixedFrequency: 'monthly',
+          salarySacrificeAmount: -Infinity,
+          taxDeductionsAnnual: -Infinity,
+          hasHecsHelpDebt: true,
+          extraIncomes: [{ id: 'e2', label: 'NegInfExtra', amount: -Infinity, frequency: 'annual' }]
+        }),
+        calculatePartnerPosition(
+          {
+            id: 'p-override-inf',
+            salary: 100000,
+            salaryFrequency: 'annual',
+            hasHecsHelpDebt: true
+          },
+          Infinity,
+          -Infinity
+        ),
+        calculatePartnerPosition(
+          {
+            id: 'p-pct-inf',
+            salary: 100000,
+            salaryFrequency: 'annual',
+            hasHecsHelpDebt: true
+          },
+          null,
+          Infinity
+        )
+      ];
+
+      for (const pos of cases) {
+        expect(pos).not.toBeNull();
+        for (const [key, value] of Object.entries(pos!)) {
+          if (typeof value === 'number') {
+            expect(Number.isFinite(value), `Expected ${key} to be finite, got ${value}`).toBe(true);
+            expect(Number.isNaN(value), `Expected ${key} not to be NaN`).toBe(false);
+          }
+        }
+      }
+
+      // Percentage override of Infinity falls back safely to 100% of salary
+      expect(cases[3]!.primarySalaryAnnual).toBe(100000);
+    });
+  });
 });

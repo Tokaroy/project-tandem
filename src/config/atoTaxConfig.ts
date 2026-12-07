@@ -12,6 +12,8 @@ import type { AtoTaxConfig } from '../domain/types.ts';
  *   https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy
  * - Superannuation Guarantee (SG) rate (12.0% from 1 July 2025 onwards):
  *   https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee-percentage
+ * - ATO Concessional Contributions Cap ($32,500 p.a. for FY 2026-27):
+ *   https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/contributions-caps
  *
  * Last Verified: 2026-12-07
  */
@@ -22,6 +24,8 @@ export const ATO_TAX_CONFIG: AtoTaxConfig = {
   sourceUrl: 'https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents',
   hecsSourceUrl:
     'https://www.ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds',
+  superCapSourceUrl:
+    'https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/contributions-caps',
   lastVerifiedDate: '2026-12-07',
 
   // Default Super Guarantee Rate (12%)
@@ -39,8 +43,9 @@ export const ATO_TAX_CONFIG: AtoTaxConfig = {
     { min: 190000, max: Infinity, rate: 0.45, baseTax: 51370 }
   ],
 
-  // Superannuation Concessional Tax Rate (15% fund tax on salary sacrifice)
+  // Superannuation Concessional Tax Rate (15% fund tax on salary sacrifice) & FY 2026-27 Cap ($32,500)
   superConcessionalTaxRate: 0.15,
+  superConcessionalCapAnnual: 32500,
 
   // ATO HECS/HELP Marginal Compulsory Repayment Thresholds & Rates (FY 2026-27)
   hecsHelpBrackets: [

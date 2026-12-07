@@ -22,7 +22,8 @@ export function annualiseAmount(
   amount: number | string | null | undefined,
   frequency = 'annual'
 ): number {
-  const num = Number(amount) || 0;
+  const raw = Number(amount);
+  const num = Number.isFinite(raw) ? raw : 0;
   switch (frequency) {
     case 'weekly':
       return num * 52;
@@ -40,7 +41,8 @@ export function annualiseAmount(
  * Converts an annual figure to a monthly figure.
  */
 export function deannualiseToMonthly(annualAmount: number | string | null | undefined): number {
-  const num = Number(annualAmount) || 0;
+  const raw = Number(annualAmount);
+  const num = Number.isFinite(raw) ? raw : 0;
   return num / 12;
 }
 
@@ -50,7 +52,8 @@ export function deannualiseToMonthly(annualAmount: number | string | null | unde
 export function calculateTaxAndLevy(
   taxableIncomeAnnual: number | string | null | undefined
 ): TaxAndLevyResult {
-  const income = Math.max(0, Number(taxableIncomeAnnual) || 0);
+  const rawIncome = Number(taxableIncomeAnnual);
+  const income = Number.isFinite(rawIncome) ? Math.max(0, rawIncome) : 0;
 
   if (income <= 0) {
     return {
@@ -86,7 +89,8 @@ export function calculateTaxAndLevy(
 export function calculateHecsHelpRepayment(
   repaymentIncomeAnnual: number | string | null | undefined
 ): HecsRepaymentResult {
-  const income = Math.max(0, Number(repaymentIncomeAnnual) || 0);
+  const rawIncome = Number(repaymentIncomeAnnual);
+  const income = Number.isFinite(rawIncome) ? Math.max(0, rawIncome) : 0;
   const brackets = ATO_TAX_CONFIG.hecsHelpBrackets;
   if (!brackets || brackets.length === 0 || income <= brackets[0].max) {
     return { repaymentAnnual: 0, ratePercent: 0, marginalRatePercent: 0 };
@@ -127,7 +131,9 @@ export function calculatePartnerPosition(
   if (salaryOverride !== null && salaryOverride !== undefined && salaryOverride !== '') {
     primarySalaryAnnual = annualiseAmount(salaryOverride, partner.salaryFrequency || 'annual');
   } else if (salaryPercentOverride !== undefined && salaryPercentOverride !== 100) {
-    primarySalaryAnnual = primarySalaryAnnual * (Number(salaryPercentOverride) / 100);
+    const rawPct = Number(salaryPercentOverride);
+    const pct = Number.isFinite(rawPct) ? Math.max(0, rawPct) : 100;
+    primarySalaryAnnual = primarySalaryAnnual * (pct / 100);
   }
 
   primarySalaryAnnual = Math.max(0, primarySalaryAnnual);
@@ -142,7 +148,8 @@ export function calculatePartnerPosition(
     0,
     annualiseAmount(partner.salarySacrificeAmount || 0, partner.salarySacrificeFrequency || 'monthly')
   );
-  const taxDeductionsAnnual = Math.max(0, Number(partner.taxDeductionsAnnual) || 0);
+  const rawDeductions = Number(partner.taxDeductionsAnnual);
+  const taxDeductionsAnnual = Number.isFinite(rawDeductions) ? Math.max(0, rawDeductions) : 0;
   const hasHecsHelpDebt = Boolean(partner.hasHecsHelpDebt);
 
   let superGuaranteeAnnual = 0;
@@ -152,7 +159,9 @@ export function calculatePartnerPosition(
       partner.superFixedFrequency || 'annual'
     );
   } else {
-    const rate = Number(partner.superRate) || ATO_TAX_CONFIG.defaultSuperGuaranteeRate;
+    const rawRate = Number(partner.superRate);
+    const rate =
+      Number.isFinite(rawRate) && rawRate > 0 ? rawRate : ATO_TAX_CONFIG.defaultSuperGuaranteeRate;
     superGuaranteeAnnual = primarySalaryAnnual * (rate / 100);
   }
 

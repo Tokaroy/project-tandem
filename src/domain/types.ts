@@ -135,11 +135,13 @@ export interface AtoTaxConfig {
   sourceName: string;
   sourceUrl: string;
   hecsSourceUrl: string;
+  superCapSourceUrl: string;
   lastVerifiedDate: string;
   defaultSuperGuaranteeRate: number;
   medicareLevyRate: number;
   taxBrackets: TaxBracket[];
   superConcessionalTaxRate: number;
+  superConcessionalCapAnnual: number;
   hecsHelpBrackets: HecsBracket[];
   disclaimer: string;
 }
@@ -352,4 +354,38 @@ export interface BackupValidationResult {
   valid: boolean;
   state?: AppState;
   error?: string;
+}
+
+export interface SuperSacrificeSimulationInput {
+  partner: Partial<Partner> | null | undefined;
+  proposedSacrificeMonthly: number;
+  annualReturnRate?: number;
+  years?: number;
+}
+
+export interface SuperSacrificeSimulationResult {
+  partnerName: string;
+  currentSacrificeMonthly: number;
+  proposedSacrificeMonthly: number;
+  proposedSacrificeAnnual: number;
+  employerSgAnnual: number;
+  concessionalCapAnnual: number;
+  totalConcessionalAnnual: number;
+  remainingCapBeforeSacrificeAnnual: number;
+  remainingCapAfterSacrificeAnnual: number;
+  capExcessAnnual: number;
+  exceedsCap: boolean;
+  capUsagePercent: number;
+  maxRecommendedMonthly: number;
+  annualIncomeTaxSaved: number;
+  annualSuperFundTax: number;
+  netAnnualTaxAdvantage: number;
+  monthlyTakeHomeCostVsZero: number;
+  monthlyNetSuperBoostVsZero: number;
+  monthlyTakeHomeDeltaVsCurrent: number;
+  monthlyNetSuperDeltaVsCurrent: number;
+  hecsUnchanged: boolean;
+  hecsRepaymentAnnual: number;
+  fiveYearExtraSuperWealth: number;
+  effectiveTaxSavingPercent: number;
 }

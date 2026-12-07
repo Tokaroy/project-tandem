@@ -18,8 +18,8 @@
     "path": "./android-release-key.keystore",
     "alias": "my-key-alias"
   },
-  "appVersionName": "1.5.0",
-  "appVersionCode": 4,
+  "appVersionName": "1.6.0",
+  "appVersionCode": 5,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://project-tandem.pages.dev/manifest.json",
