@@ -1,8 +1,9 @@
-# Autonomous Git Commit & Push Rule
+# Autonomous Git Commit, Push & Deploy Rule
 
-**Directive**: The user has granted full autonomous permission to commit and push code changes whenever appropriate during development sessions.
+**Directive**: The user has granted full autonomous permission to commit, push, tag, and deploy code changes whenever appropriate during development sessions.
 
 ## Instructions:
-1. Do NOT pause or ask the user for permission before committing or pushing changes when a logical task or feature increment is complete.
-2. Always execute `npm run check:governance` or rely on `.githooks` pre-commit & pre-push automated validation to ensure zero linter errors/warnings, clean production compilation, and 100% Playwright E2E test pass rate.
-3. Follow **Conventional Commits 1.0.0** standards (e.g. `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
+1. **Fetch & Check Divergence First**: Run `git fetch origin` and inspect `git status -sb` before starting work or summarizing repo state.
+2. **Enforce Quality Gates**: Ensure Agent 2, Agent 3, and Agent 4 sign-offs plus `npm run typecheck`, `npm run lint`, `npm test`, and `npm run check:governance` (or `.githooks`) pass with zero warnings/errors before committing or pushing.
+3. **Commit, Tag & Deploy Autonomously**: Do NOT pause to ask permission before committing (`Conventional Commits 1.0.0`), pushing `main`, pushing release tags (`vX.Y.Z`), or deploying (`npm run deploy:cloudflare` / CI OTA).
+4. **Verify Live & Protect Signing Keys**: Confirm CI completion (`gh run watch` / `gh run list`) and edge health (`npm run smoke:edge -- --url https://project-tandem.pages.dev --retries 3`). Never track/commit `*.keystore` files, and back up + SHA256-verify `android-release-key.keystore` before any hard reset.

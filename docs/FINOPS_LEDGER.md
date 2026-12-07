@@ -4,6 +4,38 @@
 
 ---
 
+## [2026-12-07] chore(agents): persist autonomous release, push & deploy rules
+
+- **Generated At**: `2026-12-07T01:02:06.050Z`
+- **Session Tokens**: 31,776,891 total (3,485,888 input / 214,850 output / 28,076,153 cached · **89.0% cache hit**)
+- **Estimated LLM Cost**: **$4.8365 USD** (~$7.4966 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~39.8 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-pro-orchestrator-neon` | pro | 36 | 624,134 | 59,824 | 6,506,464 | $2.1917 |
+| `gemini-flash-worker-agy` | flash | 62 | 2,396,102 | 80,945 | 14,760,139 | $0.6294 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 64 | 374,409 | 66,973 | 6,612,928 | $1.9644 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 21 | 91,243 | 7,108 | 196,622 | $0.0510 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 98 | $2.8211 |
+| Independent Code Reviewer (agent-2-reviewer) | pro | 34 | $0.9616 |
+| Independent QA Engineer (agent-3-tester) | pro | 30 | $1.0028 |
+| Independent FinOps Engineer (agent-4-finops) | flash | 5 | $0.0153 |
+| Independent Rule Reviewer (agent-2-reviewer) | flash | 5 | $0.0125 |
+| Independent QA Verifier (agent-3-tester) | flash | 9 | $0.0188 |
+| Independent FinOps Auditor (agent-4-finops) | flash | 2 | $0.0045 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Model tier routing and cache efficiency are within FinOps guardrails.
+
+---
 ## [2026-12-07] v1.5.0 FY 2026-27 ATO Tax, Marginal HELP & Deps
 
 - **Generated At**: `2026-12-07T00:07:48.394Z`
