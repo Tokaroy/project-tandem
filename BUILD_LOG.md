@@ -2,6 +2,20 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #042] - 2026-12-07 (v1.8.0 Mobile Zero-Clipping OTA Polish)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Converted mobile `.copilot-tabs-bar` in `src/styles/overview.css` (`@media (max-width: 767px)`) from horizontal scroll to a balanced 2+2+1 CSS grid with `min-height: 38px` and ellipsis protection so all 5 tabs (`Cashflow Structure`, `Tax Efficiency`, `Runway & Reserves`, `Partner Parity`, `5-Yr Wealth`) render without edge cut-off.
+  - Replaced horizontal scroll on `.super-preset-row` (`src/styles/income.css`), `.category-filter-row` (`src/styles/expenses.css`), and `.mortgage-hike-chips` (`src/styles/scenarios.css`) at `@media (max-width: 639px)` with wrapping flex/chip layouts (`overflow-x: visible`, `display: inline-flex; align-items: center;`, `min-height: 36px`).
+  - Extended `e2e/v180-property-planner.spec.js` (`V180-02`) with `assertMobileBarZeroClipping` bounding-box and text-truncation assertions across both `390×844` and `412×915`.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash` tier):** `APPROVED` — Added mobile `inline-flex` centering, `span` ellipsis defense, and custom filter truncation guards; verified zero overflow/truncation at `390×844` and `412×915`, `oxlint` (`0` warnings / `0` errors on `84` files), `tsc --noEmit` exit `0`, `cssIntegrity.test.ts` (`3/3`), and `verify-governance.js --stage pre-commit`.
+  - **Agent 3 (`inherit` tier):** `QA APPROVED` — Added Playwright bounding-box & scrollWidth/clientWidth non-clipping assertions across all 4 mobile bars (`V180-02`); verified **18 Vitest files / 213 tests passed**, **57 Playwright E2E specs passed**, `oxlint` (`0`/`0`), `tsc --noEmit` (`0`), and `npm run check:governance` (`vite build` `2393` modules in `564ms`).
+  - **Agent 4 (`flash` tier):** `FINOPS ATTENTION` *(cumulative session spend `$12.4465 USD` / `~$19.2920 AUD` over `$5.00` advisory guardrail; incremental OTA polish delta `+$0.9382 USD` / `~$1.4541 AUD`, `88.2%` cache hit, `0` external runtime APIs in `src/` / `$0.00/mo`, appended to `docs/FINOPS_LEDGER.md`)*.
+
+
 ## [Build Run #041] - 2026-12-07 (v1.8.0 Release: 8-State Property Stamp Duty Planner & Editorial Warm Paper Mobile-First UI)
 - **Branch/Trigger:** `main` / tag `v1.8.0`
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

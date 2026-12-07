@@ -341,19 +341,16 @@
   }
 
   .category-filter-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .category-filter-row::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
   }
 
   .cat-filter-btn {
-    flex: none;
+    max-width: 100%;
+    min-height: 36px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

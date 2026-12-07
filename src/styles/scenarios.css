@@ -848,21 +848,21 @@
   }
 
   .mortgage-hike-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .mortgage-hike-chips::-webkit-scrollbar {
-    display: none;
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
   }
 
   .mortgage-hike-chip {
-    flex: none;
-    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 calc(25% - 6px);
+    min-width: 72px;
     min-height: 36px;
+    text-align: center;
+    white-space: nowrap;
   }
 
   .property-state-grid {

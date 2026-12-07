@@ -4,6 +4,42 @@
 
 ---
 
+## [2026-12-07] v1.8.0 Mobile Zero-Clipping OTA Polish
+
+- **Generated At**: `2026-12-07T05:57:31.999Z`
+- **Session Tokens**: 81,393,536 total (9,507,632 input / 547,191 output / 71,338,713 cached · **88.2% cache hit**)
+- **Estimated LLM Cost**: **$12.4465 USD** (~$19.2920 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~39.5 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-pro-orchestrator-neon` | pro | 67 | 633,016 | 115,222 | 17,255,564 | $4.1004 |
+| `gemini-flash-worker-agy` | flash | 287 | 7,616,331 | 207,637 | 28,348,738 | $1.6923 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 131 | 1,130,450 | 202,179 | 24,770,013 | $6.5311 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 28 | 127,835 | 22,153 | 964,398 | $0.1227 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 132 | $4.9663 |
+| Independent v1.8.0 Code Reviewer (agent-2-reviewer) | pro | 27 | $1.0224 |
+| Local App Preview (browser) | inherit | 71 | $0.3658 |
+| Editorial UI Design Engineer (ui-designer) | pro | 72 | $4.2001 |
+| Bitwarden Vault Setup (browser) | inherit | 64 | $0.1645 |
+| Independent UI & Mobile Reviewer (agent-2-reviewer) | inherit | 34 | $0.1896 |
+| Independent v1.8.0 QA Engineer (agent-3-tester) | pro | 32 | $1.3086 |
+| Independent v1.8.0 FinOps Engineer (agent-4-finops) | flash | 6 | $0.0215 |
+| Mobile Clipping CSS Reviewer (agent-2-reviewer) | flash | 20 | $0.0962 |
+| Mobile Clipping QA Engineer (agent-3-tester) | inherit | 53 | $0.1066 |
+| Mobile Polish FinOps Auditor (agent-4-finops) | flash | 2 | $0.0050 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($12.45 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-07] v1.8.0 Property Stamp Duty Planner & Mobile-Optimized Editorial UI
 
 - **Generated At**: `2026-12-07T05:37:21.412Z`

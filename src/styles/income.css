@@ -651,19 +651,19 @@
   }
 
   .super-preset-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .super-preset-row::-webkit-scrollbar {
-    display: none;
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
   }
 
   .super-preset-chip {
-    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-height: 36px;
+    text-align: center;
     white-space: nowrap;
   }
 

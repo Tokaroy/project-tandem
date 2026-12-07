@@ -5,6 +5,156 @@ function parseCurrency(text) {
   return Number(cleaned);
 }
 
+async function assertMobileBarZeroClipping(
+  page,
+  { vp, tabLabel, containerSelector, childSelector, exactCount, minCount }
+) {
+  const container = page.locator(containerSelector);
+  await expect(
+    container,
+    `${vp.label} (${vp.width}px) ${tabLabel}: missing ${containerSelector}`
+  ).toBeVisible();
+  await container.scrollIntoViewIfNeeded();
+
+  const containerBox = await container.boundingBox();
+  expect(
+    containerBox,
+    `${vp.label} (${vp.width}px) ${tabLabel}: ${containerSelector} boundingBox`
+  ).not.toBeNull();
+  expect(
+    containerBox.width,
+    `${vp.label} (${vp.width}px) ${tabLabel}: ${containerSelector} width > 0`
+  ).toBeGreaterThan(0);
+  expect(
+    containerBox.x,
+    `${vp.label} (${vp.width}px) ${tabLabel}: ${containerSelector} left >= 0`
+  ).toBeGreaterThanOrEqual(0);
+  expect(
+    containerBox.x + containerBox.width,
+    `${vp.label} (${vp.width}px) ${tabLabel}: ${containerSelector} right <= viewport`
+  ).toBeLessThanOrEqual(vp.width);
+
+  const children = container.locator(childSelector);
+  const childCount = await children.count();
+  if (typeof exactCount === 'number') {
+    expect(
+      childCount,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector} exact count`
+    ).toBe(exactCount);
+  }
+  if (typeof minCount === 'number') {
+    expect(
+      childCount,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector} min count`
+    ).toBeGreaterThanOrEqual(minCount);
+  }
+
+  for (let i = 0; i < childCount; i += 1) {
+    const child = children.nth(i);
+    await expect(
+      child,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] visible`
+    ).toBeVisible();
+    const box = await child.boundingBox();
+    expect(
+      box,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] boundingBox`
+    ).not.toBeNull();
+    expect(
+      box.width,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] width > 0`
+    ).toBeGreaterThan(0);
+    expect(
+      box.height,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] height >= 36`
+    ).toBeGreaterThanOrEqual(35.5);
+    expect(
+      box.x,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] left inside container`
+    ).toBeGreaterThanOrEqual(containerBox.x - 1);
+    expect(
+      box.x + box.width,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] right inside container`
+    ).toBeLessThanOrEqual(containerBox.x + containerBox.width + 1);
+    expect(
+      box.x,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] left >= 0`
+    ).toBeGreaterThanOrEqual(0);
+    expect(
+      box.x + box.width,
+      `${vp.label} (${vp.width}px) ${tabLabel}: ${childSelector}[${i}] right <= viewport`
+    ).toBeLessThanOrEqual(vp.width);
+  }
+
+  const domReport = await container.evaluate((el, selector) => {
+    const cRect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const buttons = Array.from(el.querySelectorAll(selector)).map((btn) => {
+      const bRect = btn.getBoundingClientRect();
+      const spans = Array.from(btn.querySelectorAll('span')).map((sp) => {
+        const sRect = sp.getBoundingClientRect();
+        return {
+          text: sp.textContent?.trim() || '',
+          scrollWidth: sp.scrollWidth,
+          clientWidth: sp.clientWidth,
+          width: sRect.width
+        };
+      });
+      return {
+        text: btn.textContent?.trim() || '',
+        scrollWidth: btn.scrollWidth,
+        clientWidth: btn.clientWidth,
+        width: bRect.width,
+        left: bRect.left,
+        right: bRect.right,
+        spans
+      };
+    });
+    return {
+      overflowX: style.overflowX,
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      rect: { left: cRect.left, right: cRect.right },
+      buttons
+    };
+  }, childSelector);
+
+  expect(
+    domReport.overflowX,
+    `${vp.label} (${vp.width}px) ${tabLabel}: ${containerSelector} overflowX should not scroll`
+  ).not.toBe('auto');
+  expect(domReport.overflowX).not.toBe('scroll');
+  expect(
+    domReport.scrollWidth,
+    `${vp.label} (${vp.width}px) ${tabLabel}: ${containerSelector} scrollWidth (${domReport.scrollWidth}) <= clientWidth + 1 (${domReport.clientWidth + 1})`
+  ).toBeLessThanOrEqual(domReport.clientWidth + 1);
+
+  for (const btn of domReport.buttons) {
+    const tag = `${vp.label} (${vp.width}px) ${tabLabel} "${btn.text}"`;
+    expect(btn.width, `${tag}: rect.width > 0`).toBeGreaterThan(0);
+    expect(btn.left, `${tag}: rect.left >= container.left - 1`).toBeGreaterThanOrEqual(
+      domReport.rect.left - 1
+    );
+    expect(btn.right, `${tag}: rect.right <= container.right + 1`).toBeLessThanOrEqual(
+      domReport.rect.right + 1
+    );
+    expect(btn.left, `${tag}: rect.left >= 0`).toBeGreaterThanOrEqual(0);
+    expect(btn.right, `${tag}: rect.right <= viewportWidth`).toBeLessThanOrEqual(vp.width);
+    expect(
+      btn.scrollWidth,
+      `${tag}: btn.scrollWidth (${btn.scrollWidth}) <= btn.clientWidth + 1 (${btn.clientWidth + 1})`
+    ).toBeLessThanOrEqual(btn.clientWidth + 1);
+
+    for (const sp of btn.spans) {
+      expect(sp.width, `${tag} span "${sp.text}": width > 0`).toBeGreaterThan(0);
+      expect(
+        sp.scrollWidth,
+        `${tag} span "${sp.text}": span.scrollWidth (${sp.scrollWidth}) <= span.clientWidth + 1 (${sp.clientWidth + 1})`
+      ).toBeLessThanOrEqual(sp.clientWidth + 1);
+    }
+  }
+}
+
 test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty Planner E2E Suite', () => {
   test('V180-01: Desktop (1280x800) PropertyPlanner 8-state duty, FHG LMI waiver, scenario replacement, and Assumptions/About disclosures with zero external requests', async ({
     page
@@ -209,13 +359,124 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
       await expect(page.locator('.hero-hero-number')).toBeVisible();
       const baselineLeftover = parseCurrency(await page.locator('.hero-hero-number').innerText());
 
-      // Check zero horizontal overflow across all 4 mobile navigation tabs
+      const mobileBarChecks = {
+        Month: [
+          {
+            containerSelector: '.copilot-tabs-bar[aria-label="Household intelligence views"]',
+            childSelector: '.copilot-tab-btn',
+            exactCount: 5
+          }
+        ],
+        Income: [
+          {
+            containerSelector: '.super-preset-row[aria-label="Monthly sacrifice presets"]',
+            childSelector: '.super-preset-chip',
+            minCount: 5
+          }
+        ],
+        Spending: [
+          {
+            containerSelector: 'section[aria-label="Household Spending"] .category-filter-row',
+            childSelector: '.cat-filter-btn',
+            exactCount: 4
+          }
+        ],
+        'What-if': [
+          {
+            containerSelector: '.mortgage-hike-chips[aria-label="Rate hike presets"]',
+            childSelector: '.mortgage-hike-chip',
+            exactCount: 7
+          },
+          {
+            containerSelector: 'section[aria-label="What-If Scenario Stress Test"] .category-filter-row',
+            childSelector: '.cat-filter-btn',
+            exactCount: 3
+          }
+        ]
+      };
+
+      // Check zero horizontal overflow and zero bar/button clipping across all 4 mobile navigation tabs
       for (const tabLabel of ['Month', 'Income', 'Spending', 'What-if']) {
         await page.locator(`.mobile-bottom-nav .mobile-nav-item:has-text("${tabLabel}")`).click();
         const hasOverflow = await page.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth
         );
         expect(hasOverflow, `${vp.label} (${vp.width}px) overflow on tab ${tabLabel}`).toBe(false);
+
+        for (const barCheck of mobileBarChecks[tabLabel]) {
+          await assertMobileBarZeroClipping(page, { vp, tabLabel, ...barCheck });
+        }
+
+        if (tabLabel === 'Month') {
+          const copilotBtns = page.locator(
+            '.copilot-tabs-bar[aria-label="Household intelligence views"] .copilot-tab-btn'
+          );
+          for (let tabIdx = 1; tabIdx < 5; tabIdx += 1) {
+            await copilotBtns.nth(tabIdx).click();
+            const copilotOverflow = await page.evaluate(
+              () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+            );
+            expect(
+              copilotOverflow,
+              `${vp.label} (${vp.width}px) overflow on copilot tab index ${tabIdx}`
+            ).toBe(false);
+            await assertMobileBarZeroClipping(page, {
+              vp,
+              tabLabel: `Month (copilot tab #${tabIdx + 1})`,
+              containerSelector: '.copilot-tabs-bar[aria-label="Household intelligence views"]',
+              childSelector: '.copilot-tab-btn',
+              exactCount: 5
+            });
+          }
+          await copilotBtns.first().click();
+        }
+
+        if (tabLabel === 'Income') {
+          await page
+            .locator('.super-preset-row[aria-label="Monthly sacrifice presets"] .super-preset-chip')
+            .last()
+            .click();
+          await assertMobileBarZeroClipping(page, {
+            vp,
+            tabLabel: 'Income (Max Cap active)',
+            containerSelector: '.super-preset-row[aria-label="Monthly sacrifice presets"]',
+            childSelector: '.super-preset-chip',
+            minCount: 5
+          });
+        }
+
+        if (tabLabel === 'Spending') {
+          const firstLegendBtn = page.locator('.donut-legend-grid .legend-item').first();
+          await expect(firstLegendBtn).toBeVisible();
+          await firstLegendBtn.click();
+          await assertMobileBarZeroClipping(page, {
+            vp,
+            tabLabel: 'Spending (active category chip)',
+            containerSelector: 'section[aria-label="Household Spending"] .category-filter-row',
+            childSelector: '.cat-filter-btn',
+            exactCount: 5
+          });
+          await page.locator('section[aria-label="Household Spending"] .cat-filter-btn').last().click();
+        }
+
+        if (tabLabel === 'What-if') {
+          await page
+            .locator('.mortgage-hike-chips[aria-label="Rate hike presets"] .mortgage-hike-chip')
+            .last()
+            .click();
+          await assertMobileBarZeroClipping(page, {
+            vp,
+            tabLabel: 'What-if (+3.00% active)',
+            containerSelector: '.mortgage-hike-chips[aria-label="Rate hike presets"]',
+            childSelector: '.mortgage-hike-chip',
+            exactCount: 7
+          });
+          await page
+            .locator(
+              '.mortgage-hike-chips[aria-label="Rate hike presets"] .mortgage-hike-chip:has-text("+1.00%")'
+            )
+            .click();
+        }
       }
 
       const whatIfSection = page.locator('section[aria-label="What-If Scenario Stress Test"]');
