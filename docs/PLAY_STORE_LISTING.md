@@ -78,6 +78,6 @@ Built for Australian dual-earner households, couples planning property purchases
 
 | Asset | Specs | Status |
 | :--- | :--- | :--- |
-| **App Icon** | 512 x 512 px PNG (32-bit with alpha) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png`) |
-| **Feature Graphic** | 1024 x 500 px PNG or JPEG | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` (v1.7.0 refreshed) |
-| **Phone Screenshots** | Min 2 screenshots (16:9 or 18:9 aspect ratio) | ✅ Ready at `public/store-assets/screenshot-1..4.png` (v1.7.0 refreshed) |
+| **App Icon** | 512 x 512 px PNG (32-bit, Deep Forest Ink bookcloth) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png` & `icon-192x192.png`, v1.8.0 refreshed) |
+| **Feature Graphic** | 1024 x 500 px PNG (Editorial Warm Paper + Open Graph) | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` (`public/screenshots/screenshot-desktop.png`, v1.8.0 refreshed) |
+| **Phone Screenshots** | 5 screenshots (`1082 x 2402` px PNG, Pixel 10 Pro / `412×915 @ 2.625x`) | ✅ Ready at `public/store-assets/screenshot-1..5.png` (Overview, Income, Spending, Scenarios, Property Planner — v1.8.0 Editorial Warm Paper refreshed) |

@@ -4,6 +4,45 @@
 
 ---
 
+## [2026-12-07] v1.8.0 Editorial Warm Paper Store Assets Refresh
+
+- **Generated At**: `2026-12-07T06:15:16.118Z`
+- **Session Tokens**: 89,152,695 total (11,018,747 input / 609,902 output / 77,524,046 cached · **87.6% cache hit**)
+- **Estimated LLM Cost**: **$13.2530 USD** (~$20.5422 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~37.9 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-pro-orchestrator-neon` | pro | 74 | 758,535 | 128,678 | 18,365,594 | $4.5306 |
+| `gemini-flash-worker-agy` | flash | 328 | 8,873,148 | 239,217 | 32,762,149 | $1.9659 |
+| `gemini-4-hydrogen-tiered-xhigh` | pro | 131 | 1,130,450 | 202,179 | 24,770,013 | $6.5311 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 58 | 256,614 | 39,828 | 1,626,290 | $0.2253 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 168 | $5.5384 |
+| Independent v1.8.0 Code Reviewer (agent-2-reviewer) | pro | 27 | $1.0224 |
+| Local App Preview (browser) | inherit | 83 | $0.4976 |
+| Editorial UI Design Engineer (ui-designer) | pro | 72 | $4.2001 |
+| Bitwarden Vault Setup (browser) | inherit | 64 | $0.1645 |
+| Independent UI & Mobile Reviewer (agent-2-reviewer) | inherit | 34 | $0.1896 |
+| Independent v1.8.0 QA Engineer (agent-3-tester) | pro | 32 | $1.3086 |
+| Independent v1.8.0 FinOps Engineer (agent-4-finops) | flash | 6 | $0.0215 |
+| Mobile Clipping CSS Reviewer (agent-2-reviewer) | flash | 20 | $0.0962 |
+| Mobile Clipping QA Engineer (agent-3-tester) | inherit | 53 | $0.1066 |
+| Mobile Polish FinOps Auditor (agent-4-finops) | flash | 7 | $0.0208 |
+| Store Assets Refresh Reviewer (agent-2-reviewer) | flash | 9 | $0.0373 |
+| Store Assets QA Engineer (agent-3-tester) | flash | 14 | $0.0448 |
+| Store Assets FinOps Auditor (agent-4-finops) | flash | 2 | $0.0048 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($13.25 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-07] v1.8.0 Mobile Zero-Clipping OTA Polish
 
 - **Generated At**: `2026-12-07T05:57:31.999Z`

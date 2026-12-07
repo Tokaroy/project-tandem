@@ -127,11 +127,13 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
 
   test('V170-02: Store assets, PWA screenshots, and touch icons exist, are non-empty, and match valid PNG signatures & dimensions', () => {
     const expectedAssets = [
+      { relPath: 'public/store-assets/app-icon-512x512.png', width: 512, height: 512 },
       { relPath: 'public/store-assets/feature-graphic-1024x500.png', width: 1024, height: 500 },
       { relPath: 'public/store-assets/screenshot-1-overview.png', width: 1082, height: 2402 },
       { relPath: 'public/store-assets/screenshot-2-income.png', width: 1082, height: 2402 },
       { relPath: 'public/store-assets/screenshot-3-expenses.png', width: 1082, height: 2402 },
       { relPath: 'public/store-assets/screenshot-4-scenario.png', width: 1082, height: 2402 },
+      { relPath: 'public/store-assets/screenshot-5-property-planner.png', width: 1082, height: 2402 },
       { relPath: 'public/screenshots/screenshot-desktop.png', width: 1024, height: 500 },
       { relPath: 'public/screenshots/screenshot-mobile.png', width: 1082, height: 2402 },
       { relPath: 'public/icons/icon-192x192.png', width: 192, height: 192 },

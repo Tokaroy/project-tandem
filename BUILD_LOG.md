@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #043] - 2026-12-07 (v1.8.0 Editorial Warm Paper Play Store & PWA Assets Refresh)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `node scripts/generate-play-store-assets.js`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Re-themed `scripts/generate-play-store-assets.js`, `public/icons/icon-512x512.svg`, and `public/icons/icon-192x192.svg` to the v1.8.0 **Editorial Warm Paper** & Deep Forest Ink (`#165B46` / `#F6F4EF` / `#E29268`) visual system, fixing icon viewport cropping and adding Google Font + Recharts donut settle waits plus a 5th Property Planner screenshot (`1082×2402`).
+  - Regenerated all 11 PNG assets across `public/store-assets/`, `public/icons/`, and `public/screenshots/` and updated `docs/PLAY_STORE_LISTING.md` Section 5 checklist and `e2e/v170-launch-readiness.spec.js` (`V170-02`).
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash` tier):** `APPROVED` — Verified all 11 PNGs (`IHDR` & dimensions), SVG math & Deep Forest Ink palette symmetry, manifest/OG alignment, zero `src/` runtime diffs, `oxlint` (`0`/`0` on `84` files), `tsc --noEmit` (`0`), `verify-governance.js --stage pre-commit`, and untracked keystore.
+  - **Agent 3 (`flash` tier):** `QA APPROVED` — Added `screenshot-5-property-planner.png` (`1082×2402`) and `app-icon-512x512.png` (`512×512`) assertions to `V170-02`; verified **18 Vitest files / 213 tests passed**, **57 Playwright E2E specs passed**, `oxlint` (`0`/`0`), `tsc --noEmit` (`0`), and `npm run check:governance` (`vite build` `2,393` modules in `595ms`).
+  - **Agent 4 (`flash` tier):** `FINOPS APPROVED` — Verified optimal `flash` subagent overhead (`$0.0869 USD` across Agents 2–4; incremental `+$0.8065 USD`; cumulative `$13.2530 USD` across `89,152,695` tokens at `87.6%` cache hit), `0` external runtime APIs (`$0.00/mo`), appended to `docs/FINOPS_LEDGER.md`.
+
+
 ## [Build Run #042] - 2026-12-07 (v1.8.0 Mobile Zero-Clipping OTA Polish)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:governance`, `npm run finops:report`

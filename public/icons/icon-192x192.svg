@@ -1,7 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-    <rect width="192" height="192" rx="42.24" fill="#0b0f19"/>
-    <circle cx="96" cy="96" r="72.96000000000001" fill="#1e293b"/>
-    <path fill="#10b981" d="M 57.599999999999994 124.80000000000001 L 86.4 67.19999999999999 L 105.60000000000001 96 L 134.39999999999998 53.760000000000005 L 144 63.36 L 105.60000000000001 119.03999999999999 L 86.4 90.24 Z" />
-    <circle cx="134.39999999999998" cy="53.760000000000005" r="9.600000000000001" fill="#38bdf8"/>
-    <text x="50%" y="161.28%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="23.04">TANDEM</text>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <defs>
+    <linearGradient id="tandemForestBg192" x1="0" y1="0" x2="192" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A6B53" />
+      <stop offset="52%" stop-color="#165B46" />
+      <stop offset="100%" stop-color="#0F4333" />
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#tandemForestBg192)" />
+  <rect x="15.5" y="15.5" width="161" height="161" rx="33" stroke="#F6F4EF" stroke-opacity="0.14" stroke-width="1" />
+  <g transform="translate(34.5, 34.5) scale(1.23)">
+    <path d="M 28 50 C 28 32, 42 22, 58 22 C 74 22, 84 34, 84 50 C 84 66, 72 78, 54 78" stroke="#F6F4EF" stroke-width="10" stroke-linecap="round" />
+    <path d="M 72 50 C 72 68, 58 78, 42 78 C 26 78, 16 66, 16 50 C 16 34, 28 22, 46 22" stroke="#E29268" stroke-width="10" stroke-linecap="round" />
+    <circle cx="50" cy="50" r="6.5" fill="#F6F4EF" />
+  </g>
+</svg>
