@@ -1,5 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { MoreHorizontal, Download, ShieldCheck, MessageSquarePlus, Sparkles } from 'lucide-react';
+import {
+  MoreHorizontal,
+  Download,
+  ShieldCheck,
+  MessageSquarePlus,
+  Sparkles,
+  Check,
+  Flame,
+  ArrowRight
+} from 'lucide-react';
 import { formatMoney } from '../../utils/formatters.ts';
 import { summariseExpensesByType } from '../../domain/categories.ts';
 import {
@@ -7,11 +16,15 @@ import {
   calculateContextualInsight,
   getCalendarMonthContext
 } from '../../domain/insights.ts';
+import { calculateHouseholdMomentum, type MomentumActionTarget } from '../../domain/momentum.ts';
 import type {
+  ActiveTab,
   ClosedMonthRecord,
   ContextualInsight,
   Expense,
-  HouseholdCalculationResult
+  HouseholdCalculationResult,
+  Partner,
+  ScenarioConfig
 } from '../../domain/types.ts';
 import { FinancialCopilot } from './FinancialCopilot.tsx';
 
@@ -22,9 +35,12 @@ export interface HeroDashboardProps {
   baselineSavingsTarget?: number;
   onSavingsChange?: (target: number) => void;
   expenses?: Expense[];
+  partners?: Partner[];
+  scenarios?: ScenarioConfig[];
   closedMonths?: ClosedMonthRecord[];
   onCloseMonth?: (record: ClosedMonthRecord) => void;
   onModelStressTest?: (insight: ContextualInsight) => void;
+  onNavigateTab?: (tab: ActiveTab) => void;
   onOpenExport?: () => void;
   onOpenAssumptions?: () => void;
   onOpenFeedback?: () => void;
@@ -38,9 +54,12 @@ export function HeroDashboard({
   baselineSavingsTarget,
   onSavingsChange,
   expenses: propExpenses = [],
+  partners = [],
+  scenarios = [],
   closedMonths = [],
   onCloseMonth,
   onModelStressTest,
+  onNavigateTab,
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
@@ -148,6 +167,17 @@ export function HeroDashboard({
   const actualBaselineSaved = Math.max(0, Math.min(actualBaselineBuffer, actualBaselineTarget));
   const actualBaselineAhead = Math.max(0, actualBaselineBuffer - actualBaselineTarget);
   const actualBaselineHitTarget = actualBaselineBuffer >= actualBaselineTarget;
+  const isTargetFunded = targetPct >= 100 && buffer > 0;
+
+  const momentum = calculateHouseholdMomentum({
+    netCashflowMonthly: actualBaselineBuffer,
+    savingsTargetMonthly: actualBaselineTarget,
+    partners,
+    scenarios,
+    closedMonths
+  });
+
+  const { nextMilestone } = momentum;
 
   const handleCloseMonth = () => {
     onCloseMonth?.({
@@ -159,6 +189,14 @@ export function HeroDashboard({
       hitTarget: actualBaselineHitTarget
     });
     setIsMonthClosed(true);
+  };
+
+  const handleMomentumAction = (actionTarget: MomentumActionTarget) => {
+    if (actionTarget === 'close_month') {
+      handleCloseMonth();
+      return;
+    }
+    onNavigateTab?.(actionTarget);
   };
 
   return (
@@ -260,14 +298,14 @@ export function HeroDashboard({
               cx="59"
               cy="59"
               r="54"
-              className="ring-bar"
+              className={`ring-bar${isTargetFunded ? ' ring-bar-complete' : ''}`}
               strokeDasharray="339"
               strokeDashoffset={ringOffset}
             />
           </svg>
           <div className="ring-inner-text">
             <div className="ring-pct-number">{targetPct}%</div>
-            <div className="ring-pct-label">of target</div>
+            <div className="ring-pct-label">{isTargetFunded ? 'target hit' : 'of target'}</div>
           </div>
         </div>
 
@@ -279,6 +317,16 @@ export function HeroDashboard({
             left over. <span className="text-mint">{formatMoney(freeAfterSavings)}</span> free after
             savings.
           </div>
+          {isTargetFunded && (
+            <div className="hero-target-badge" aria-label="Monthly savings target funded">
+              <Check size={12} aria-hidden="true" />
+              <span>
+                {momentum.onTargetStreak >= 2
+                  ? `Goal funded · ${momentum.onTargetStreak}-mo streak`
+                  : 'Savings goal funded'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -396,6 +444,81 @@ export function HeroDashboard({
         expenses={expenseList}
       />
 
+      {/* Couple Momentum & Progress Milestones */}
+      <div className="momentum-card" aria-label="Couple progress milestones">
+        <div className="momentum-header">
+          <div className="momentum-title-group">
+            <span className="momentum-eyebrow">Couple Momentum</span>
+            <h3 className="momentum-level-title">{momentum.levelLabel}</h3>
+          </div>
+          <div className="momentum-badges">
+            {momentum.onTargetStreak >= 1 && (
+              <span className="momentum-streak-pill">
+                <Flame size={12} aria-hidden="true" />
+                <span>
+                  {momentum.onTargetStreak}-mo streak
+                </span>
+              </span>
+            )}
+            <span className="momentum-count-pill">
+              {momentum.unlockedCount} / {momentum.totalCount} wins
+            </span>
+          </div>
+        </div>
+
+        <div
+          className="momentum-progress-track"
+          role="progressbar"
+          aria-valuenow={momentum.progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Household milestones progress: ${momentum.unlockedCount} of ${momentum.totalCount}`}
+        >
+          <div
+            className="momentum-progress-fill"
+            style={{ width: `${momentum.progressPct}%` }}
+          />
+        </div>
+
+        <div className="momentum-milestones-grid" role="list">
+          {momentum.milestones.map((m) => (
+            <div
+              key={m.id}
+              role="listitem"
+              aria-label={`${m.title}: ${m.unlocked ? 'Unlocked' : 'Not yet unlocked'}`}
+              className={`momentum-pill${m.unlocked ? ' momentum-pill-unlocked' : ''}`}
+              title={m.summary}
+            >
+              <span className="momentum-pill-marker" aria-hidden="true">
+                {m.unlocked ? <Check size={11} /> : <span className="momentum-dot" />}
+              </span>
+              <span className="momentum-pill-text">{m.title}</span>
+            </div>
+          ))}
+        </div>
+
+        {nextMilestone ? (
+          <div className="momentum-next-row">
+            <span className="momentum-next-copy">
+              <strong>Next win:</strong> {nextMilestone.summary}
+            </span>
+            <button
+              type="button"
+              className="momentum-next-btn"
+              onClick={() => handleMomentumAction(nextMilestone.actionTarget)}
+            >
+              <span>{nextMilestone.actionLabel}</span>
+              <ArrowRight size={13} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <div className="momentum-complete-banner">
+            <Sparkles size={14} aria-hidden="true" />
+            <span>All 5 household clarity milestones unlocked together.</span>
+          </div>
+        )}
+      </div>
+
       {/* Close Out Month Action Button */}
       <button
         ref={closeMonthBtnRef}
@@ -419,6 +542,18 @@ export function HeroDashboard({
         >
           <div className="month-closed-card" onClick={(e) => e.stopPropagation()}>
             <div className="celebrate-ring-wrapper">
+              {actualBaselineHitTarget && (
+                <div className="celebrate-burst" aria-hidden="true">
+                  <span className="burst-spark burst-spark-1" />
+                  <span className="burst-spark burst-spark-2" />
+                  <span className="burst-spark burst-spark-3" />
+                  <span className="burst-spark burst-spark-4" />
+                  <span className="burst-spark burst-spark-5" />
+                  <span className="burst-spark burst-spark-6" />
+                  <span className="burst-spark burst-spark-7" />
+                  <span className="burst-spark burst-spark-8" />
+                </div>
+              )}
               <svg
                 width="132"
                 height="132"
@@ -463,6 +598,15 @@ export function HeroDashboard({
                 <div className="stat-number">{formatMoney(closeoutMetrics.ytdSaved)}</div>
                 <div className="stat-label">saved in {monthContext.currentYear}</div>
               </div>
+              {momentum.onTargetStreak >= 1 && (
+                <>
+                  <div className="stat-divider" />
+                  <div className="celebrate-stat">
+                    <div className="stat-number">{momentum.onTargetStreak}</div>
+                    <div className="stat-label">mo streak</div>
+                  </div>
+                </>
+              )}
             </div>
 
             <button

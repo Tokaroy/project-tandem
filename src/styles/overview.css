@@ -836,3 +836,395 @@
   }
 }
 
+/* ==========================================================================
+   v1.8.1 Engagement & Progress Celebrations (Editorial Warm Paper)
+   ========================================================================== */
+
+.ring-bar-complete {
+  stroke: var(--primary);
+  filter: drop-shadow(0 0 6px rgba(22, 91, 70, 0.28));
+}
+
+.hero-target-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-light);
+  border: 1px solid rgba(22, 91, 70, 0.2);
+  color: var(--primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+/* Couple Momentum & Milestones Card */
+.momentum-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.momentum-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.momentum-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.momentum-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.momentum-level-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.momentum-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.momentum-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--amber-soft);
+  border: 1px solid rgba(180, 90, 45, 0.24);
+  color: var(--amber-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.momentum-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-slate);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.momentum-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-track);
+  overflow: hidden;
+}
+
+.momentum-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--primary), var(--teal-bright));
+  transition: width 0.55s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.momentum-milestones-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.momentum-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.momentum-pill-unlocked {
+  background: var(--primary-light);
+  border-color: rgba(22, 91, 70, 0.22);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.momentum-pill-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.momentum-pill-text {
+  line-height: 1.2;
+}
+
+.momentum-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--slate-dim);
+}
+
+.momentum-next-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.momentum-next-copy {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  flex: 1 1 200px;
+}
+
+.momentum-next-copy strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.momentum-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(22, 91, 70, 0.26);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.momentum-next-btn:hover {
+  background: rgba(22, 91, 70, 0.14);
+  border-color: rgba(22, 91, 70, 0.4);
+}
+
+.momentum-next-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.momentum-complete-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Month Closed Editorial Sparkle Burst */
+.celebrate-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.burst-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: sparkRadiate 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.burst-spark-1 { background: var(--primary); --tx: 0px; --ty: -76px; animation-delay: 0.04s; }
+.burst-spark-2 { background: var(--amber); --tx: 56px; --ty: -56px; animation-delay: 0.08s; }
+.burst-spark-3 { background: #C8963E; --tx: 78px; --ty: 0px; animation-delay: 0.12s; }
+.burst-spark-4 { background: var(--teal-bright); --tx: 56px; --ty: 56px; animation-delay: 0.16s; }
+.burst-spark-5 { background: var(--primary); --tx: 0px; --ty: 76px; animation-delay: 0.06s; }
+.burst-spark-6 { background: var(--amber); --tx: -56px; --ty: 56px; animation-delay: 0.1s; }
+.burst-spark-7 { background: #C8963E; --tx: -78px; --ty: 0px; animation-delay: 0.14s; }
+.burst-spark-8 { background: var(--teal-bright); --tx: -56px; --ty: -56px; animation-delay: 0.18s; }
+
+@keyframes sparkRadiate {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx) * 0.65), calc(-50% + var(--ty) * 0.65)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.35);
+  }
+}
+
+/* Quantified Win Toast */
+.celebration-toast-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 260;
+  max-width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.celebration-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid rgba(22, 91, 70, 0.28);
+  box-shadow: var(--shadow-elevated);
+  animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.celebration-toast-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.celebration-toast-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.celebration-toast-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.celebration-toast-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.celebration-toast-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.celebration-toast-close:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-main);
+}
+
+.celebration-toast-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .celebration-toast-wrap {
+    left: 16px;
+    right: 16px;
+    bottom: 84px;
+    max-width: none;
+  }
+
+  .momentum-card {
+    padding: 16px;
+  }
+
+  .momentum-next-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .celebrate-stats-row {
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst-spark,
+  .celebration-toast,
+  .momentum-progress-fill,
+  .ring-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+

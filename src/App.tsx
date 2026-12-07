@@ -1,11 +1,13 @@
-import { useState, useMemo, useCallback } from 'react';
-import { calculateHousehold } from './domain/calculator.ts';
+import { useState, useMemo, useCallback, useRef } from 'react';
+import { annualiseAmount, calculateHousehold } from './domain/calculator.ts';
 import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scenarios.ts';
-import type { ActiveTab, ContextualInsight } from './domain/types.ts';
+import type { ActiveTab, ClosedMonthRecord, ContextualInsight, Partner } from './domain/types.ts';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
+import { formatMoney } from './utils/formatters.ts';
 
 import { DesktopSidebar } from './ui/DesktopSidebar.tsx';
 import { NavTabs } from './ui/NavTabs.tsx';
+import { CelebrationToast, type CelebrationToastData } from './ui/CelebrationToast.tsx';
 import { HeroDashboard } from './features/overview/HeroDashboard.tsx';
 import { IncomeSection } from './features/income/IncomeSection.tsx';
 import { ExpenseSection } from './features/expenses/ExpenseSection.tsx';
@@ -22,6 +24,17 @@ export default function App() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [celebrationToast, setCelebrationToast] = useState<CelebrationToastData | null>(null);
+  const toastCounterRef = useRef(0);
+
+  const showCelebration = useCallback((title: string, detail?: string) => {
+    toastCounterRef.current += 1;
+    setCelebrationToast({ id: toastCounterRef.current, title, detail });
+  }, []);
+
+  const dismissCelebration = useCallback(() => {
+    setCelebrationToast(null);
+  }, []);
 
   // Recalculate household calculations live on every state change
   const calculatedData = useMemo(() => {
@@ -40,8 +53,49 @@ export default function App() {
     (name = 'Custom Scenario', snapshot: ScenarioSnapshotInput | null = null) => {
       actions.addScenario(name, snapshot);
       setActiveTab('scenario');
+      showCelebration('Scenario locked in', `${name} is ready to compare side-by-side.`);
     },
-    [actions]
+    [actions, showCelebration]
+  );
+
+  const handleUpdatePartners = useCallback(
+    (nextPartners: Partner[]) => {
+      const prevSacrificeAnnual = appState.partners.reduce(
+        (sum, p) => sum + annualiseAmount(p?.salarySacrificeAmount, p?.salarySacrificeFrequency),
+        0
+      );
+      const nextSacrificeAnnual = Array.isArray(nextPartners)
+        ? nextPartners.reduce(
+            (sum, p) =>
+              sum + annualiseAmount(p?.salarySacrificeAmount, p?.salarySacrificeFrequency),
+            0
+          )
+        : prevSacrificeAnnual;
+
+      actions.updatePartners(nextPartners);
+
+      if (nextSacrificeAnnual > prevSacrificeAnnual) {
+        const deltaAnnual = Math.round(nextSacrificeAnnual - prevSacrificeAnnual);
+        showCelebration(
+          'Super boost applied',
+          `+${formatMoney(deltaAnnual)}/yr pre-tax super locked in.`
+        );
+      }
+    },
+    [actions, appState.partners, showCelebration]
+  );
+
+  const handleCloseMonth = useCallback(
+    (record: ClosedMonthRecord) => {
+      actions.closeMonth(record);
+      if (record.hitTarget && record.savedAmount > 0) {
+        showCelebration(
+          'Month closed on target',
+          `${formatMoney(record.savedAmount)} banked toward your household goal.`
+        );
+      }
+    },
+    [actions, showCelebration]
   );
 
   const handleSavingsTargetChange = useCallback(
@@ -127,9 +181,12 @@ export default function App() {
             baselineSavingsTarget={appState.savingsTargetMonthly}
             onSavingsChange={handleSavingsTargetChange}
             expenses={dashboardExpenses}
+            partners={appState.partners}
+            scenarios={appState.scenarios}
             closedMonths={appState.closedMonths}
-            onCloseMonth={actions.closeMonth}
+            onCloseMonth={handleCloseMonth}
             onModelStressTest={handleModelStressTest}
+            onNavigateTab={setActiveTab}
             onOpenExport={() => setIsExportModalOpen(true)}
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
             onOpenFeedback={() => setIsFeedbackModalOpen(true)}
@@ -150,7 +207,7 @@ export default function App() {
         {activeTab === 'income' && (
           <IncomeSection
             partners={appState.partners}
-            onUpdatePartner={actions.updatePartners}
+            onUpdatePartner={handleUpdatePartners}
             calculatedData={calculatedData}
           />
         )}
@@ -179,6 +236,9 @@ export default function App() {
 
       {/* Mobile Floating 56px Frosted Navigation Pill Bar */}
       <NavTabs activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {/* Quantified Progress Win Toast */}
+      <CelebrationToast toast={celebrationToast} onDismiss={dismissCelebration} />
 
       {/* Modals & Tools */}
       <ExportModal

@@ -5,6 +5,18 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-12-07
+
+### Added
+- **Couple Momentum, Streaks & Progress Milestones (`src/domain/momentum.ts`, `src/features/overview/HeroDashboard.tsx`, `src/styles/overview.css`)**: Pure, zero-migration progress engine derived from live household state tracking 5 meaningful couple milestones (*In the Green*, *Savings Funded*, *Tax-Smart Super*, *Future-Proofed*, *Month Closed*), editorial momentum levels (*Getting Started* → *Building Momentum* → *Strong Stride* → *Financial Clarity*), consecutive on-target calendar month streaks (handling year rollovers and deduplication), and a 1-click **Next win** action CTA.
+- **Tactile Editorial Progress Celebrations (`src/ui/CelebrationToast.tsx`, `src/App.tsx`, `src/features/overview/HeroDashboard.tsx`, `src/styles/overview.css`)**:
+  - **Savings Target Funded Celebration**: Progress ring subtle emerald glow (`ring-bar-complete`) + `Savings goal funded` / streak badge when monthly savings target hits 100%+.
+  - **Month Closed Editorial Sparkle Burst**: Pure-CSS 8-spark warm forest/amber/brass celebration burst and streak counter inside the Month Closed modal (respecting `prefers-reduced-motion`).
+  - **Quantified Win Toasts**: Accessible (`role="status"`, `aria-live="polite"`) editorial toasts rewarding concrete progress moves (saving What-If scenarios, boosting pre-tax Super salary sacrifice, and closing a month on target).
+- **`v1.8.1` Automated Test Coverage (`src/domain/momentum.test.ts`, `e2e/v181-engagement.spec.js`)**: Added 10 Vitest unit tests covering streak rollovers, gaps, deduplication, and all 5 milestones, plus 2 Playwright E2E specs verifying desktop (`1280×800`) and mobile (`390×844`) engagement flows with zero external requests and zero horizontal overflow.
+
+---
+
 ## [1.8.0] - 2026-12-07
 
 ### Added

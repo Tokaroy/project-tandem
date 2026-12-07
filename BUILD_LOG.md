@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #044] - 2026-12-07 (v1.8.1 Engagement & Progress Celebrations OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Added pure `src/domain/momentum.ts` engine (5 couple progress milestones, consecutive calendar-month on-target streak calculator, editorial momentum levels, and 1-click Next-Win CTA) and `src/ui/CelebrationToast.tsx` accessible win toasts wired in `src/App.tsx`.
+  - Enhanced `HeroDashboard.tsx` and `src/styles/overview.css` with `Savings goal funded` badge + ring glow, Couple Momentum card, and Month Closed editorial sparkle burst + streak counter (honoring `prefers-reduced-motion`).
+  - Added `src/domain/momentum.test.ts` (10 Vitest unit tests) and `e2e/v181-engagement.spec.js` (2 desktop/mobile Playwright E2E specs).
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit`)**: `APPROVED` — applied 3 accessibility/responsive polish fixes (`aria-label` on milestone pills, `key={toast.id}`, mobile `.celebrate-stats-row` wrapping); `oxlint` 0 warnings/errors across 86 files.
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — 19 Vitest files / 223 unit tests passed, 59/59 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: Audited `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (`v1.8.1` subagents `$0.6559 USD`).
+
 ## [Build Run #043] - 2026-12-07 (v1.8.0 Editorial Warm Paper Play Store & PWA Assets Refresh)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `node scripts/generate-play-store-assets.js`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:governance`, `npm run finops:report`
