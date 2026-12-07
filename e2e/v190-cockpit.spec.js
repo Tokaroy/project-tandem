@@ -263,4 +263,201 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
+
+  test('V191-01: Desktop (1280x800) 1-Tap Quick Play Strip, 2x2 Interactive KPI Bento Tiles, filled slider CSS var, and clickable Couple Momentum milestone pills', async ({
+    page
+  }) => {
+    const pageErrors = [];
+    const consoleErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    const overviewNav = page.locator('.sidebar-nav-item:has-text("Overview")');
+    const quickPlay = page.locator('.quick-play-strip[aria-label="Quick play tools"]');
+    const kpiGrid = page.locator('.kpi-bento-grid');
+    const targetSlider = page.locator('input[aria-label="Adjust monthly savings target slider"]');
+
+    // 1. Custom filled savings slider (--slider-fill) updates dynamically
+    await page.locator('.hero-goal-chips button:has-text("$500")').click();
+    const fillAt500 = await targetSlider.evaluate((el) => el.style.getPropertyValue('--slider-fill'));
+    await page.locator('.hero-goal-chips button:has-text("Max")').click();
+    const fillAtMax = await targetSlider.evaluate((el) => el.style.getPropertyValue('--slider-fill'));
+    expect(fillAt500).toMatch(/^\d+%$/);
+    expect(fillAtMax).toMatch(/^\d+%$/);
+    expect(parseInt(fillAtMax, 10)).toBeGreaterThan(parseInt(fillAt500, 10));
+
+    // 2. 1-Tap Quick Play Strip deep-links directly into respective sub-views
+    await expect(quickPlay).toBeVisible();
+
+    await quickPlay.locator('button:has-text("Rate Hike")').click();
+    const whatIfTabs = page.locator('[role="tablist"][aria-label="What-If scenario tools"]');
+    await expect(whatIfTabs.locator('button[role="tab"]:has-text("Rate Hike")')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    await expect(page.locator('.mortgage-stress-card')).toBeVisible();
+
+    await overviewNav.click();
+    await quickPlay.locator('button:has-text("Buy a Home")').click();
+    await expect(
+      whatIfTabs.locator('button[role="tab"]:has-text("Property Planner")')
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.property-planner-card')).toBeVisible();
+
+    await overviewNav.click();
+    await quickPlay.locator('button:has-text("Boost Super")').click();
+    const incomeTabs = page.locator('[role="tablist"][aria-label="Income views"]');
+    await expect(
+      incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")')
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('section.super-optimizer-card')).toBeVisible();
+
+    // 3. 2x2 Interactive KPI Bento Tiles geometry & deep-link navigation
+    await overviewNav.click();
+    await expect(kpiGrid).toBeVisible();
+    const kpiTiles = kpiGrid.locator('> .flow-row');
+    await expect(kpiTiles).toHaveCount(4);
+
+    const [t0, t1, t2, t3] = await Promise.all([
+      kpiTiles.nth(0).boundingBox(),
+      kpiTiles.nth(1).boundingBox(),
+      kpiTiles.nth(2).boundingBox(),
+      kpiTiles.nth(3).boundingBox()
+    ]);
+    expect(t0 && t1 && t2 && t3).toBeTruthy();
+    expect(Math.abs(t0.y - t1.y)).toBeLessThan(8);
+    expect(t1.x).toBeGreaterThan(t0.x + t0.width - 4);
+    expect(Math.abs(t2.y - t3.y)).toBeLessThan(8);
+    expect(t3.x).toBeGreaterThan(t2.x + t2.width - 4);
+    expect(t2.y).toBeGreaterThan(t0.y + t0.height - 4);
+
+    await kpiGrid.locator('button.kpi-tile-btn:has-text("Coming in")').click();
+    await expect(
+      incomeTabs.locator('button[role="tab"]:has-text("Salaries & Tax")')
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.partners-grid')).toBeVisible();
+
+    await overviewNav.click();
+    await kpiGrid.locator('button.kpi-tile-btn:has-text("Going out")').click();
+    await expect(page.locator('[role="group"][aria-label="Expense category filters"]')).toBeVisible();
+
+    await overviewNav.click();
+    await kpiGrid.locator('button.kpi-tile-btn:has-text("Super building")').click();
+    await expect(
+      incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")')
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('section.super-optimizer-card')).toBeVisible();
+
+    // 4. Clickable Couple Momentum milestone pill ("Tax-Smart Super") jumps directly to Super Optimizer
+    await overviewNav.click();
+    const superMilestonePill = page.locator(
+      '.momentum-milestones-grid button.momentum-pill:has-text("Tax-Smart Super")'
+    );
+    await expect(superMilestonePill).toBeVisible();
+    await superMilestonePill.click();
+    await expect(
+      incomeTabs.locator('button[role="tab"]:has-text("Super Optimizer")')
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('section.super-optimizer-card')).toBeVisible();
+
+    const bodyText = await page.innerText('body');
+    expect(bodyText).not.toContain('NaN');
+    expect(bodyText).not.toContain('Infinity');
+    expect(bodyText).not.toContain('undefined');
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('V191-02: Mobile (390x844) 2x2 KPI Bento tiles & 3-column Quick Play strip render cleanly with zero horizontal overflow and live deep-links', async ({
+    page
+  }) => {
+    const pageErrors = [];
+    const consoleErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // 1. 3-column Quick Play strip sits on a single row with zero overflow
+    const quickPlayCards = page.locator('.quick-play-strip .quick-play-card');
+    await expect(quickPlayCards).toHaveCount(3);
+    const [q0, q1, q2] = await Promise.all([
+      quickPlayCards.nth(0).boundingBox(),
+      quickPlayCards.nth(1).boundingBox(),
+      quickPlayCards.nth(2).boundingBox()
+    ]);
+    expect(q0 && q1 && q2).toBeTruthy();
+    expect(Math.abs(q0.y - q1.y)).toBeLessThan(6);
+    expect(Math.abs(q1.y - q2.y)).toBeLessThan(6);
+    expect(q1.x).toBeGreaterThan(q0.x + q0.width - 4);
+    expect(q2.x).toBeGreaterThan(q1.x + q1.width - 4);
+
+    // 2. 2x2 KPI Bento tiles render as a 2x2 grid with zero horizontal overflow
+    const kpiTiles = page.locator('.kpi-bento-grid > .flow-row');
+    await expect(kpiTiles).toHaveCount(4);
+    const [m0, m1, m2, m3] = await Promise.all([
+      kpiTiles.nth(0).boundingBox(),
+      kpiTiles.nth(1).boundingBox(),
+      kpiTiles.nth(2).boundingBox(),
+      kpiTiles.nth(3).boundingBox()
+    ]);
+    expect(m0 && m1 && m2 && m3).toBeTruthy();
+    expect(Math.abs(m0.y - m1.y)).toBeLessThan(8);
+    expect(m1.x).toBeGreaterThan(m0.x + m0.width - 4);
+    expect(Math.abs(m2.y - m3.y)).toBeLessThan(8);
+    expect(m3.x).toBeGreaterThan(m2.x + m2.width - 4);
+    expect(m2.y).toBeGreaterThan(m0.y + m0.height - 4);
+
+    const overviewOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(overviewOverflow).toBe(false);
+
+    // 3. Mobile deep-links from Quick Play, KPI tile, and Wins milestone pill
+    await quickPlayCards.nth(0).click();
+    await expect(page.locator('.mortgage-stress-card')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      )
+    ).toBe(false);
+
+    await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("Month")').click();
+    await page.locator('.kpi-bento-grid button.kpi-tile-btn:has-text("Going out")').click();
+    await expect(page.locator('[role="group"][aria-label="Expense category filters"]')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      )
+    ).toBe(false);
+
+    await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("Month")').click();
+    await page
+      .locator('.overview-mobile-switcher button[role="tab"]:has-text("Wins")')
+      .click();
+    await page
+      .locator('.momentum-milestones-grid button.momentum-pill:has-text("Tax-Smart Super")')
+      .click();
+    await expect(page.locator('section.super-optimizer-card')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      )
+    ).toBe(false);
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
 });

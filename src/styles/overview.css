@@ -1416,3 +1416,312 @@
     font-size: 12px;
   }
 }
+
+/* ==========================================================================
+   v1.9.1 Tactile Craft — Interactive KPI Bento Tiles, Quick Play & Motion
+   ========================================================================== */
+
+.hero-cockpit-card {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(22, 91, 70, 0.065), transparent 46%),
+    var(--bg-card);
+  border-top: 2px solid rgba(22, 91, 70, 0.28);
+  box-shadow: 0 2px 8px rgba(20, 25, 22, 0.05), 0 1px 2px rgba(20, 25, 22, 0.04);
+}
+
+/* Custom-Crafted Tactile Savings Slider */
+.hero-goal-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--primary) 0%,
+    var(--primary) var(--slider-fill, 50%),
+    var(--bg-track) var(--slider-fill, 50%),
+    var(--bg-track) 100%
+  );
+  outline: none;
+}
+
+.hero-goal-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(20, 25, 22, 0.18);
+  cursor: grab;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.14s ease;
+}
+
+.hero-goal-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 3px 10px rgba(22, 91, 70, 0.28);
+}
+
+.hero-goal-slider:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.06);
+}
+
+.hero-goal-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(20, 25, 22, 0.18);
+  cursor: grab;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.14s ease;
+}
+
+/* 1-Tap Quick Play Impulse Strip */
+.quick-play-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quick-play-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-subtle);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.quick-play-card:hover {
+  transform: translateY(-2px);
+  background: var(--bg-card);
+  border-color: rgba(22, 91, 70, 0.32);
+  box-shadow: 0 4px 12px rgba(20, 25, 22, 0.06);
+}
+
+.quick-play-card:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.quick-play-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.quick-play-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quick-play-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Interactive 2x2 KPI Bento Tiles */
+.kpi-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.kpi-bento-grid .flow-row {
+  border-bottom: none;
+  padding: 14px 14px 13px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+}
+
+.kpi-tile-btn {
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background 0.16s ease;
+}
+
+.kpi-tile-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 91, 70, 0.34);
+  box-shadow: 0 6px 16px rgba(20, 25, 22, 0.07);
+  background: #FFFFFF;
+}
+
+.kpi-tile-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.kpi-tile-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.kpi-tile-btn:hover .kpi-tile-arrow {
+  transform: translateX(3px);
+  color: var(--primary);
+}
+
+.kpi-tile-static {
+  cursor: default;
+}
+
+.kpi-tile-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kpi-tile-arrow {
+  color: var(--text-dim);
+  flex-shrink: 0;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.kpi-funded-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.kpi-bento-grid .flow-row-amount {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.kpi-bento-grid .flow-row-sub {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.kpi-bento-grid .savings-target-control {
+  width: 100%;
+}
+
+.kpi-bento-grid .savings-target-input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Interactive Milestone Pills & Tactile Press Physics */
+.momentum-pill {
+  cursor: pointer;
+}
+
+.momentum-pill-actionable:hover {
+  transform: translateY(-1px);
+  border-color: rgba(22, 91, 70, 0.32);
+  color: var(--text-main);
+  background: var(--bg-card);
+}
+
+.momentum-pill:active,
+.hero-goal-chip:active,
+.cockpit-switch-btn:active,
+.momentum-next-btn:active,
+.btn-close-month:active {
+  transform: scale(0.97);
+}
+
+.momentum-pill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Smooth Panel Entrance Motion */
+.overview-panel-block,
+.momentum-card {
+  animation: cockpitReveal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cockpitReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 479px) {
+  .quick-play-card {
+    flex-direction: column;
+    gap: 5px;
+    padding: 9px 6px;
+    font-size: 11px;
+  }
+
+  .kpi-bento-grid .flow-row {
+    padding: 12px;
+  }
+
+  .kpi-bento-grid .flow-row-amount {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-panel-block,
+  .momentum-card,
+  .quick-play-card,
+  .kpi-tile-btn,
+  .kpi-tile-arrow,
+  .momentum-pill,
+  .hero-goal-chip,
+  .cockpit-switch-btn,
+  .momentum-next-btn,
+  .btn-close-month,
+  .hero-goal-slider::-webkit-slider-thumb,
+  .hero-goal-slider::-moz-range-thumb {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+

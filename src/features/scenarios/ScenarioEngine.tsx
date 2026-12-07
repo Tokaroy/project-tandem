@@ -27,6 +27,8 @@ export interface ScenarioEngineData {
   activeScenarioId: string | null;
 }
 
+export type ScenarioToolTab = 'life' | 'mortgage' | 'property';
+
 export interface ScenarioEngineProps {
   scenarioMode: boolean;
   onToggleScenario: () => void;
@@ -37,9 +39,9 @@ export interface ScenarioEngineProps {
   onSelectScenario: (id: string) => void;
   partners: Partner[];
   baselineExpenses: Expense[];
+  activeToolTab?: ScenarioToolTab;
+  onToolTabChange?: (tool: ScenarioToolTab) => void;
 }
-
-type ScenarioToolTab = 'life' | 'mortgage' | 'property';
 
 export function ScenarioEngine({
   scenarioMode,
@@ -50,9 +52,16 @@ export function ScenarioEngine({
   onDeleteScenario,
   onSelectScenario,
   partners,
-  baselineExpenses
+  baselineExpenses,
+  activeToolTab,
+  onToolTabChange
 }: ScenarioEngineProps) {
-  const [activeTool, setActiveTool] = useState<ScenarioToolTab>('life');
+  const [internalTool, setInternalTool] = useState<ScenarioToolTab>('life');
+  const activeTool = activeToolTab ?? internalTool;
+  const setActiveTool = (next: ScenarioToolTab) => {
+    setInternalTool(next);
+    onToolTabChange?.(next);
+  };
   const [targetPartner, setTargetPartner] = useState<'p1' | 'p2'>('p2');
   const [isNamingSave, setIsNamingSave] = useState(false);
   const [saveNameInput, setSaveNameInput] = useState('');

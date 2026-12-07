@@ -5,6 +5,16 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.1] - 2026-12-07
+
+### Added & Changed
+- **Interactive 2×2 KPI Bento Tiles (`src/features/overview/HeroDashboard.tsx`, `src/styles/overview.css`)**: Replaced the passive 4-row cashflow list with tappable Bento tiles (`Coming in` → Income `Salaries & Tax`, `Going out` → Expenses, `Super building` → Income `Super Optimizer`, and `Monthly savings target` with live `%` funded badge), complete with hover lift, animated directional arrow, and tactile press physics.
+- **1-Tap Quick Play Impulse Strip (`src/features/overview/HeroDashboard.tsx`, `src/features/scenarios/ScenarioEngine.tsx`, `src/App.tsx`)**: Added a 3-card Quick Play strip inside the Hero Cockpit (`Rate Hike`, `Buy a Home`, `Boost Super`) that deep-links directly into each interactive playground (`activeToolTab` / `incomeSubView`).
+- **Tactile Slider, Clickable Milestone Pills & Motion Craft (`src/features/overview/HeroDashboard.tsx`, `src/styles/overview.css`)**: Crafted a custom-filled savings slider (`--slider-fill` track + bespoke 20px thumb), subtle editorial radial hero surface depth, directly clickable Couple Momentum milestone pills, and smooth entrance/press motion (all honoring `prefers-reduced-motion: reduce`).
+- **`v1.9.1` Automated Test Coverage (`e2e/v190-cockpit.spec.js`)**: Added `V191-01` (Desktop `1280×800`) and `V191-02` (Mobile `390×844`) verifying dynamic `--slider-fill`, Quick Play deep-links, 2×2 KPI Bento geometry & navigation, clickable milestone pills, and zero horizontal overflow across 63 Playwright E2E tests and 223 Vitest unit tests.
+
+---
+
 ## [1.9.0] - 2026-12-07
 
 ### Added & Changed

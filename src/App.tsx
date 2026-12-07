@@ -11,7 +11,7 @@ import { CelebrationToast, type CelebrationToastData } from './ui/CelebrationToa
 import { HeroDashboard } from './features/overview/HeroDashboard.tsx';
 import { IncomeSection, type IncomeSubView } from './features/income/IncomeSection.tsx';
 import { ExpenseSection } from './features/expenses/ExpenseSection.tsx';
-import { ScenarioEngine } from './features/scenarios/ScenarioEngine.tsx';
+import { ScenarioEngine, type ScenarioToolTab } from './features/scenarios/ScenarioEngine.tsx';
 import { AssumptionsModal } from './features/modals/AssumptionsModal.tsx';
 import { ExportModal } from './features/modals/ExportModal.tsx';
 import FeedbackModal from './features/modals/FeedbackModal.tsx';
@@ -21,6 +21,7 @@ export default function App() {
   const { state: appState, actions } = useHouseholdStore();
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [incomeSubView, setIncomeSubView] = useState<IncomeSubView>('salaries');
+  const [scenarioToolTab, setScenarioToolTab] = useState<ScenarioToolTab>('life');
   const [isAssumptionsModalOpen, setIsAssumptionsModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
@@ -89,6 +90,12 @@ export default function App() {
   const handleNavigateTab = useCallback((tab: ActiveTab, subView?: string) => {
     if (tab === 'income') {
       setIncomeSubView(subView === 'super' ? 'super' : 'salaries');
+    } else if (tab === 'scenario') {
+      if (subView === 'mortgage' || subView === 'property' || subView === 'life') {
+        setScenarioToolTab(subView);
+      } else {
+        setScenarioToolTab('life');
+      }
     }
     setActiveTab(tab);
   }, []);
@@ -240,6 +247,8 @@ export default function App() {
             onSelectScenario={actions.selectScenario}
             partners={appState.partners}
             baselineExpenses={appState.expenses}
+            activeToolTab={scenarioToolTab}
+            onToolTabChange={setScenarioToolTab}
           />
         )}
       </main>

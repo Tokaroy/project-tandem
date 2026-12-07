@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #046] - 2026-12-07 (v1.9.1 Tactile Craft & Interactive Cockpit Polish OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Replaced passive 4-row cashflow table in `HeroDashboard.tsx` with tappable 2×2 KPI Bento tiles (`Coming in`, `Going out`, `Super building`, `Monthly savings target`), added 1-Tap Quick Play Impulse Strip (`Rate Hike`, `Buy a Home`, `Boost Super`) with controlled `activeToolTab` deep-linking in `ScenarioEngine.tsx` & `App.tsx`, crafted custom filled savings slider (`--slider-fill`), made Couple Momentum milestone pills directly clickable, and added subtle motion/press craft honoring `prefers-reduced-motion`.
+  - Expanded `e2e/v190-cockpit.spec.js` with `V191-01` and `V191-02` desktop & mobile specs.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit`)**: `APPROVED` — added `role="group"` on `.quick-play-strip`, `min-width: 0` on `.savings-target-input`, and expanded `prefers-reduced-motion` coverage; `oxlint` 0 warnings/errors.
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — 19 Vitest files / 223 unit tests passed, 63/63 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (`v1.9.1` subagents `$0.4211 USD`).
+
 ## [Build Run #045] - 2026-12-07 (v1.9.0 Tactile Cockpit Redesign OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
