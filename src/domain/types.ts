@@ -120,16 +120,21 @@ export interface TaxBracket {
   baseTax: number;
 }
 
+export type HecsBracketMode = 'marginal' | 'total';
+
 export interface HecsBracket {
   min: number;
   max: number;
   rate: number;
+  baseRepayment: number;
+  mode: HecsBracketMode;
 }
 
 export interface AtoTaxConfig {
   financialYearLabel: string;
   sourceName: string;
   sourceUrl: string;
+  hecsSourceUrl: string;
   lastVerifiedDate: string;
   defaultSuperGuaranteeRate: number;
   medicareLevyRate: number;
@@ -149,6 +154,7 @@ export interface TaxAndLevyResult {
 export interface HecsRepaymentResult {
   repaymentAnnual: number;
   ratePercent: number;
+  marginalRatePercent: number;
 }
 
 export interface PartnerPosition {

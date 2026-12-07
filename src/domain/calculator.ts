@@ -87,20 +87,28 @@ export function calculateHecsHelpRepayment(
   repaymentIncomeAnnual: number | string | null | undefined
 ): HecsRepaymentResult {
   const income = Math.max(0, Number(repaymentIncomeAnnual) || 0);
-  if (!ATO_TAX_CONFIG.hecsHelpBrackets || income < ATO_TAX_CONFIG.hecsHelpBrackets[1]?.min) {
-    return { repaymentAnnual: 0, ratePercent: 0 };
+  const brackets = ATO_TAX_CONFIG.hecsHelpBrackets;
+  if (!brackets || brackets.length === 0 || income <= brackets[0].max) {
+    return { repaymentAnnual: 0, ratePercent: 0, marginalRatePercent: 0 };
   }
 
   const bracket =
-    ATO_TAX_CONFIG.hecsHelpBrackets.find((b) => income >= b.min && income <= b.max) ||
-    ATO_TAX_CONFIG.hecsHelpBrackets[ATO_TAX_CONFIG.hecsHelpBrackets.length - 1];
+    brackets.find((b) => income > b.min && income <= b.max) ||
+    brackets[brackets.length - 1];
 
-  const rate = bracket?.rate || 0;
-  const repaymentAnnual = income * rate;
+  const rawRepayment =
+    bracket.mode === 'total'
+      ? income * bracket.rate
+      : bracket.baseRepayment + (income - bracket.min) * bracket.rate;
+
+  const repaymentAnnual = Math.max(0, rawRepayment);
+  const ratePercent = income > 0 ? (repaymentAnnual / income) * 100 : 0;
+  const marginalRatePercent = bracket.rate * 100;
 
   return {
     repaymentAnnual,
-    ratePercent: rate * 100
+    ratePercent,
+    marginalRatePercent
   };
 }
 
@@ -149,7 +157,7 @@ export function calculatePartnerPosition(
   }
 
   const superSacrificeNetAnnual =
-    salarySacrificeAnnual * (1 - (ATO_TAX_CONFIG.superConcessionalTaxRate || 0.15));
+    salarySacrificeAnnual * (1 - ATO_TAX_CONFIG.superConcessionalTaxRate);
   const totalSuperAnnual = superGuaranteeAnnual + superSacrificeNetAnnual;
 
   const grossIncomeAnnual = primarySalaryAnnual + extraIncomesAnnual;
@@ -160,10 +168,11 @@ export function calculatePartnerPosition(
 
   const taxDetails = calculateTaxAndLevy(taxableIncomeAnnual);
 
-  const hecsRepaymentIncomeAnnual = grossIncomeAnnual;
+  // ATO Repayment Income = Taxable Income + Reportable Super Contributions (salary sacrifice)
+  const hecsRepaymentIncomeAnnual = Math.max(0, taxableIncomeAnnual + salarySacrificeAnnual);
   const hecsDetails = hasHecsHelpDebt
     ? calculateHecsHelpRepayment(hecsRepaymentIncomeAnnual)
-    : { repaymentAnnual: 0, ratePercent: 0 };
+    : { repaymentAnnual: 0, ratePercent: 0, marginalRatePercent: 0 };
 
   const totalDeductedOutflowsAnnual =
     taxDetails.totalTaxAndLevy + hecsDetails.repaymentAnnual + salarySacrificeAnnual;

@@ -15,7 +15,7 @@ import {
 
 describe('domain/insights â€” Pure Household Intelligence Calculations', () => {
   describe('getMarginalTaxBracketInfo', () => {
-    it('evaluates every ATO Stage 3 bracket boundary accurately against ATO_TAX_CONFIG', () => {
+    it('evaluates every ATO FY 2026-27 bracket boundary accurately against ATO_TAX_CONFIG', () => {
       expect(getMarginalTaxBracketInfo(0, ATO_TAX_CONFIG)).toEqual({
         ratePercent: 0,
         rateLabel: '0%',
@@ -31,15 +31,15 @@ describe('domain/insights â€” Pure Household Intelligence Calculations', ()
       });
 
       expect(getMarginalTaxBracketInfo(18201, ATO_TAX_CONFIG)).toEqual({
-        ratePercent: 16,
-        rateLabel: '16%',
+        ratePercent: 15,
+        rateLabel: '15%',
         nextThreshold: 45000,
         distanceToNext: 26799
       });
 
       expect(getMarginalTaxBracketInfo(45000, ATO_TAX_CONFIG)).toEqual({
-        ratePercent: 16,
-        rateLabel: '16%',
+        ratePercent: 15,
+        rateLabel: '15%',
         nextThreshold: 45000,
         distanceToNext: 0
       });

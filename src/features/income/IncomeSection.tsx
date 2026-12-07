@@ -156,6 +156,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                     <button
                       type="button"
                       className={`pill-option ${partner.superMode !== 'fixed' ? 'active' : ''}`}
+                      aria-pressed={partner.superMode !== 'fixed'}
                       onClick={() => handlePartnerChange(index, 'superMode', 'rate')}
                     >
                       Rate (%)
@@ -163,6 +164,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                     <button
                       type="button"
                       className={`pill-option ${partner.superMode === 'fixed' ? 'active' : ''}`}
+                      aria-pressed={partner.superMode === 'fixed'}
                       onClick={() => handlePartnerChange(index, 'superMode', 'fixed')}
                     >
                       Fixed ($)
@@ -393,6 +395,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                     <button
                       type="button"
                       className={`pill-option ${partner.hasHecsHelpDebt ? 'active' : ''}`}
+                      aria-pressed={partner.hasHecsHelpDebt}
                       onClick={() =>
                         handlePartnerChange(index, 'hasHecsHelpDebt', !partner.hasHecsHelpDebt)
                       }
@@ -403,8 +406,9 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                 </div>
                 {partner.hasHecsHelpDebt && calc && (
                   <div className="text-xs text-warning" style={{ marginTop: '0.35rem', fontWeight: 600 }}>
-                    Compulsory Repayment Rate: {calc.hecsRatePercent?.toFixed(1)}% (-
-                    {formatMoney(calc.hecsRepaymentMonthly)} /mo)
+                    {calc.hecsRepaymentAnnual > 0
+                      ? `Compulsory Repayment: ${calc.hecsRatePercent?.toFixed(1)}% effective (-${formatMoney(calc.hecsRepaymentMonthly)} /mo)`
+                      : `At or below $${(ATO_TAX_CONFIG.hecsHelpBrackets[0]?.max ?? 0).toLocaleString()} threshold · $0 compulsory repayment`}
                   </div>
                 )}
               </div>
@@ -464,7 +468,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                         <span className="summary-label">
                           Estimated ATO Tax &amp; Medicare:{' '}
                           <Tooltip
-                            text={`Stage 3 Tax & 2% Medicare Levy based on $${Math.round(calc.taxableIncomeAnnual).toLocaleString()}/yr net taxable income`}
+                            text={`${ATO_TAX_CONFIG.financialYearLabel} & ${(ATO_TAX_CONFIG.medicareLevyRate * 100).toFixed(0)}% Medicare Levy based on $${Math.round(calc.taxableIncomeAnnual).toLocaleString()}/yr net taxable income`}
                           />
                         </span>
                         <span className="summary-value text-warning">
@@ -477,7 +481,7 @@ export function IncomeSection({ partners, onUpdatePartner, calculatedData }: Inc
                           <span className="summary-label">
                             HECS / HELP Compulsory:{' '}
                             <Tooltip
-                              text={`Compulsory ATO HELP debt repayment at ${calc.hecsRatePercent?.toFixed(1)}% rate based on total repayment income`}
+                              text={`Marginal ATO HELP compulsory repayment (${calc.hecsRatePercent?.toFixed(1)}% effective) under ${ATO_TAX_CONFIG.financialYearLabel}`}
                             />
                           </span>
                           <span className="summary-value text-warning">

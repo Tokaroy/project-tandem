@@ -2,6 +2,23 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #037] - 2026-12-07 (v1.5.0 Release: FY 2026–27 ATO Tax & Marginal HELP Engine + Dependency Updates)
+- **Branch/Trigger:** `main` / tag `v1.5.0`
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Bundle Metrics (`vite build`):**
+  - `dist/index.html`: `1.79 kB` (gzip: `0.87 kB`)
+  - `dist/assets/index-BG5Lc0j-.css`: `39.98 kB` (gzip: `7.53 kB`)
+  - `dist/assets/CashflowDonutChart-COsT-Ijw.js`: `20.02 kB` (gzip: `6.54 kB`)
+  - `dist/assets/PartnerTaxBarChart-PUKKJi0X.js`: `64.76 kB` (gzip: `17.72 kB`)
+  - `dist/assets/CategoricalChart-C6DrcaWK.js`: `303.03 kB` (gzip: `90.31 kB`)
+  - `dist/assets/index-U2SzzGv3.js`: `335.02 kB` (gzip: `99.31 kB`)
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`pro` tier):** `APPROVED` — Verified ATO config isolation (`atoTaxConfig.ts`), FY 2026–27 bracket & marginal HELP continuity, removed `|| 0.15` fallback in `calculator.ts`, added `aria-pressed` states in `IncomeSection.tsx`, `oxlint` `0` warnings / `0` errors across 73 files, `tsc --noEmit` exit `0`.
+  - **Agent 3 (`pro` tier):** `QA APPROVED` — Expanded `src/domain/calculator.test.ts` to 28 tests and added `e2e/v150-fy2627-tax.spec.js` (3 specs). Verified **15 Vitest files / 155 tests passed**, **46 Playwright E2E tests passed**, and `npm run check:governance` **passed**.
+  - **Agent 4 (`flash` tier):** `FINOPS APPROVED` — Audited `22,441,965` tokens (**90.2%** cache hit, **$4.0601 USD** / ~$6.2932 AUD), verified `0 external runtime call(s) in src/`, and appended telemetry to `docs/FINOPS_LEDGER.md`.
+
+
 ## [Build Run #036] - 2026-12-06 (Track 4 Fix 4: Android SDK Tools Symlink & Signed AAB Verification)
 - **Branch/Trigger:** `main` (Autonomous Track 4 Fix 4)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

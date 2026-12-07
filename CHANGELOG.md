@@ -5,6 +5,20 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-07
+
+### Changed
+- **ATO FY 2026–27 Resident Tax Brackets (`src/config/atoTaxConfig.ts`, `README.md`)**: Updated resident tax brackets effective 1 July 2026 (`15%` second bracket for `$18,201–$45,000`, with corresponding base taxes `$4,020`, `$31,020`, `$51,370`; 2% Medicare levy and 12% Super Guarantee unchanged).
+- **Marginal HECS / HELP Compulsory Repayment Engine (`src/domain/types.ts`, `src/domain/calculator.ts`, `src/config/atoTaxConfig.ts`)**: Upgraded `calculateHecsHelpRepayment` to support FY 2026–27 marginal HELP tiers (`$0–$69,528` Nil; `$69,529–$129,717` 15c per `$1` over `$69,528`; `$129,718–$186,050` `$9,028` + 17c per `$1` over `$129,717`; `$186,051+` 10% total repayment income) and computed `hecsRepaymentIncomeAnnual = Math.max(0, taxableIncomeAnnual + salarySacrificeAnnual)`.
+- **Dynamic ATO Config-Driven Assumptions UI (`src/features/modals/AssumptionsModal.tsx`, `src/features/income/IncomeSection.tsx`)**: Replaced hardcoded tax/HECS figures with dynamic rendering directly from `ATO_TAX_CONFIG`, added official HELP verification link (`hecsSourceUrl`), refined threshold readouts, and added `aria-pressed` states on Super/HECS pill toggles.
+- **Derived Trial State Hook (`src/state/useTrialState.ts`)**: Replaced `useEffect` + `setState` synchronization with pure derived calculation so `oxlint` 1.96 React Compiler rules pass with zero warnings.
+- **Dependency & CI Modernization (`package.json`, `.github/workflows/ci-cd-pipeline.yml`, `twa-manifest.json`, `src/config/version.ts`)**: Updated `react`/`react-dom` (`19.3.1`), `@types/react-dom` (`19.3.0`), `@playwright/test` (`1.65.1`), `@vitejs/plugin-react` (`6.3.0`), `oxlint` (`1.96.0`), `vitest` (`5.1.2`), and `actions/setup-java@v6`; bumped version to `1.5.0` (`appVersionCode: 4`).
+
+### Added
+- **`v1.5.0` FY 2026–27 Automated Test Coverage**: Expanded `src/domain/calculator.test.ts` (28 unit tests covering exact FY 2026–27 bracket & marginal HELP boundaries, partner HECS/deduction/salary-sacrifice interactions, and invalid input resilience) and added `e2e/v150-fy2627-tax.spec.js` (3 Playwright E2E specs verifying desktop and `390×844` mobile views).
+
+---
+
 ## [1.4.0] - 2026-12-06
 
 ### Added

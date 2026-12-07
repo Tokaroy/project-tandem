@@ -33,7 +33,7 @@ describe('Calculator â€” Mathematical & Financial Unit Tests', () => {
     });
   });
 
-  describe('ATO Stage 3 Tax & Medicare Levy Math', () => {
+  describe('ATO FY 2026-27 Tax & Medicare Levy Math', () => {
     it('returns 0 tax for $0 income', () => {
       const tax = calculateTaxAndLevy(0);
       expect(tax.incomeTax).toBe(0);
@@ -48,9 +48,9 @@ describe('Calculator â€” Mathematical & Financial Unit Tests', () => {
       expect(tax.medicareLevy).toBe(18200 * 0.02);
     });
 
-    it('calculates Stage 3 Bracket 2 ($18,201 to $45,000 at 16%)', () => {
+    it('calculates FY 2026-27 Bracket 2 ($18,201 to $45,000 at 15%)', () => {
       const income = 45000;
-      const expectedIncomeTax = (45000 - 18200) * 0.16; // $4,288
+      const expectedIncomeTax = (45000 - 18200) * 0.15; // $4,020
       const expectedMedicare = 45000 * 0.02; // $900
       const tax = calculateTaxAndLevy(income);
 
@@ -59,11 +59,11 @@ describe('Calculator â€” Mathematical & Financial Unit Tests', () => {
       expect(tax.totalTaxAndLevy).toBeCloseTo(expectedIncomeTax + expectedMedicare, 2);
     });
 
-    it('calculates Stage 3 Bracket 3 ($45,001 to $135,000 at 30%)', () => {
+    it('calculates FY 2026-27 Bracket 3 ($45,001 to $135,000 at 30%)', () => {
       const income = 100000;
-      const baseTax = 4288;
+      const baseTax = 4020;
       const excessTax = (100000 - 45000) * 0.30;
-      const expectedTax = baseTax + excessTax; // $20,788
+      const expectedTax = baseTax + excessTax; // $20,520
       const expectedMedicare = 100000 * 0.02; // $2,000
 
       const tax = calculateTaxAndLevy(income);
@@ -71,29 +71,126 @@ describe('Calculator â€” Mathematical & Financial Unit Tests', () => {
       expect(tax.medicareLevy).toBeCloseTo(expectedMedicare, 2);
     });
 
-    it('calculates Stage 3 Top Bracket ($190,000+ at 45%)', () => {
+    it('calculates FY 2026-27 Top Bracket ($190,000+ at 45%)', () => {
       const income = 200000;
-      const baseTax = 51638;
+      const baseTax = 51370;
       const excessTax = (200000 - 190000) * 0.45;
       const expectedTax = baseTax + excessTax;
 
       const tax = calculateTaxAndLevy(income);
       expect(tax.incomeTax).toBeCloseTo(expectedTax, 2);
     });
-  });
 
-  describe('HECS / HELP Compulsory Repayments', () => {
-    it('returns $0 for income below minimum repayment threshold', () => {
-      const hecs = calculateHecsHelpRepayment(40000);
-      expect(hecs.repaymentAnnual).toBe(0);
-      expect(hecs.ratePercent).toBe(0);
+    it('calculates exact FY 2026-27 tax and Medicare levy across every bracket boundary', () => {
+      const boundaries = [
+        { income: 18200, expectedIncomeTax: 0 },
+        { income: 18201, expectedIncomeTax: 0.15 },
+        { income: 45000, expectedIncomeTax: 4020 },
+        { income: 45001, expectedIncomeTax: 4020.30 },
+        { income: 135000, expectedIncomeTax: 31020 },
+        { income: 135001, expectedIncomeTax: 31020.37 },
+        { income: 190000, expectedIncomeTax: 51370 },
+        { income: 190001, expectedIncomeTax: 51370.45 }
+      ];
+
+      for (const { income, expectedIncomeTax } of boundaries) {
+        const expectedMedicare = income * 0.02;
+        const expectedTotal = expectedIncomeTax + expectedMedicare;
+        const expectedEffective = (expectedTotal / income) * 100;
+
+        const tax = calculateTaxAndLevy(income);
+        expect(tax.incomeTax).toBeCloseTo(expectedIncomeTax, 4);
+        expect(tax.medicareLevy).toBeCloseTo(expectedMedicare, 4);
+        expect(tax.totalTaxAndLevy).toBeCloseTo(expectedTotal, 4);
+        expect(tax.effectiveTaxRate).toBeCloseTo(expectedEffective, 6);
+      }
     });
 
-    it('applies statutory percentage when over threshold', () => {
-      const income = 100000;
-      const hecs = calculateHecsHelpRepayment(income);
-      expect(hecs.repaymentAnnual).toBeGreaterThan(0);
-      expect(hecs.ratePercent).toBeGreaterThan(0);
+    it('guards negative, NaN, null/undefined, and string inputs on calculateTaxAndLevy', () => {
+      const zeroExpectation = {
+        incomeTax: 0,
+        medicareLevy: 0,
+        totalTaxAndLevy: 0,
+        effectiveTaxRate: 0
+      };
+
+      for (const invalid of [-1, -50000, '-10000', Number.NaN, 'invalid', '', '   ', null, undefined]) {
+        expect(calculateTaxAndLevy(invalid)).toEqual(zeroExpectation);
+      }
+
+      const strBracket2 = calculateTaxAndLevy('18201');
+      expect(strBracket2.incomeTax).toBeCloseTo(0.15, 4);
+      expect(strBracket2.medicareLevy).toBeCloseTo(364.02, 4);
+
+      const strTopBracket = calculateTaxAndLevy('190001');
+      expect(strTopBracket.incomeTax).toBeCloseTo(51370.45, 4);
+      expect(strTopBracket.medicareLevy).toBeCloseTo(3800.02, 4);
+    });
+  });
+
+  describe('HECS / HELP Compulsory Repayments (FY 2026-27 Marginal System)', () => {
+    it('returns $0 for income at or below minimum repayment threshold ($69,528)', () => {
+      const below = calculateHecsHelpRepayment(65000);
+      expect(below.repaymentAnnual).toBe(0);
+      expect(below.ratePercent).toBe(0);
+      expect(below.marginalRatePercent).toBe(0);
+
+      const atMax = calculateHecsHelpRepayment(69528);
+      expect(atMax.repaymentAnnual).toBe(0);
+      expect(atMax.ratePercent).toBe(0);
+      expect(atMax.marginalRatePercent).toBe(0);
+    });
+
+    it('calculates FY 2026-27 marginal repayments across all bands and boundaries accurately', () => {
+      const cases = [
+        { income: 0, repaymentAnnual: 0, marginalRatePercent: 0 },
+        { income: 69528, repaymentAnnual: 0, marginalRatePercent: 0 },
+        { income: 69529, repaymentAnnual: (69529 - 69528) * 0.15, marginalRatePercent: 15 },
+        { income: 85000, repaymentAnnual: (85000 - 69528) * 0.15, marginalRatePercent: 15 },
+        { income: 129717, repaymentAnnual: (129717 - 69528) * 0.15, marginalRatePercent: 15 },
+        { income: 129718, repaymentAnnual: 9028 + (129718 - 129717) * 0.17, marginalRatePercent: 17 },
+        { income: 150000, repaymentAnnual: 9028 + (150000 - 129717) * 0.17, marginalRatePercent: 17 },
+        { income: 186050, repaymentAnnual: 9028 + (186050 - 129717) * 0.17, marginalRatePercent: 17 },
+        { income: 186051, repaymentAnnual: 186051 * 0.10, marginalRatePercent: 10 },
+        { income: 250000, repaymentAnnual: 250000 * 0.10, marginalRatePercent: 10 }
+      ];
+
+      for (const { income, repaymentAnnual, marginalRatePercent } of cases) {
+        const expectedRatePercent = income > 0 ? (repaymentAnnual / income) * 100 : 0;
+        const result = calculateHecsHelpRepayment(income);
+
+        expect(result.repaymentAnnual).toBeCloseTo(repaymentAnnual, 4);
+        expect(result.ratePercent).toBeCloseTo(expectedRatePercent, 6);
+        expect(result.marginalRatePercent).toBe(marginalRatePercent);
+      }
+    });
+
+    it('guards negative, NaN, null/undefined, and string inputs on calculateHecsHelpRepayment', () => {
+      const zeroExpectation = {
+        repaymentAnnual: 0,
+        ratePercent: 0,
+        marginalRatePercent: 0
+      };
+
+      for (const invalid of [-1, -100000, '-85000', Number.NaN, 'invalid', '', '   ', null, undefined]) {
+        expect(calculateHecsHelpRepayment(invalid)).toEqual(zeroExpectation);
+      }
+
+      expect(calculateHecsHelpRepayment('69528')).toEqual(zeroExpectation);
+
+      const strBand1 = calculateHecsHelpRepayment('69529');
+      expect(strBand1.repaymentAnnual).toBeCloseTo(0.15, 4);
+      expect(strBand1.ratePercent).toBeCloseTo((0.15 / 69529) * 100, 6);
+      expect(strBand1.marginalRatePercent).toBe(15);
+
+      const strBand2 = calculateHecsHelpRepayment('129718');
+      expect(strBand2.repaymentAnnual).toBeCloseTo(9028.17, 4);
+      expect(strBand2.marginalRatePercent).toBe(17);
+
+      const strTopBand = calculateHecsHelpRepayment('186051');
+      expect(strTopBand.repaymentAnnual).toBeCloseTo(18605.10, 4);
+      expect(strTopBand.ratePercent).toBeCloseTo(10, 6);
+      expect(strTopBand.marginalRatePercent).toBe(10);
     });
   });
 
@@ -149,6 +246,106 @@ describe('Calculator â€” Mathematical & Financial Unit Tests', () => {
 
       expect(partnerWithSacrifice.taxableIncomeAnnual).toBe(94000);
       expect(partnerWithSacrifice.totalTaxAnnual).toBeLessThan(partnerNoSacrifice.totalTaxAnnual);
+    });
+
+    it('lowers HECS repayment income via taxDeductionsAnnual while adding back salarySacrificeAmount', () => {
+      const noSacrificeWithDeductions = calculatePartnerPosition({
+        id: 'p1',
+        salary: 100000,
+        hasHecsHelpDebt: true,
+        taxDeductionsAnnual: 5000,
+        salarySacrificeAmount: 0,
+        salarySacrificeFrequency: 'monthly'
+      })!;
+
+      const withSacrificeAndDeductions = calculatePartnerPosition({
+        id: 'p1',
+        salary: 100000,
+        hasHecsHelpDebt: true,
+        taxDeductionsAnnual: 5000,
+        salarySacrificeAmount: 1000,
+        salarySacrificeFrequency: 'monthly' // $12,000 / yr
+      })!;
+
+      // Tax deductions reduce both taxable income and HECS repayment income ($100k - $5k = $95k)
+      // Salary sacrifice reduces taxable income ($100k - $5k - $12k = $83k) but NOT HECS repayment income ($95k)
+      const expectedRepaymentAnnual = (95000 - 69528) * 0.15; // $3,820.80
+      const expectedRatePercent = (expectedRepaymentAnnual / 95000) * 100;
+
+      expect(noSacrificeWithDeductions.taxableIncomeAnnual).toBe(95000);
+      expect(noSacrificeWithDeductions.hecsRepaymentAnnual).toBeCloseTo(expectedRepaymentAnnual, 4);
+
+      expect(withSacrificeAndDeductions.taxableIncomeAnnual).toBe(83000);
+      expect(withSacrificeAndDeductions.salarySacrificeAnnual).toBe(12000);
+      expect(withSacrificeAndDeductions.totalTaxAnnual).toBeLessThan(
+        noSacrificeWithDeductions.totalTaxAnnual
+      );
+      expect(withSacrificeAndDeductions.hecsRepaymentAnnual).toBeCloseTo(expectedRepaymentAnnual, 4);
+      expect(withSacrificeAndDeductions.hecsRepaymentMonthly).toBeCloseTo(
+        expectedRepaymentAnnual / 12,
+        4
+      );
+      expect(withSacrificeAndDeductions.hecsRatePercent).toBeCloseTo(expectedRatePercent, 6);
+    });
+
+    it('still assesses HECS repayment when salary sacrifice drops taxable income below $69,528', () => {
+      const partner = calculatePartnerPosition({
+        id: 'p1',
+        salary: 75000,
+        hasHecsHelpDebt: true,
+        taxDeductionsAnnual: 0,
+        salarySacrificeAmount: 1000,
+        salarySacrificeFrequency: 'monthly' // $12,000 / yr -> taxable = $63,000, repayment income = $75,000
+      })!;
+
+      expect(partner.taxableIncomeAnnual).toBe(63000);
+      expect(partner.hecsRepaymentAnnual).toBeCloseTo((75000 - 69528) * 0.15, 4);
+      expect(partner.hecsRatePercent).toBeCloseTo((((75000 - 69528) * 0.15) / 75000) * 100, 6);
+    });
+
+    it('eliminates HECS repayment when work tax deductions drop repayment income to or below $69,528', () => {
+      const partner = calculatePartnerPosition({
+        id: 'p1',
+        salary: 72000,
+        hasHecsHelpDebt: true,
+        taxDeductionsAnnual: 3000,
+        salarySacrificeAmount: 500,
+        salarySacrificeFrequency: 'monthly' // $6,000 / yr -> taxable = $63,000, repayment income = $69,000
+      })!;
+
+      expect(partner.taxableIncomeAnnual).toBe(63000);
+      expect(partner.hecsRepaymentAnnual).toBe(0);
+      expect(partner.hecsRepaymentMonthly).toBe(0);
+      expect(partner.hecsRatePercent).toBe(0);
+    });
+
+    it('handles deductions + salary sacrifice exceeding gross income and disabled HECS cleanly', () => {
+      const clamped = calculatePartnerPosition({
+        id: 'p1',
+        salary: 50000,
+        hasHecsHelpDebt: true,
+        taxDeductionsAnnual: 40000,
+        salarySacrificeAmount: 20000,
+        salarySacrificeFrequency: 'annual'
+      })!;
+
+      expect(clamped.taxableIncomeAnnual).toBe(0);
+      expect(clamped.totalTaxAnnual).toBe(0);
+      expect(clamped.hecsRepaymentAnnual).toBe(0);
+      expect(clamped.spendableIncomeAnnual).toBe(30000);
+
+      const noHecs = calculatePartnerPosition({
+        id: 'p2',
+        salary: 250000,
+        hasHecsHelpDebt: false,
+        taxDeductionsAnnual: 0,
+        salarySacrificeAmount: 0
+      })!;
+
+      expect(noHecs.hasHecsHelpDebt).toBe(false);
+      expect(noHecs.hecsRepaymentAnnual).toBe(0);
+      expect(noHecs.hecsRepaymentMonthly).toBe(0);
+      expect(noHecs.hecsRatePercent).toBe(0);
     });
 
     it('clamps negative salary, salary sacrifice, and tax deductions safely to $0', () => {

@@ -1,10 +1,46 @@
 import { useEffect } from 'react';
 import { X, ExternalLink, ShieldCheck, Info } from 'lucide-react';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
+import type { HecsBracket, TaxBracket } from '../../domain/types.ts';
 
 export interface AssumptionsModalProps {
   isOpen: boolean;
   onClose: () => void;
+}
+
+function formatThresholdRange(min: number, max: number): string {
+  if (min === 0) {
+    return `$0 – $${max.toLocaleString()}`;
+  }
+  if (!Number.isFinite(max)) {
+    return `$${(min + 1).toLocaleString()} and above`;
+  }
+  return `$${(min + 1).toLocaleString()} – $${max.toLocaleString()}`;
+}
+
+function formatTaxRule(bracket: TaxBracket): string {
+  if (bracket.rate === 0) {
+    return 'Nil';
+  }
+  const cents = Math.round(bracket.rate * 100);
+  if (bracket.baseTax <= 0) {
+    return `${cents}c for each $1 over $${bracket.min.toLocaleString()}`;
+  }
+  return `$${bracket.baseTax.toLocaleString()} + ${cents}c for each $1 over $${bracket.min.toLocaleString()}`;
+}
+
+function formatHecsRule(bracket: HecsBracket): string {
+  if (bracket.rate === 0) {
+    return 'Nil';
+  }
+  const pct = Math.round(bracket.rate * 100);
+  if (bracket.mode === 'total') {
+    return `${pct}% of total repayment income`;
+  }
+  if (bracket.baseRepayment <= 0) {
+    return `${pct}c for each $1 over $${bracket.min.toLocaleString()}`;
+  }
+  return `$${bracket.baseRepayment.toLocaleString()} + ${pct}c for each $1 over $${bracket.min.toLocaleString()}`;
 }
 
 export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
@@ -20,6 +56,8 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+
+  const hecsNilThreshold = ATO_TAX_CONFIG.hecsHelpBrackets[0]?.max ?? 0;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -54,13 +92,15 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
               <strong>Source Citation &amp; Effective Date:</strong>
               <p>
                 Calculations use official Australian Taxation Office (ATO) individual resident income
-                tax brackets for {ATO_TAX_CONFIG.financialYearLabel} (Stage 3 Tax Cuts). Last
-                verified: <strong>{ATO_TAX_CONFIG.lastVerifiedDate}</strong>.
+                tax brackets and marginal HELP thresholds for {ATO_TAX_CONFIG.financialYearLabel}.
+                Last verified: <strong>{ATO_TAX_CONFIG.lastVerifiedDate}</strong>.
               </p>
             </div>
           </div>
 
-          <h3 className="modal-section-title">1. ATO Resident Tax Brackets (Stage 3 Rates)</h3>
+          <h3 className="modal-section-title">
+            1. ATO Resident Tax Brackets ({ATO_TAX_CONFIG.financialYearLabel})
+          </h3>
           <div className="table-responsive">
             <table className="modal-table">
               <thead>
@@ -71,31 +111,13 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>$0 – $18,200</td>
-                  <td>0%</td>
-                  <td>Nil</td>
-                </tr>
-                <tr>
-                  <td>$18,201 – $45,000</td>
-                  <td>16%</td>
-                  <td>16c for each $1 over $18,200</td>
-                </tr>
-                <tr>
-                  <td>$45,001 – $135,000</td>
-                  <td>30%</td>
-                  <td>$4,288 + 30c for each $1 over $45,000</td>
-                </tr>
-                <tr>
-                  <td>$135,001 – $190,000</td>
-                  <td>37%</td>
-                  <td>$31,288 + 37c for each $1 over $135,000</td>
-                </tr>
-                <tr>
-                  <td>$190,001 and above</td>
-                  <td>45%</td>
-                  <td>$51,638 + 45c for each $1 over $190,000</td>
-                </tr>
+                {ATO_TAX_CONFIG.taxBrackets.map((bracket) => (
+                  <tr key={bracket.min}>
+                    <td>{formatThresholdRange(bracket.min, bracket.max)}</td>
+                    <td>{Math.round(bracket.rate * 100)}%</td>
+                    <td>{formatTaxRule(bracket)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -104,46 +126,24 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
             2. ATO HECS / HELP Student Loan Compulsory Repayments
           </h3>
           <p className="text-xs text-muted" style={{ marginBottom: '0.5rem' }}>
-            Compulsory repayments apply to total repayment income when exceeding the minimum
-            threshold ($54,435). Repayments range from 1.0% to 10.0%:
+            Compulsory repayments apply under the marginal HELP system once repayment income exceeds
+            the ${hecsNilThreshold.toLocaleString()} threshold:
           </p>
           <div className="table-responsive">
             <table className="modal-table">
               <thead>
                 <tr>
                   <th>Repayment Income Threshold</th>
-                  <th>Repayment Rate</th>
+                  <th>Marginal / Effective Rule</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Below $54,435</td>
-                  <td>Nil (0.0%)</td>
-                </tr>
-                <tr>
-                  <td>$54,435 – $62,850</td>
-                  <td>1.0%</td>
-                </tr>
-                <tr>
-                  <td>$62,851 – $70,618</td>
-                  <td>2.0% – 2.5%</td>
-                </tr>
-                <tr>
-                  <td>$70,619 – $84,107</td>
-                  <td>3.0% – 4.0%</td>
-                </tr>
-                <tr>
-                  <td>$84,108 – $112,556</td>
-                  <td>4.5% – 6.5%</td>
-                </tr>
-                <tr>
-                  <td>$112,557 – $159,663</td>
-                  <td>7.0% – 9.5%</td>
-                </tr>
-                <tr>
-                  <td>$159,664 and above</td>
-                  <td>10.0%</td>
-                </tr>
+                {ATO_TAX_CONFIG.hecsHelpBrackets.map((bracket) => (
+                  <tr key={bracket.min}>
+                    <td>{formatThresholdRange(bracket.min, bracket.max)}</td>
+                    <td>{formatHecsRule(bracket)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -153,16 +153,19 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
           </h3>
           <ul className="modal-list">
             <li>
-              <strong>Medicare Levy:</strong> Standard rate of <code>2.0%</code> applied to taxable
+              <strong>Medicare Levy:</strong> Standard rate of{' '}
+              <code>{(ATO_TAX_CONFIG.medicareLevyRate * 100).toFixed(1)}%</code> applied to taxable
               income.
             </li>
             <li>
               <strong>Superannuation Guarantee (SG):</strong> Standard employer rate of{' '}
-              <code>12.0%</code>. Tracked as locked retirement wealth and excluded from cashflow.
+              <code>{ATO_TAX_CONFIG.defaultSuperGuaranteeRate.toFixed(1)}%</code>. Tracked as
+              locked retirement wealth and excluded from cashflow.
             </li>
             <li>
               <strong>Salary Sacrifice to Super:</strong> Pre-tax contributions reduce gross taxable
-              income while entering your super fund net of 15% fund concessional tax.
+              income while entering your super fund net of{' '}
+              {Math.round(ATO_TAX_CONFIG.superConcessionalTaxRate * 100)}% fund concessional tax.
             </li>
           </ul>
 
@@ -194,7 +197,16 @@ export function AssumptionsModal({ isOpen, onClose }: AssumptionsModalProps) {
               rel="noopener noreferrer"
               className="link-external"
             >
-              Verify rates on official ATO website <ExternalLink className="icon-xs inline-icon" />
+              Verify tax rates on official ATO website <ExternalLink className="icon-xs inline-icon" />
+            </a>
+            <a
+              href={ATO_TAX_CONFIG.hecsSourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-external"
+            >
+              Verify HELP repayment thresholds on ATO website{' '}
+              <ExternalLink className="icon-xs inline-icon" />
             </a>
           </div>
         </div>

@@ -3,7 +3,7 @@
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![ATO Tax Compliant](https://img.shields.io/badge/ATO_Tax_Rules-FY_2024--26_Stage_3-008080)](https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents)
+[![ATO Tax Compliant](https://img.shields.io/badge/ATO_Tax_Rules-FY_2026--27-008080)](https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen)]()
 
@@ -16,7 +16,7 @@
 
 Budgeting applications historically look backward at past line-item transactions. **Household Financial Clarity** treats a dual-income household like a business:
 
-1. **Combined True Position**: Computes true spendable income for both partners after ATO resident tax cuts (Stage 3 rates) and 2% Medicare levy. Excludes superannuation from spendable cash (treating it strictly as retirement wealth accumulation).
+1. **Combined True Position**: Computes true spendable income for both partners after ATO resident income tax (FY 2026–27 rates) and 2% Medicare levy. Excludes superannuation from spendable cash (treating it strictly as retirement wealth accumulation).
 2. **Hero Cash Flow Indicator**: Leads immediately with the real net monthly cash flow (Surplus or Deficit), alongside optional emergency fund/savings allocations.
 3. **Live What-If Stress Testing**: Allows couples to run live scenario simulations (salary changes, parental leave, mortgage repayments) and compare Baseline vs. Scenario side-by-side with instant delta calculations ($\Delta$).
 
@@ -26,14 +26,16 @@ Budgeting applications historically look backward at past line-item transactions
 
 All tax rates, thresholds, and super guarantee rules are kept in an isolated, easily-editable configuration block (`src/config/atoTaxConfig.ts`).
 
-### Tax Brackets (Stage 3 Rates effective 1 July 2024 onwards)
+### Tax Brackets (FY 2026–27 Resident Rates effective 1 July 2026)
 | Taxable Income Bracket | Marginal Rate | Base Tax |
 | :--- | :--- | :--- |
 | **$0 – $18,200** | 0% | Nil |
-| **$18,201 – $45,000** | 16% | $0 |
-| **$45,001 – $135,000** | 30% | $4,288 |
-| **$135,001 – $190,000** | 37% | $31,288 |
-| **$190,001+** | 45% | $51,638 |
+| **$18,201 – $45,000** | 15% | $0 |
+| **$45,001 – $135,000** | 30% | $4,020 |
+| **$135,001 – $190,000** | 37% | $31,020 |
+| **$190,001+** | 45% | $51,370 |
+
+*(Note: Compulsory HECS/HELP repayments use the FY 2026–27 marginal repayment system starting at **$69,528**.)*
 
 ### Calculation Engine Pipeline
 ```
